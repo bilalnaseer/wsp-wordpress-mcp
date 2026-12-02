@@ -4,7 +4,7 @@ Tags: mcp, ai, claude, chatgpt, ai agent
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.0.2
+Stable tag: 3.0.3
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -126,6 +126,12 @@ Watch the step-by-step video tutorial:
 https://youtu.be/hxhjs3IUYQE
 
 == Changelog ==
+
+= 3.0.3 =
+* Improved: database queries are written so their safety is visible to Plugin Check. Table names are bound as identifiers and optional filters use fixed queries. Plugin Check warnings drop from 88 to 19. No change in behaviour.
+* Improved: code now follows WordPress coding standards for conditions, strict comparisons, naming and ternaries. No change in behaviour.
+* Improved: removed error-suppression operators from the error log and Ultimate Addons code.
+* Fixed: shortened the 2.9.4 and 2.9.5 upgrade notices to fit the 300 character limit.
 
 = 3.0.2 =
 * Tested up to WordPress 7.2.
@@ -295,6 +301,9 @@ https://youtu.be/hxhjs3IUYQE
 * Elementor abilities, modular architecture, auto config generator.
 
 == Upgrade Notice ==
+
+= 3.0.3 =
+Maintenance update: safer-looking database queries and coding standards clean-up for Plugin Check. No change in behaviour.
 
 = 3.0.2 =
 Compatibility update: tested up to WordPress 7.2, and fixes a Plugin Check error.

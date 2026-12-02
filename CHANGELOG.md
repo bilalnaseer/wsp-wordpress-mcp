@@ -17,6 +17,18 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **`docs/tools-list.md`** — generated list of all 291 tools (name, read/write, description) grouped by plugin integration, produced by `php bin/generate-tools-list.php`, which runs the real registration code against WordPress stubs with every integration forced active.
 - **Auto-regeneration hook:** `.claude/settings.json` + `.claude/hooks/regen-tools-list.sh` (Claude Code `PostToolUse`) rerun the generator whenever `registry.php` or a file in `includes/tools/` / `includes/abilities/` is edited, so the list can't drift. "How to add a NEW MCP tool" in `AGENTS.md` gains a step 5 for it.
 
+## [3.0.3] — 2026-12-02
+
+### Changed
+- **Database queries hardened for Plugin Check (PR #75).** Table names in the audit log, OAuth store, session store and redirects / 404 manager are bound with `%i` (core 6.2+; plugin requires 6.9) instead of interpolated. Optional filters (audit log status/tool, redirect search, 404 log filters) are now single constant queries using `( %s = '' OR column = %s )`, so no SQL is concatenated and values stay bound. Analytics "all time" (days = 0) reads from `1970-01-01` through the same query as the windowed one. Plugin Check warnings 88 → 19, 0 errors. No behaviour change.
+- **`@` suppression removed** from `health.php` (`is_file`, `is_readable`, `fopen`) and `uae.php` (`json_decode`); the response guard still discards stray output on plugin endpoints.
+- **WordPress coding-standards logic fixes (PR #76).** Assignments out of conditions, Yoda conditions, strict `in_array()` in `uae.php`, no short ternaries, snake_case variables (`$cap_woo` / `$cap_admin` in `admin-tool-defs.php`), reserved-keyword parameter names renamed (`$default_value`, `$callback`, `$parent_post`), lonely `else { if }` → `elseif` in the ACF user-meta permission check. Registered tool list and input schemas are unchanged. Whitespace/formatting findings deliberately deferred to a separate PR.
+
+### Fixed
+- `readme.txt` 2.9.4 and 2.9.5 upgrade notices shortened under Plugin Check's 300-character limit.
+
+> **Convention going forward:** SQL in this plugin uses `%i` for table names and constant queries with bound filters — don't reintroduce interpolated table names or built-up WHERE strings with `phpcs:ignore` (Plugin Check ignores those comments).
+
 ## [3.0.2] — 2026-11-26
 
 ### Changed
