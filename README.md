@@ -57,7 +57,7 @@ WSP MCP is a **free MCP plugin for WordPress**. Install it, connect your AI app,
 | Claude (claude.ai / Desktop / mobile) | [Full tutorial](https://youtu.be/kD2FSvL7EE0) |
 | OpenClaw | [Video](https://youtu.be/GLyLzxVOxm4) |
 | Google Antigravity | [Video](https://youtu.be/2gRIRcqqOpo) |
-| Codex | [Video](https://youtu.be/hxhjs3IUYQE) |
+| Codex | [Video](https://youtu.be/IiG2pL5naKE) |
 | All tutorials & abilities directory | [wspmcp.com](https://wspmcp.com/) |
 
 ---
