@@ -99,6 +99,32 @@ function wsp_mcp_plugin_admin_tool_defs() {
 	);
 }
 
+/**
+ * File Manager tools (abilities/file-manager.php). All OFF by default; reads need
+ * manage_options, writes need edit_plugins (core denies it under DISALLOW_FILE_EDIT/MODS).
+ * Every path is relative to the WordPress root and goes through wsp_fm_resolve().
+ */
+function wsp_mcp_file_manager_tool_defs() {
+	$path = array( 's', 'Path relative to the WordPress root, e.g. wp-content/themes/my-theme/style.css.' );
+	$ow   = array( 'b', 'Replace an existing file (the old version is backed up). Default false.' );
+	return array(
+		'wsp_fm_list'            => array( 'List Files', 'List the files and folders in a folder of the WordPress install (path "" = root). Hidden files, wp-admin, wp-includes and wp-config.php are never shown.', 'read', 'manage_options', array( 'path' => array( 's', 'Folder path relative to the WordPress root. Default "" (root).' ), 'recursive' => array( 'b', 'Include sub-folders. Default false.' ), 'limit' => array( 'i', 'Max entries, 1-2000. Default 500.' ) ), array() ),
+		'wsp_fm_read_file'       => array( 'Read File', 'Read a file. Text comes back as text, binary as base64. Large files are read in 1 MB chunks: pass next_offset as offset to continue.', 'read', 'manage_options', array( 'path' => $path, 'offset' => array( 'i', 'Byte offset to start at. Default 0.' ), 'length' => array( 'i', 'Bytes to read, max 1048576. Default 1048576.' ), 'encoding' => array( 's', 'auto (default) | text | base64.' ) ), array( 'path' ) ),
+		'wsp_fm_get_info'        => array( 'Get File Info', 'Size, modified time, permissions, writability, MIME type and SHA-256 of a file; file count and total size of a folder.', 'read', 'manage_options', array( 'path' => $path ), array( 'path' ) ),
+		'wsp_fm_search'          => array( 'Search Files', 'Find files under a folder by name (glob such as *.php) and/or by text they contain. Returns the first matching line for content searches.', 'read', 'manage_options', array( 'path' => array( 's', 'Folder to search in. Default "" (whole install).' ), 'name' => array( 's', 'File-name glob, e.g. *.css or header*.php (case-insensitive).' ), 'contains' => array( 's', 'Text to find inside files (case-insensitive; files over 1 MB are skipped).' ), 'limit' => array( 'i', 'Max results, 1-200. Default 50.' ) ), array() ),
+		'wsp_fm_create_folder'   => array( 'Create Folder', 'Create a folder (and any missing parent folders).', 'write', 'edit_plugins', array( 'path' => $path ), array( 'path' ) ),
+		'wsp_fm_write_file'      => array( 'Write File', 'Create, overwrite or append to a file. Text via "content", binary via base64 "data". PHP files are syntax-checked first and the previous version is backed up. Executable files cannot be written under uploads/.', 'write', 'edit_plugins', array( 'path' => $path, 'content' => array( 's', 'Text content.' ), 'data' => array( 's', 'Base64 content for binary files (instead of content).' ), 'mode' => array( 's', 'replace (default) | append.' ), 'overwrite' => $ow ), array( 'path' ) ),
+		'wsp_fm_upload_from_url' => array( 'Upload File From URL', 'Download a file from a public http(s) URL into the install (max 100 MB).', 'write', 'edit_plugins', array( 'url' => array( 's', 'Public http(s) URL to download.' ), 'path' => array( 's', 'Destination file path, e.g. wp-content/uploads/2026/12/file.pdf.' ), 'overwrite' => $ow ), array( 'url', 'path' ) ),
+		'wsp_fm_rename'          => array( 'Rename File or Folder', 'Rename a file or folder in place.', 'write', 'edit_plugins', array( 'path' => $path, 'new_name' => array( 's', 'New name only, no slashes.' ) ), array( 'path', 'new_name' ) ),
+		'wsp_fm_copy'            => array( 'Copy File or Folder', 'Copy a file or folder to a new path (full destination path including the name).', 'write', 'edit_plugins', array( 'source' => array( 's', 'Path to copy.' ), 'destination' => array( 's', 'Full destination path including the new name.' ), 'overwrite' => $ow ), array( 'source', 'destination' ) ),
+		'wsp_fm_move'            => array( 'Move File or Folder', 'Move a file or folder to a new path (full destination path including the name). WordPress structural folders and the active theme cannot be moved.', 'write', 'edit_plugins', array( 'source' => array( 's', 'Path to move.' ), 'destination' => array( 's', 'Full destination path including the name.' ), 'overwrite' => $ow ), array( 'source', 'destination' ) ),
+		'wsp_fm_delete'          => array( 'Delete File or Folder', 'Delete a file or folder. By default it goes to the File Manager trash and can be restored with wsp_fm_restore; permanent=true deletes for good.', 'write', 'edit_plugins', array( 'path' => $path, 'permanent' => array( 'b', 'Delete permanently instead of moving to the trash. Default false.' ) ), array( 'path' ) ),
+		'wsp_fm_restore'         => array( 'Restore From Trash', 'Restore a deleted file or folder to its original location. Call without trash_id to list the trash.', 'write', 'edit_plugins', array( 'trash_id' => array( 's', 'Trash item id returned by wsp_fm_delete. Omit to list the trash.' ) ), array() ),
+		'wsp_fm_zip'             => array( 'Create Zip', 'Zip one or more files/folders into a .zip file (max 2000 files / 100 MB).', 'write', 'edit_plugins', array( 'paths' => array( 'sa', 'Files or folders to include.' ), 'destination' => array( 's', 'Path of the .zip to create.' ), 'overwrite' => $ow ), array( 'paths', 'destination' ) ),
+		'wsp_fm_unzip'           => array( 'Extract Zip', 'Extract a .zip into a folder. Every entry is checked first (no path traversal, links, blocked or executable-in-uploads files); nothing is written if any check fails.', 'write', 'edit_plugins', array( 'path' => array( 's', 'Path of the .zip file.' ), 'destination' => array( 's', 'Folder to extract into (created if missing).' ), 'overwrite' => array( 'b', 'Replace existing files (backups are kept). Default false.' ) ), array( 'path', 'destination' ) ),
+	);
+}
+
 /** Convert a defs row's prop table into a JSON-Schema inputSchema. */
 function wsp_mcp_defs_schema( $props, $required ) {
 	$types = array( 'i' => 'integer', 's' => 'string', 'b' => 'boolean', 'o' => 'object' );

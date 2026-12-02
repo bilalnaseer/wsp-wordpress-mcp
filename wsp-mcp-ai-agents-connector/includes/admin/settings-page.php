@@ -253,6 +253,7 @@ function wsp_mcp_settings_page() {
         'Site'                   => '🌐',
         'Menus'                  => '🧭',
         'Themes'                 => '🎨',
+        'File Manager'           => '📁',
         'Custom Post Types'      => '🗂️',
         'Site Editor'            => '🎨',
         'Widgets'                => '🧱',

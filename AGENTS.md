@@ -200,7 +200,7 @@ must **reconnect** (fully restart Claude Desktop, not just open a new chat) befo
 ```
 wsp-wordpress-mcp/                        ← repo root (NOT the plugin — docs live here)
 ├── bin/generate-tools-list.php               ← regenerates docs/tools-list.md (stubs WP, forces every integration active)
-├── docs/tools-list.md                        ← generated: every MCP tool + read/write + description (291 at v3.0.0)
+├── docs/tools-list.md                        ← generated: every MCP tool + read/write + description (306 at v3.0.3)
 ├── .claude/settings.json + hooks/            ← PostToolUse hook that runs the generator on tool-file edits
 └── wsp-mcp-ai-agents-connector/          ← plugin root (the installable folder)
     ├── wsp-mcp-ai-agents-connector.php   ← main file: constants, requires, hooks, activation/migration
@@ -231,7 +231,7 @@ wsp-wordpress-mcp/                        ← repo root (NOT the plugin — docs
         │   └── about-page.php       ← static WebSensePro info (MCP > About Us, after Analytics)
         └── abilities/           ← wsp_execute_* logic (called by the native server)
             ├── posts.php  pages.php  taxonomy.php  comments.php  media.php
-            ├── users.php  search.php  site.php  menus.php  site-editor.php  widgets.php  health.php  revisions.php  post-meta.php  blocks.php  redirects.php  themes.php  theme-upload.php
+            ├── users.php  search.php  site.php  menus.php  site-editor.php  widgets.php  health.php  revisions.php  post-meta.php  blocks.php  redirects.php  themes.php  theme-upload.php  file-manager.php
             ├── yoast.php  elementor.php
             ├── woocommerce.php  woocommerce-catalog.php  woocommerce-store.php  plugins.php  acf.php
 ```
@@ -253,6 +253,7 @@ wsp-wordpress-mcp/                        ← repo root (NOT the plugin — docs
 `wsp_mcp_context_enabled` (Site Context switch, **default off**), `wsp_mcp_context_agents` /
 `wsp_mcp_context_changelog` (the two Markdown documents, non-autoloaded), option
 `wsp_mcp_first_success` (timestamp of the first successful tool call — gates the review notice),
+option `wsp_mcp_fm_secret` (File Manager trash/backup folder secret),
 user meta `wsp_mcp_review_notice` (`'dismissed'` or a snooze-until timestamp), DB tables
 `{prefix}wsp_mcp_sessions`, `{prefix}wsp_mcp_audit_log`, `{prefix}wsp_mcp_oauth_clients`,
 `{prefix}wsp_mcp_oauth_codes`, `{prefix}wsp_mcp_oauth_tokens`, `{prefix}wsp_mcp_redirects`, `{prefix}wsp_mcp_404_log` (+ options
@@ -610,6 +611,39 @@ Lives in the existing **Themes** settings group (🎨) next to Read Themes / Swi
 - **Overwrite safety (do not regress):** with `overwrite` + `files`, the map is merged into the installed theme unless `replace_all=true`; the old folder is copied to `{slug}-backup-{timestamp}` first; `wsp_theme_preflight()` rejects PHP parse errors and literal `require`/`include` targets missing from the final theme before install.
 - **Content is NOT sanitized** — a theme *is* PHP code. This is deliberate and identical to core's upload screen; the safety boundary is the admin-only capability + OFF-by-default toggle. Text content is stored verbatim (no `wp_unslash()`, same reasoning as block markup).
 - Without `overwrite`, an existing slug is refused (`theme_exists` / core's `folder_exists`, both telling the agent about `overwrite`). If `WP_Filesystem()` can't get direct/credentialed access, returns `filesystem_unavailable` instead of an FTP prompt. Upgrader output is buffered and discarded so it can't corrupt the JSON response.
+
+#### File Manager (`file-manager.php`) — added v3.0.3
+
+The feature set of the WP File Manager plugin, built natively (that plugin has no PHP API: it is an elFinder UI over admin-ajax with browser nonces). Works whether or not it is installed. Table `wsp_mcp_file_manager_tool_defs()` in `tools/admin-tool-defs.php`, group **File Manager** (📁), all OFF by default. Paths are relative to ABSPATH (a leading `/` or the absolute install path is also accepted). Errors are `WP_Error`.
+
+| Tool | Access | Capability | Inputs |
+|---|---|---|---|
+| `wsp_fm_list` | read | `manage_options` | `path` ("" = root), `recursive`, `limit` (≤2000) |
+| `wsp_fm_read_file` | read | `manage_options` | `path`*, `offset`, `length` (≤1 MB), `encoding` (auto\|text\|base64) — returns `next_offset` |
+| `wsp_fm_get_info` | read | `manage_options` | `path`* |
+| `wsp_fm_search` | read | `manage_options` | `path`, `name` (glob), `contains`, `limit` (≤200; ≤5000 files scanned) |
+| `wsp_fm_create_folder` | write | `edit_plugins` | `path`* |
+| `wsp_fm_write_file` | write | `edit_plugins` | `path`*, `content` \| `data` (base64), `mode` (replace\|append), `overwrite` |
+| `wsp_fm_upload_from_url` | write | `edit_plugins` | `url`*, `path`*, `overwrite` |
+| `wsp_fm_rename` | write | `edit_plugins` | `path`*, `new_name`* |
+| `wsp_fm_copy` / `wsp_fm_move` | write | `edit_plugins` | `source`*, `destination`* (full path incl. name), `overwrite` |
+| `wsp_fm_delete` | write | `edit_plugins` | `path`*, `permanent` |
+| `wsp_fm_restore` | write | `edit_plugins` | `trash_id` (omit = list trash) |
+| `wsp_fm_zip` | write | `edit_plugins` | `paths[]`*, `destination`* (.zip), `overwrite` |
+| `wsp_fm_unzip` | write | `edit_plugins` | `path`*, `destination`*, `overwrite` |
+
+- **Capabilities:** writes use `edit_plugins` because `map_meta_cap()` turns it into `do_not_allow` under `DISALLOW_FILE_EDIT` / `DISALLOW_FILE_MODS` and for non-super-admins on multisite; callbacks also check `wp_is_file_mod_allowed()`. On multisite every tool (reads too) needs a super admin (`wsp_fm_network_guard()`).
+- **Invariants (do not regress):**
+  1. **Every caller path goes through `wsp_fm_resolve()`**, the single choke point. It normalizes, rejects `..`, empty and dot segments, NUL, drive letters and URLs, applies `wsp_fm_check_rules()`, resolves symlinks via the nearest existing ancestor (the real path must stay inside ABSPATH), and **re-applies the rules to the real path**, so a link to `wp-config.php` is refused. Write tools refuse to act on a symlink itself. It calls `clearstatcache( true )` first, because long-lived PHP workers otherwise report a just-moved path as present.
+  2. **Always blocked:** `wp-admin/**`, `wp-includes/**`, any `wp-config.php`, `wp-config-sample.php`, `php.ini`, `web.config`, and dotfiles (`.htaccess`, `.git`, `.env`, `.user.ini`).
+  3. **Blocked for writes:** this plugin's own folder (an agent can't rewrite its own guardrails); root core files (`wp-*.php`, `index.php`, `xmlrpc.php`); the trash/backup bases; and executable extensions anywhere under uploads, checked on **every** dot-part so `x.php.jpg` is refused (`wsp_fm_is_exec_name()`). Copy/move scan the whole source tree against the destination's rules (`wsp_fm_scan_tree()`), so a folder holding `.php` can't be moved into uploads.
+  4. **Protected folders** (root, wp-content, plugins, mu-plugins, themes root, uploads, the active theme and its parent) may be written inside but never deleted, moved or renamed (`wsp_fm_is_protected_dir()`).
+  5. **Unzip validates every entry before writing anything:** absolute paths, `..`, symlink entries, blocked or exec-in-uploads targets, >2000 files or >100 MB uncompressed, and conflicts without `overwrite` each abort the whole extraction. Hidden files and `__MACOSX/` are skipped and reported.
+  6. **PHP writes are linted** with `token_get_all( …, TOKEN_PARSE )` (`wsp_fm_php_lint()`); a syntax error writes nothing.
+  7. **Backups and trash** live under `uploads/wsp-mcp-file-backups/<secret>/` and `uploads/wsp-mcp-file-trash/<secret>/`. `<secret>` is option `wsp_mcp_fm_secret` (24 random chars), so nginx-style servers that ignore `.htaccess` can't serve a backup to someone who guesses its path. Both levels get a deny-all `.htaccess` and an `index.php`. Trashed files get a `.trash` suffix (every file inside a trashed folder too), so nothing in the trash can execute; `manifest.json` records the original path. Responses only ever contain paths relative to ABSPATH.
+  8. **Upload from URL** uses `download_url()` → `wp_safe_remote_get()`, which refuses private and loopback hosts. (WP Playground adds an `http_request_host_is_external` filter that allows them, so don't use Playground to test this.)
+- Limits: 1 MB per read chunk, 10 MB per `write_file` call (100 MB for appends and URL uploads), SHA-256 only for files ≤50 MB.
+- `uninstall.php` deletes `wsp_mcp_fm_secret` but keeps the trash/backup folders (user data, same as theme backups).
 
 #### WooCommerce store management (`woocommerce-catalog.php`, `woocommerce-store.php`) — added v2.9.5
 
@@ -1080,7 +1114,7 @@ Shared by **both** admin pages; loaded before them in the main plugin file so th
 - `wsp_mcp_promo_css()` — returns the `.wsp-layout` / `.wsp-side` / `.wsp-promo` CSS, concatenated
   onto each page's own inline stylesheet (both pages call `wp_add_inline_style('common', …)`).
 - `wsp_mcp_render_promo_cards( $campaign )` — echoes the `.wsp-side` column: **Video Tutorials**
-  (`/tutorials`) and **200+ Tools Available** (`/abilities-directory`), both on wspmcp.com.
+  (`/tutorials`) and **300+ Tools Available** (`/abilities-directory`), both on wspmcp.com.
 - Campaigns in use: `abilities_page` (settings-page.php), `connection_page` (connection-page.php).
 - Links use `target="_blank" rel="noopener"` — **not** `noreferrer`, which would strip the referrer
   and break GA attribution on our own destination site. URLs pass through `esc_url()`.

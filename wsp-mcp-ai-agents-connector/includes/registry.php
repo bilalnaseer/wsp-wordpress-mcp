@@ -184,6 +184,9 @@ function wsp_mcp_ability_registry() {
     // v2.9.5: install / install-from-url / delete / update plugin (table: tools/admin-tool-defs.php)
     $abilities += wsp_mcp_defs_registry_rows( wsp_mcp_plugin_admin_tool_defs(), 'Site' );
 
+    // v3.0.3: File Manager tools (table: tools/admin-tool-defs.php)
+    $abilities += wsp_mcp_defs_registry_rows( wsp_mcp_file_manager_tool_defs(), 'File Manager' );
+
     if ( class_exists( 'WooCommerce' ) ) {
         $abilities += array(
             // WOOCOMMERCE

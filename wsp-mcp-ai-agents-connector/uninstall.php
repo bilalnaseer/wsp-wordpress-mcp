@@ -8,6 +8,7 @@ delete_option( 'wsp_mcp_api_key' );
 delete_option( 'wsp_mcp_db_version' );
 delete_option( 'wsp_mcp_oauth_enabled' );
 delete_option( 'wsp_mcp_first_success' );
+delete_option( 'wsp_mcp_fm_secret' );
 delete_option( 'wsp_mcp_context_enabled' );
 delete_option( 'wsp_mcp_context_agents' );
 delete_option( 'wsp_mcp_context_changelog' );

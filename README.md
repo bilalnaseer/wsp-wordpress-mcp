@@ -18,7 +18,7 @@ WSP MCP is a **free MCP plugin for WordPress**. Install it, connect your AI app,
 
 **Why WSP MCP?**
 
-- 💸 **100% free** — every feature and all 200+ tools, no paid version.
+- 💸 **100% free** — every feature and all 300+ tools, no paid version.
 - 🔌 **Everything built in** — no companion plugin, MCP Adapter, or account needed.
 - 🤖 **Works with your AI app** — Claude (web, desktop, mobile), ChatGPT, Cursor, Codex, Google Antigravity, OpenClaw, OpenCode, and any other MCP client.
 - 🛡️ **Safe by default** — every tool has its own on/off switch, anything that changes your site is off until you turn it on, and the AI can only do what its WordPress user is allowed to do.
@@ -64,6 +64,7 @@ WSP MCP is a **free MCP plugin for WordPress**. Install it, connect your AI app,
 
 ## ✨ What's New in v3.0.3
 
+- 📁 **File Manager tool group** — 14 new tools to browse, read, search, create, edit, upload, rename, copy, move, delete (to a restorable trash), zip and unzip files anywhere in your WordPress install. `wp-config.php`, `wp-admin`, `wp-includes`, hidden files and server config are never reachable; executable files can't be written to uploads; PHP edits are syntax-checked and overwritten files are backed up. Administrators only, **off by default**. The plugin now ships **300+ tools**.
 - 🛡️ **Plugin Check clean-up** — database queries now bind table names with `%i` and use fixed queries for optional filters; warnings drop from 88 to 19 with no change in behaviour ([#75](https://github.com/bilalnaseer/wsp-wordpress-mcp/pull/75)).
 - 🧹 **Coding standards** — assignments in conditions, Yoda conditions, strict `in_array()`, naming and ternaries tidied; tool list and schemas unchanged ([#76](https://github.com/bilalnaseer/wsp-wordpress-mcp/pull/76)).
 
@@ -198,6 +199,16 @@ Contributed by [@dulaj44](https://github.com/dulaj44) in [#42](https://github.co
 | Create / Update / Trash Item | write |
 
 > 5 tools, off by default. Each item is checked against its post type's own permissions, so the AI can't edit other people's items or publish unless its user could do that in wp-admin.
+
+### File Manager *(files anywhere in the WordPress install)*
+| Ability | Access |
+|---------|--------|
+| List Files / Read File / Get File Info / Search Files | read |
+| Create Folder / Write File / Upload File From URL | write |
+| Rename / Copy / Move / Delete (to trash) / Restore From Trash | write |
+| Create Zip / Extract Zip | write |
+
+> 14 tools, off by default. Reads need an administrator; writes need the `edit_plugins` capability, so sites with `DISALLOW_FILE_EDIT` or `DISALLOW_FILE_MODS` keep them blocked. `wp-config.php`, `wp-admin`, `wp-includes`, hidden files and server config are never reachable, and executable files can't be written to uploads.
 
 ### Yoast SEO *(requires Yoast SEO plugin)*
 | Ability | Access |

@@ -416,6 +416,7 @@ function wsp_mcp_register_native_tools() {
 	) );
 
 	wsp_mcp_register_defs( wsp_mcp_plugin_admin_tool_defs() ); // v2.9.5: install / install-from-url / delete / update
+	wsp_mcp_register_defs( wsp_mcp_file_manager_tool_defs() ); // v3.0.3: File Manager (abilities/file-manager.php)
 
 	// ---- Themes ----
 	WSP_MCP_Server::register_tool( 'wsp_get_themes', array(

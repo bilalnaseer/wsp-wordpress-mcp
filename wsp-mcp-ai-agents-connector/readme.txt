@@ -8,7 +8,7 @@ Stable tag: 3.0.3
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Free MCP plugin for WordPress. Connect Claude, ChatGPT, Cursor or any AI agent and manage your site by chat. 200+ tools, no coding needed.
+Free MCP plugin for WordPress. Connect Claude, ChatGPT, Cursor or any AI agent and manage your site by chat. 300+ tools, no coding needed.
 
 == Description ==
 
@@ -48,7 +48,7 @@ MCP (Model Context Protocol) is the standard way AI assistants connect to other 
 * **Usage dashboard.** See how often the AI is used, which tools are most popular, and how fast they respond.
 * **Your data stays on your site.** Logs and stats are stored in your own database, never sent anywhere.
 
-= What your AI can do (200+ tools) =
+= What your AI can do (300+ tools) =
 
 **WordPress basics**
 
@@ -61,6 +61,7 @@ MCP (Model Context Protocol) is the standard way AI assistants connect to other 
 * Site settings: title, tagline, permalinks
 * Plugins and themes: list, activate, switch
 * Custom post types
+* File manager: browse, read, search, edit, upload, rename, copy, move, delete, zip and unzip files
 * Site-wide search
 
 **Works with your favorite plugins** (tools appear automatically when the plugin is installed)
@@ -128,6 +129,8 @@ https://youtu.be/hxhjs3IUYQE
 == Changelog ==
 
 = 3.0.3 =
+* New: File Manager tools (14). Browse, read, search, create, edit, upload, rename, copy, move, delete, restore, zip and unzip files in your WordPress install from your AI agent. All off by default and for administrators only.
+* Safety: wp-config.php, wp-admin, wp-includes, hidden files and server config are never reachable; executable files can't be written to uploads; PHP edits are syntax-checked; overwritten files are backed up; deletes go to a restorable trash; zips are checked before anything is extracted.
 * Improved: database queries are written so their safety is visible to Plugin Check. Table names are bound as identifiers and optional filters use fixed queries. Plugin Check warnings drop from 88 to 19. No change in behaviour.
 * Improved: code now follows WordPress coding standards for conditions, strict comparisons, naming and ternaries. No change in behaviour.
 * Improved: removed error-suppression operators from the error log and Ultimate Addons code.
@@ -303,7 +306,7 @@ https://youtu.be/hxhjs3IUYQE
 == Upgrade Notice ==
 
 = 3.0.3 =
-Maintenance update: safer-looking database queries and coding standards clean-up for Plugin Check. No change in behaviour.
+Adds 14 File Manager tools (browse, edit, upload, zip and more), all off by default and admin-only. Plus database and coding-standards clean-up for Plugin Check.
 
 = 3.0.2 =
 Compatibility update: tested up to WordPress 7.2, and fixes a Plugin Check error.
