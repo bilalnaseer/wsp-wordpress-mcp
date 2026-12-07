@@ -119,7 +119,7 @@ Yoast tools register only if `wsp_yoast_is_active()`; Elementor tools only if `w
 WooCommerce tools only if `class_exists('WooCommerce')`; ACF tools only if `wsp_acf_is_active()`.
 
 **Admin:** `includes/admin/connection-page.php` adds **MCP > Connection** (endpoint URL, API key +
-regenerate, and per-client tabbed config snippets for Claude Desktop / Cursor / Codex / Antigravity /
+regenerate, a Muse tab (chat prompt + separate API-key box), and per-client tabbed config snippets for Claude Desktop / Cursor / Codex / Antigravity /
 OpenClaw / OpenCode — all native, no MCP Adapter). `dependency.php` provides
 `wsp_mcp_abilities_api_available()` (gates dual-mode) and `wsp_mcp_transport_available()` (always
 true in v2.0).
