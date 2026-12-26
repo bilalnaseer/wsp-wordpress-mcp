@@ -77,6 +77,17 @@ function wsp_woo_set_product_attributes( $product, $attributes_input ) {
 // EXECUTE CALLBACKS
 // ---------------------------------------------
 
+/**
+ * posts_where filter: keep only products with no featured image set.
+ */
+function wsp_woo_where_missing_image( $where, $query ) {
+    global $wpdb;
+    if ( ! in_array( 'product', (array) $query->get( 'post_type' ), true ) ) {
+        return $where;
+    }
+    return $where . " AND NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} wsp_img WHERE wsp_img.post_id = {$wpdb->posts}.ID AND wsp_img.meta_key = '_thumbnail_id' AND wsp_img.meta_value NOT IN ('', '0'))";
+}
+
 function wsp_execute_woo_get_products( $input ) {
     $limit  = isset( $input['limit'] ) ? intval( $input['limit'] ) : 10;
     if ( 0 === $limit || $limit < -1 ) {
@@ -93,6 +104,14 @@ function wsp_execute_woo_get_products( $input ) {
         'orderby'  => array( 'date' => 'DESC', 'ID' => 'DESC' ),
         'paginate' => true,
     );
+    $search = isset( $input['search'] ) ? sanitize_text_field( wp_unslash( $input['search'] ) ) : '';
+    if ( '' !== $search ) {
+        $args['s'] = $search;
+    }
+    $missing_image = wsp_woo_flag( $input, 'missing_image' );
+    if ( $missing_image ) {
+        add_filter( 'posts_where', 'wsp_woo_where_missing_image', 10, 2 );
+    }
     // An explicit offset wins over page (WP_Query ignores "paged" when "offset" is set).
     if ( null !== $offset ) {
         $args['offset'] = $offset;
@@ -112,6 +131,8 @@ function wsp_execute_woo_get_products( $input ) {
             'status'        => $p->get_status(),
             'sku'           => $p->get_sku(),
             'stock_status'  => $p->get_stock_status(),
+            'has_image'         => (bool) $p->get_image_id(),
+            'featured_image_id' => $p->get_image_id() ? (int) $p->get_image_id() : null,
         );
     }
     $total    = (int) $query->total;
@@ -119,16 +140,16 @@ function wsp_execute_woo_get_products( $input ) {
     if ( 0 === $count && $offset > 0 ) {
         // WP_Query skips the found-rows count when a page comes back empty, so a page past
         // the end would report total 0. Ask for the real count with a one-item query.
-        $count_query = wc_get_products( array(
-            'limit'    => 1,
-            'status'   => $status,
-            'return'   => 'ids',
-            'paginate' => true,
-        ) );
+        $count_args = array_merge( $args, array( 'limit' => 1, 'return' => 'ids' ) );
+        unset( $count_args['offset'], $count_args['page'] );
+        $count_query = wc_get_products( $count_args );
         $total = (int) $count_query->total;
         if ( ! isset( $args['offset'] ) ) {
             $query->max_num_pages = $limit > 0 ? (int) ceil( $total / $limit ) : 1;
         }
+    }
+    if ( $missing_image ) {
+        remove_filter( 'posts_where', 'wsp_woo_where_missing_image', 10 );
     }
     $has_more = $limit > 0 && ( $offset + $count ) < $total;
 
@@ -158,10 +179,18 @@ function wsp_execute_woo_get_product( $input ) {
     $p  = wc_get_product( $id );
     if ( ! $p ) return array( 'success' => false, 'error' => 'Product not found.' );
 
+    $image_id = (int) $p->get_image_id();
+    $gallery  = array_map( 'intval', $p->get_gallery_image_ids() );
+
     return array(
         'id'            => $p->get_id(),
         'name'          => $p->get_name(),
         'description'   => wp_strip_all_tags( $p->get_description() ),
+        'short_description' => wp_strip_all_tags( $p->get_short_description() ),
+        'has_image'          => (bool) $image_id,
+        'featured_image_id'  => $image_id ? $image_id : null,
+        'featured_image_url' => $image_id ? ( wp_get_attachment_url( $image_id ) ?: null ) : null,
+        'gallery_image_ids'  => array_values( $gallery ),
         'price'         => $p->get_price(),
         'regular_price' => $p->get_regular_price(),
         'sku'           => $p->get_sku(),

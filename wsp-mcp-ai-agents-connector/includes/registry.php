@@ -80,7 +80,7 @@ function wsp_mcp_ability_registry() {
         'wsp/create-user'     => array( 'label' => 'Create User',     'description' => 'Create a new WordPress user account.',                       'group' => 'Users',    'access' => 'write', 'default' => false ),
         'wsp/update-user'     => array( 'label' => 'Update User',     'description' => "Update a user's email, display name, role, or password.",    'group' => 'Users',    'access' => 'write', 'default' => false ),
         // SEARCH
-        'wsp/search'          => array( 'label' => 'Search Content',  'description' => 'Search posts and pages by keyword.',                         'group' => 'Search',   'access' => 'read',  'default' => true  ),
+        'wsp/search'          => array( 'label' => 'Search Content',  'description' => 'Search published content by keyword, with pagination.',                         'group' => 'Search',   'access' => 'read',  'default' => true  ),
         // SITE
         'wsp/get-site-info'   => array( 'label' => 'Read Site Info',  'description' => 'Return site name, URL, tagline, WP version, and language.', 'group' => 'Site',     'access' => 'read',  'default' => true  ),
         'wsp/get-plugins'     => array( 'label' => 'Read Plugins',    'description' => 'List all active plugins with name, version, and author.',    'group' => 'Site',     'access' => 'read',  'default' => false ),
@@ -175,6 +175,8 @@ function wsp_mcp_ability_registry() {
         $abilities += array(
             // RANK MATH SEO
             'wsp/rankmath-get-seo'          => array( 'label' => 'Get Rank Math SEO Meta',          'description' => 'Get Rank Math SEO title, meta description, focus keyword, and SEO score for any post type including WooCommerce products.',                              'group' => 'Rank Math SEO', 'access' => 'read',  'default' => false ),
+            'wsp/rankmath-bulk-get-seo'     => array( 'label' => 'Bulk Get Rank Math SEO Meta',     'description' => 'Get Rank Math SEO data for up to 100 posts or products in one call.',                                                                                    'group' => 'Rank Math SEO', 'access' => 'read',  'default' => false ),
+            'wsp/rankmath-seo-audit'        => array( 'label' => 'Rank Math SEO Audit',             'description' => 'Find posts or products with no SEO title, meta description, or focus keyword set.',                                                                      'group' => 'Rank Math SEO', 'access' => 'read',  'default' => false ),
             'wsp/rankmath-update-seo'       => array( 'label' => 'Update Rank Math SEO Meta',       'description' => 'Update Rank Math SEO title, meta description, and/or focus keyword for any post type including WooCommerce products.',                                   'group' => 'Rank Math SEO', 'access' => 'write', 'default' => false ),
             'wsp/rankmath-get-term-seo'     => array( 'label' => 'Get Rank Math Term SEO Meta',     'description' => 'Get Rank Math SEO title, meta description, focus keyword, and SEO score for a taxonomy term (e.g. WooCommerce product_cat, product_tag, product_brand).','group' => 'Rank Math SEO', 'access' => 'read',  'default' => false ),
             'wsp/rankmath-update-term-seo'  => array( 'label' => 'Update Rank Math Term SEO Meta',  'description' => 'Update Rank Math SEO meta for a taxonomy term (e.g. WooCommerce product_cat, product_tag, product_brand).',                                              'group' => 'Rank Math SEO', 'access' => 'write', 'default' => false ),
@@ -190,7 +192,7 @@ function wsp_mcp_ability_registry() {
     if ( class_exists( 'WooCommerce' ) ) {
         $abilities += array(
             // WOOCOMMERCE
-            'wsp/woo-get-products'        => array( 'label' => 'List WooCommerce Products',   'description' => 'List store products with filtering and pagination.', 'group' => 'WooCommerce', 'access' => 'read',  'default' => false ),
+            'wsp/woo-get-products'        => array( 'label' => 'List WooCommerce Products',   'description' => 'List store products with search, filters and pagination.', 'group' => 'WooCommerce', 'access' => 'read',  'default' => false ),
             'wsp/woo-get-product'         => array( 'label' => 'Get Single Product',          'description' => 'Get single product details by ID.',                  'group' => 'WooCommerce', 'access' => 'read',  'default' => false ),
             'wsp/woo-create-product'      => array( 'label' => 'Create WooCommerce Product',  'description' => 'Create a new simple or variable product in the store with auto-attributes.', 'group' => 'WooCommerce', 'access' => 'write', 'default' => false ),
             'wsp/woo-create-variation'    => array( 'label' => 'Create Product Variation',    'description' => 'Create a new product variation / variant.',          'group' => 'WooCommerce', 'access' => 'write', 'default' => false ),
