@@ -161,8 +161,23 @@ function wsp_yoast_format_seo_data( $post ) {
 // EXECUTE
 // ─────────────────────────────────────────────
 
+/**
+ * Read the target post ID from tool input. The SEO read tools return it as
+ * "post_id", so agents often send that back instead of "id" (issue #85).
+ */
+function wsp_yoast_input_post_id( $input ) {
+    $post_id = intval( isset( $input['id'] ) ? $input['id'] : ( isset( $input['post_id'] ) ? $input['post_id'] : 0 ) );
+    if ( $post_id < 1 ) {
+        return new WP_Error( 'missing_id', 'Provide "id": the post or product ID.' );
+    }
+    return $post_id;
+}
+
 function wsp_execute_yoast_get_seo( $input ) {
-    $post_id = intval( $input['id'] );
+    $post_id = wsp_yoast_input_post_id( $input );
+    if ( is_wp_error( $post_id ) ) {
+        return $post_id;
+    }
     $post    = wsp_yoast_validate_post( $post_id );
     if ( is_wp_error( $post ) ) {
         return $post;
@@ -172,7 +187,10 @@ function wsp_execute_yoast_get_seo( $input ) {
 }
 
 function wsp_execute_yoast_update_seo( $input ) {
-    $post_id = intval( $input['id'] );
+    $post_id = wsp_yoast_input_post_id( $input );
+    if ( is_wp_error( $post_id ) ) {
+        return $post_id;
+    }
     $post    = wsp_yoast_validate_post( $post_id );
     if ( is_wp_error( $post ) ) {
         return $post;

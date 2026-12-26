@@ -3,7 +3,7 @@
  * MCP Connection admin page (Milestone M6).
  *
  * Surfaces the native MCP endpoint URL and API key, with per-client copy-paste
- * connection snippets (Claude Desktop, Cursor, Codex, Antigravity, OpenClaw, OpenCode) for
+ * connection snippets (Muse, Claude Desktop, Cursor, Codex, Antigravity, OpenClaw, OpenCode) for
  * the native v2.0 server — no companion plugin or MCP Adapter required. Handles
  * API-key regeneration via an admin-post action.
  *
@@ -133,6 +133,8 @@ function wsp_mcp_enqueue_connection_assets() {
 				}
 				makeCopyBtn("wsp-copy-ccurl",       "wsp-code-ccurl");
 				makeCopyBtn("wsp-copy-chatgpt",      "wsp-code-chatgpt");
+				makeCopyBtn("wsp-copy-muse",        "wsp-code-muse");
+				makeCopyBtn("wsp-copy-musekey",     "wsp-code-musekey");
 				makeCopyBtn("wsp-copy-claude",      "wsp-code-claude");
 				makeCopyBtn("wsp-copy-cursor",      "wsp-code-cursor");
 				makeCopyBtn("wsp-copy-codex",       "wsp-code-codex");
@@ -259,6 +261,14 @@ function wsp_mcp_connection_page() {
 		),
 		JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES
 	);
+
+	// Muse (Meta): set up by asking in chat. The prompt deliberately leaves the
+	// API key out — it goes into Muse's own credential box, never into the chat.
+	$muse_prompt = "Build a custom integration to my WordPress MCP server.\n"
+		. "Name: {$conn}\n"
+		. "URL: {$endpoint}\n"
+		. "Transport: remote streamable HTTP\n"
+		. "Auth: an API key sent as an \"Authorization: Bearer\" header. Ask me for the key in your secure credential prompt, not in the chat.";
 
 	// Cursor: native remote HTTP via url + headers (no Node.js).
 	$cursor_json = wp_json_encode(
@@ -394,12 +404,44 @@ function wsp_mcp_connection_page() {
 		<div class="wsp-tabs">
 			<button type="button" class="wsp-tab-btn wsp-tab-active" data-tab="claudeweb"><?php esc_html_e( 'Claude Connectors', 'wsp-mcp-ai-agents-connector' ); ?> <span class="wsp-badge" style="background:#0073aa;color:#fff;"><?php esc_html_e( 'No config file', 'wsp-mcp-ai-agents-connector' ); ?></span></button>
 			<button type="button" class="wsp-tab-btn" data-tab="chatgpt">ChatGPT <span class="wsp-badge" style="background:#0073aa;color:#fff;"><?php esc_html_e( 'OAuth', 'wsp-mcp-ai-agents-connector' ); ?></span></button>
+			<button type="button" class="wsp-tab-btn" data-tab="muse">Muse <span class="wsp-badge"><?php esc_html_e( 'No config file', 'wsp-mcp-ai-agents-connector' ); ?></span></button>
 			<button type="button" class="wsp-tab-btn" data-tab="claude">Claude Desktop (config file)</button>
 			<button type="button" class="wsp-tab-btn" data-tab="cursor">Cursor</button>
 			<button type="button" class="wsp-tab-btn" data-tab="codex">Codex</button>
 			<button type="button" class="wsp-tab-btn" data-tab="antigravity">Antigravity</button>
 			<button type="button" class="wsp-tab-btn" data-tab="openclaw">OpenClaw</button>
 			<button type="button" class="wsp-tab-btn" data-tab="opencode">OpenCode</button>
+		</div>
+
+		<!-- Muse (chat-driven setup with an API key) -->
+		<div class="wsp-tab-panel" id="wsp-tab-muse">
+			<div class="wsp-config-box">
+				<div class="wsp-instructions">
+					<p><span class="wsp-badge"><?php esc_html_e( 'Direct HTTP', 'wsp-mcp-ai-agents-connector' ); ?></span> <?php esc_html_e( 'Muse connects from its own cloud, so this site must be on a public HTTPS domain.', 'wsp-mcp-ai-agents-connector' ); ?></p>
+					<p>1. <?php esc_html_e( 'Open Muse, start a new chat and send the prompt below.', 'wsp-mcp-ai-agents-connector' ); ?></p>
+					<p>2. <?php esc_html_e( 'When Muse shows the connector card and asks for the API key, paste the key from the box under the prompt into that field, then click Add and Connect.', 'wsp-mcp-ai-agents-connector' ); ?></p>
+					<p>3. <?php esc_html_e( 'Test it by asking Muse to show your site name and latest posts.', 'wsp-mcp-ai-agents-connector' ); ?></p>
+					<p><?php esc_html_e( 'To remove it, disconnect it in Muse\'s connector settings or ask Muse in chat to remove it and delete the saved key. Regenerating the API key here cuts off access for every client that uses it.', 'wsp-mcp-ai-agents-connector' ); ?></p>
+				</div>
+				<div class="wsp-config-header">
+					<span class="wsp-config-title"><?php esc_html_e( 'Prompt for Muse', 'wsp-mcp-ai-agents-connector' ); ?></span>
+					<div class="wsp-config-actions">
+						<button type="button" class="wsp-copy-btn" id="wsp-copy-muse">
+							<span class="dashicons dashicons-clipboard" style="font-size:16px;width:16px;height:16px;"></span> <?php esc_html_e( 'Copy', 'wsp-mcp-ai-agents-connector' ); ?>
+						</button>
+					</div>
+				</div>
+				<pre class="wsp-code-area" id="wsp-code-muse" style="white-space:pre-wrap;"><?php echo esc_html( $muse_prompt ); ?></pre>
+				<div class="wsp-config-header">
+					<span class="wsp-config-title"><?php esc_html_e( 'API key (for the credential field only, not the chat)', 'wsp-mcp-ai-agents-connector' ); ?></span>
+					<div class="wsp-config-actions">
+						<button type="button" class="wsp-copy-btn" id="wsp-copy-musekey">
+							<span class="dashicons dashicons-clipboard" style="font-size:16px;width:16px;height:16px;"></span> <?php esc_html_e( 'Copy', 'wsp-mcp-ai-agents-connector' ); ?>
+						</button>
+					</div>
+				</div>
+				<pre class="wsp-code-area" id="wsp-code-musekey"><?php echo esc_html( $api_key ); ?></pre>
+			</div>
 		</div>
 
 		<!-- Claude Connectors (claude.ai / Claude Desktop / mobile — no config file, no header, real login) -->

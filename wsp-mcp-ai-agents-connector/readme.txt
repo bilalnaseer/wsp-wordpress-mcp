@@ -4,7 +4,7 @@ Tags: mcp, ai, claude, chatgpt, ai agent
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.0.3
+Stable tag: 3.0.4
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -127,6 +127,14 @@ Watch the step-by-step video tutorial:
 https://youtu.be/hxhjs3IUYQE
 
 == Changelog ==
+
+= 3.0.4 =
+* New: Muse tab on MCP > Connection with a copyable setup prompt.
+* New: Search Content now supports pagination (page, per_page) and a post type filter, and returns total pages.
+* New: two Rank Math tools, off by default: read SEO data for up to 100 posts or products at once, and audit a whole post type for missing SEO titles, meta descriptions and focus keywords.
+* Fixed: the Rank Math and Yoast get/update SEO tools returned "Post not found" when an AI client sent the ID as post_id instead of id.
+* New: WooCommerce list products can search by keyword and show only products with no featured image.
+* New: WooCommerce product tools return featured image details; get product also returns gallery image IDs and the short description.
 
 = 3.0.3 =
 * New: File Manager tools (14). Browse, read, search, create, edit, upload, rename, copy, move, delete, restore, zip and unzip files in your WordPress install from your AI agent. All off by default and for administrators only.

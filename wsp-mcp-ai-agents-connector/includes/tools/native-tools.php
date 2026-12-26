@@ -353,9 +353,12 @@ function wsp_mcp_register_native_tools() {
 		'enable_key'  => 'wsp/update-user',
 	) );
 	WSP_MCP_Server::register_tool( 'wsp_search', array(
-		'description' => 'Search posts and pages by keyword.',
+		'description' => 'Search published content (posts, pages, products and other searchable post types) by keyword. "total" is the full count of matches; when "has_more" is true, call again with "next_page" to get the rest.',
 		'inputSchema' => array( 'type' => 'object', 'required' => array( 'query' ), 'properties' => array(
-			'query' => array( 'type' => 'string' ),
+			'query'     => array( 'type' => 'string' ),
+			'post_type' => array( 'type' => 'string', 'description' => 'Limit to one post type, e.g. post, page, product. Default: all searchable types.' ),
+			'per_page'  => array( 'type' => 'integer', 'description' => 'Results per page. Default 10, max 100.' ),
+			'page'      => array( 'type' => 'integer', 'description' => 'Page number. Default 1.' ),
 		) ),
 		'callback'    => 'wsp_execute_search',
 		'capability'  => '',
@@ -1093,7 +1096,7 @@ function wsp_mcp_register_native_tools() {
 		WSP_MCP_Server::register_tool( 'wsp_yoast_get_seo', array(
 			'description' => 'Get Yoast SEO title, meta description, and focus keyphrase for any post type including WooCommerce products.',
 			'inputSchema' => array( 'type' => 'object', 'required' => array( 'id' ), 'properties' => array(
-				'id' => array( 'type' => 'integer' ),
+				'id' => array( 'type' => 'integer', 'description' => 'Post or product ID (returned as "post_id" by the read tools).' ),
 			) ),
 			'callback'    => 'wsp_execute_yoast_get_seo',
 			'capability'  => 'edit_posts',
@@ -1102,7 +1105,7 @@ function wsp_mcp_register_native_tools() {
 		WSP_MCP_Server::register_tool( 'wsp_yoast_update_seo', array(
 			'description' => 'Update Yoast SEO title, meta description, and/or focus keyphrase for any post type including WooCommerce products.',
 			'inputSchema' => array( 'type' => 'object', 'required' => array( 'id' ), 'properties' => array(
-				'id'               => array( 'type' => 'integer' ),
+				'id'               => array( 'type' => 'integer', 'description' => 'Post or product ID (returned as "post_id" by the read tools).' ),
 				'seo_title'        => array( 'type' => 'string' ),
 				'meta_description' => array( 'type' => 'string' ),
 				'focus_keyphrase'  => array( 'type' => 'string' ),
@@ -1141,16 +1144,38 @@ function wsp_mcp_register_native_tools() {
 		WSP_MCP_Server::register_tool( 'wsp_rankmath_get_seo', array(
 			'description' => 'Get Rank Math SEO title, meta description, focus keyword, and SEO score for any post type including WooCommerce products.',
 			'inputSchema' => array( 'type' => 'object', 'required' => array( 'id' ), 'properties' => array(
-				'id' => array( 'type' => 'integer' ),
+				'id' => array( 'type' => 'integer', 'description' => 'Post or product ID (returned as "post_id" by the read tools).' ),
 			) ),
 			'callback'    => 'wsp_execute_rankmath_get_seo',
 			'capability'  => 'edit_posts',
 			'enable_key'  => 'wsp/rankmath-get-seo',
 		) );
+		WSP_MCP_Server::register_tool( 'wsp_rankmath_bulk_get_seo', array(
+			'description' => 'Get Rank Math SEO data for up to 100 posts or products in one call. IDs that are missing or not editable by you are listed in "errors".',
+			'inputSchema' => array( 'type' => 'object', 'required' => array( 'ids' ), 'properties' => array(
+				'ids' => array( 'type' => 'array', 'items' => array( 'type' => 'integer' ), 'maxItems' => 100, 'description' => 'Post or product IDs, max 100.' ),
+			) ),
+			'callback'    => 'wsp_execute_rankmath_bulk_get_seo',
+			'capability'  => 'edit_posts',
+			'enable_key'  => 'wsp/rankmath-bulk-get-seo',
+		) );
+		WSP_MCP_Server::register_tool( 'wsp_rankmath_seo_audit', array(
+			'description' => 'Audit a whole post type (e.g. every product) for items with no Rank Math SEO title, meta description or focus keyword set. Returns catalog-wide "missing_counts" plus a paginated list of the affected items. "Missing" means no value is set on the item itself; Rank Math may still output its global template.',
+			'inputSchema' => array( 'type' => 'object', 'properties' => array(
+				'post_type' => array( 'type' => 'string', 'description' => 'Default: product if it exists, otherwise post.' ),
+				'status'    => array( 'type' => 'string', 'enum' => array( 'publish', 'draft', 'pending', 'future', 'private' ), 'description' => 'Default publish.' ),
+				'missing'   => array( 'type' => 'array', 'items' => array( 'type' => 'string', 'enum' => array( 'seo_title', 'meta_description', 'focus_keyword' ) ), 'description' => 'List items missing any of these fields. Default: all three.' ),
+				'per_page'  => array( 'type' => 'integer', 'description' => 'Items per page. Default 50, max 200.' ),
+				'page'      => array( 'type' => 'integer', 'description' => 'Page number. Default 1.' ),
+			) ),
+			'callback'    => 'wsp_execute_rankmath_seo_audit',
+			'capability'  => 'edit_posts',
+			'enable_key'  => 'wsp/rankmath-seo-audit',
+		) );
 		WSP_MCP_Server::register_tool( 'wsp_rankmath_update_seo', array(
 			'description' => 'Update Rank Math SEO title, meta description, and/or focus keyword for any post type including WooCommerce products. Focus keyword accepts multiple comma-separated keywords (first one is the primary). Pass an empty string to clear a field back to the global template.',
 			'inputSchema' => array( 'type' => 'object', 'required' => array( 'id' ), 'properties' => array(
-				'id'               => array( 'type' => 'integer' ),
+				'id'               => array( 'type' => 'integer', 'description' => 'Post or product ID (returned as "post_id" by the read tools).' ),
 				'seo_title'        => array( 'type' => 'string' ),
 				'meta_description' => array( 'type' => 'string' ),
 				'focus_keyword'    => array( 'type' => 'string' ),
@@ -1187,10 +1212,12 @@ function wsp_mcp_register_native_tools() {
 	// ---- WooCommerce (only when WooCommerce is active) ----
 	if ( class_exists( 'WooCommerce' ) ) {
 		WSP_MCP_Server::register_tool( 'wsp_woo_get_products', array(
-			'description' => 'List products with filtering and pagination, newest first. "total" is the full count of matching products; when "has_more" is true, call again with "next_page" (or "next_offset") to get the rest.',
+			'description' => 'List products with keyword search, status and missing-image filters and pagination, newest first. Each row shows whether a featured image is set. "total" is the full count of matching products; when "has_more" is true, call again with "next_page" (or "next_offset") to get the rest.',
 			'inputSchema' => array( 'type' => 'object', 'properties' => array(
 				'limit'  => array( 'type' => 'integer', 'description' => 'Products per page. Default 10.' ),
-				'status' => array( 'type' => 'string', 'description' => 'publish | draft | any.' ),
+				'status' => array( 'type' => 'string', 'description' => 'publish | draft | pending | private | any. Default any.' ),
+				'search' => array( 'type' => 'string', 'description' => 'Keyword matched against product name, description and short description.' ),
+				'missing_image' => array( 'type' => 'boolean', 'description' => 'Only products with no featured image.' ),
 				'page'   => array( 'type' => 'integer', 'description' => 'Page number, starting at 1. Default 1.' ),
 				'offset' => array( 'type' => 'integer', 'description' => 'Number of products to skip. Overrides page when set.' ),
 			) ),
@@ -1199,7 +1226,7 @@ function wsp_mcp_register_native_tools() {
 			'enable_key'  => 'wsp/woo-get-products',
 		) );
 		WSP_MCP_Server::register_tool( 'wsp_woo_get_product', array(
-			'description' => 'Get single product details by ID.',
+			'description' => 'Get single product details by ID, including short description, featured image and gallery image IDs.',
 			'inputSchema' => array( 'type' => 'object', 'required' => array( 'id' ), 'properties' => array(
 				'id' => array( 'type' => 'integer', 'description' => 'Product ID.' ),
 			) ),
