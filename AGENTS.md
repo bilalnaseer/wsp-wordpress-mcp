@@ -35,7 +35,7 @@ These three files give you complete project understanding without touching the c
 
 **Plugin Name:** WSP MCP - Free MCP Plugin for WordPress: Connect Claude, ChatGPT & AI Agents  
 (must match the `=== … ===` title line in `readme.txt` — Plugin Check flags a mismatch)  
-**Version:** 3.0.3
+**Version:** 3.0.4
 **Slug/prefix:** `wsp`  
 **WP option key:** `wsp_mcp_abilities`  
 **Constant prefix:** `WSP_MCP_`
@@ -200,7 +200,7 @@ must **reconnect** (fully restart Claude Desktop, not just open a new chat) befo
 ```
 wsp-wordpress-mcp/                        ← repo root (NOT the plugin — docs live here)
 ├── bin/generate-tools-list.php               ← regenerates docs/tools-list.md (stubs WP, forces every integration active)
-├── docs/tools-list.md                        ← generated: every MCP tool + read/write + description (306 at v3.0.3)
+├── docs/tools-list.md                        ← generated: every MCP tool + read/write + description (308 at v3.0.4)
 ├── .claude/settings.json + hooks/            ← PostToolUse hook that runs the generator on tool-file edits
 └── wsp-mcp-ai-agents-connector/          ← plugin root (the installable folder)
     ├── wsp-mcp-ai-agents-connector.php   ← main file: constants, requires, hooks, activation/migration
@@ -244,7 +244,7 @@ wsp-wordpress-mcp/                        ← repo root (NOT the plugin — docs
 
 | Constant | Value |
 |---|---|
-| `WSP_MCP_VERSION` | `'3.0.3'` |
+| `WSP_MCP_VERSION` | `'3.0.4'` |
 | `WSP_MCP_OPTION` | `'wsp_mcp_abilities'` (per-ability on/off toggles) |
 | `WSP_MCP_DIR` | `plugin_dir_path(__FILE__)` |
 
@@ -396,9 +396,10 @@ admin toggle for each is driven by its entry in `wsp_mcp_ability_registry()` (`r
 
 | Ability key | Label | Access | Default | Permission | Inputs |
 |---|---|---|---|---|---|
-| `wsp/search` | Search Content | read | ON | `__return_true` | `query`* |
+| `wsp/search` | Search Content | read | ON | `__return_true` | `query`*, `post_type`, `per_page` (default 10, max 100), `page` |
 
-- Uses `WP_Query` with `s` param. Searches posts and pages. Returns top 10, publish only.
+- Uses `WP_Query` with `s` param. Publish only, all searchable post types (incl. products); `post_type` narrows it and rejects attachments / non-searchable types.
+- Returns `results`, `total`, `page`, `per_page`, `total_pages`, `has_more`, `next_page`. A temporary `posts_orderby` filter adds an ID tie-breaker so pages don't repeat or skip items; a page past the end still reports the real `total`.
 
 #### Site (`site.php`)
 
@@ -665,8 +666,8 @@ Only registered if `wsp_yoast_is_active()` (`defined('WPSEO_VERSION') || class_e
 
 | Ability key | Label | Access | Default | Inputs |
 |---|---|---|---|---|
-| `wsp/yoast-get-seo` | Get Yoast SEO Meta | read | OFF | `id`* (int — any post type ID, including WooCommerce `product`) |
-| `wsp/yoast-update-seo` | Update Yoast SEO Meta | write | OFF | `id`*, `seo_title`, `meta_description`, `focus_keyphrase` (at least one required) |
+| `wsp/yoast-get-seo` | Get Yoast SEO Meta | read | OFF | `id`* (int — any post type ID, including WooCommerce `product`; `post_id` accepted as an alias) |
+| `wsp/yoast-update-seo` | Update Yoast SEO Meta | write | OFF | `id`* (or `post_id`), `seo_title`, `meta_description`, `focus_keyphrase` (at least one required) |
 | `wsp/yoast-get-term-seo` | Get Yoast Term SEO Meta | read | OFF | `term_id`*, `taxonomy`* (e.g. `product_cat`, `product_tag`, `product_brand`) |
 | `wsp/yoast-update-term-seo` | Update Yoast Term SEO Meta | write | OFF | `term_id`*, `taxonomy`*, `seo_title`, `meta_description`, `focus_keyphrase` (at least one required) |
 
@@ -675,6 +676,22 @@ Only registered if `wsp_yoast_is_active()` (`defined('WPSEO_VERSION') || class_e
 - `update-seo` rebuilds the Yoast indexable (`do_action('wp_insert_post', …)`) after saving.
 - Falls back to direct post-meta keys (`_yoast_wpseo_title`, `_yoast_wpseo_metadesc`, `_yoast_wpseo_focuskw`) when `WPSEO_Meta` class is unavailable.
 - `get-term-seo` / `update-term-seo` read and write Yoast SEO meta for taxonomy terms. Uses `WPSEO_Taxonomy_Meta::get_term_meta()` / `set_value()` when available; falls back to direct `get_term_meta()` / `update_term_meta()` with keys `wpseo_title`, `wpseo_desc`, `wpseo_focuskw`. Permission is the taxonomy's own `edit_terms` capability.
+
+#### Rank Math SEO (`rankmath.php`)
+
+Only registered if `wsp_rankmath_is_active()`. All OFF by default, group **Rank Math SEO**, tool capability `edit_posts`.
+
+| Ability key | Label | Access | Inputs |
+|---|---|---|---|
+| `wsp/rankmath-get-seo` | Get Rank Math SEO Meta | read | `id`* (or `post_id`) |
+| `wsp/rankmath-bulk-get-seo` | Bulk Get Rank Math SEO Meta | read | `ids[]`* (max 100) |
+| `wsp/rankmath-seo-audit` | Rank Math SEO Audit | read | `post_type` (default `product`, else `post`), `status` (publish\|draft\|pending\|future\|private), `missing[]`, `per_page` (default 50, max 200), `page` |
+| `wsp/rankmath-update-seo` | Update Rank Math SEO Meta | write | `id`* (or `post_id`), `seo_title`, `meta_description`, `focus_keyword` |
+| `wsp/rankmath-get-term-seo` | Get Rank Math Term SEO Meta | read | `term_id`*, `taxonomy`* |
+| `wsp/rankmath-update-term-seo` | Update Rank Math Term SEO Meta | write | `term_id`*, `taxonomy`*, `seo_title`, `meta_description`, `focus_keyword` |
+
+- Single and bulk reads check `edit_post` per object. The audit is catalog-wide, so it requires the type's `edit_others_posts` + `edit_published_posts` (+ `edit_private_posts` for private) — Editors can audit posts but not WooCommerce products.
+- "Missing" in the audit = no per-item meta value (Rank Math may still output its global template). It filters with `NOT EXISTS` subqueries via a temporary `posts_where` filter; don't replace with an OR'd `meta_query`, which is too slow on large catalogs.
 
 #### Elementor (`elementor.php`)
 
@@ -724,7 +741,7 @@ Only registered if `class_exists('WooCommerce')`. All 15 tools are OFF by defaul
 
 | Ability key | Label | Access | Default | Capability | Inputs |
 |---|---|---|---|---|---|
-| `wsp/woo-get-products` | List Products | read | OFF | `edit_posts` | `limit`, `status` |
+| `wsp/woo-get-products` | List Products | read | OFF | `edit_posts` | `limit`, `status`, `search`, `missing_image`, `page`, `offset` |
 | `wsp/woo-get-product` | Get Single Product | read | OFF | `edit_posts` | `id`* |
 | `wsp/woo-create-product` | Create Product | write | OFF | `publish_posts` | `name`*, `regular_price`*, `sale_price`, `description`, `short_description`, `sku`, `status`, `type`, `image_url`, `attributes[]`, `stock_qty` |
 | `wsp/woo-create-variation` | Create Variation | write | OFF | `publish_posts` | `parent_id`*, `regular_price`*, `attributes`*, `sale_price`, `sku`, `image_url` |
@@ -741,6 +758,8 @@ Only registered if `class_exists('WooCommerce')`. All 15 tools are OFF by defaul
 | `wsp/woo-moderate-review` | Moderate Reviews | write | OFF | `manage_woocommerce` | `id`*, `action`* (validated), `reply_text` |
 
 - Financial/PII/order tools require `manage_woocommerce`: `refund-order`, `create-coupon`, `list-coupons`, `list-customers`, and (since v3.0.0, CVD VC-CVD-02069) `update-product`, `list-orders`, `update-order-status`, `create-order-note`, `report-sales`, `moderate-review`. These six were `edit_posts`, which Contributors hold — **do not lower them back**. Remaining `edit_posts` Woo tools: `get-products`, `get-product`, `get-low-stock`.
+- `get-products` `search` is WP_Query `s` (name, description, short description — **not** SKU or brand). `missing_image` adds a temporary `posts_where` filter (`wsp_woo_where_missing_image`), scoped to product queries. Rows include `has_image` / `featured_image_id`; `get-product` also returns `featured_image_url`, `gallery_image_ids`, `short_description`.
+- `get-products` / `get-product` need only `edit_posts`, so Contributors can list draft products (pre-existing).
 - Enum inputs (`status`, `discount_type`, `action`) are validated with `in_array(..., true)` in the execute callbacks.
 - `wsp_woo_sideload_image_by_url()` downloads/attaches product images; SSL verification is bypassed only for the single download request and only on `local`/`development` environments.
 
@@ -928,7 +947,8 @@ Only registered if `wsp_uae_is_active()`. Adds 45 tools to manipulate UAE widget
 - **Primary, native-transport page (v2.0).** Top card shows the native endpoint
   (`rest_url('wsp-mcp/v1/mcp')`) + API key with a Regenerate button (nonce-protected admin-post action
   `wsp_mcp_regenerate_key` → `WSP_MCP_Auth::regenerate_api_key()`).
-- **Seven tabs** total: the zero-config-file "Claude Connectors" tab (below) plus six tabbed,
+- **Nine tabs** total: "Claude Connectors" (below), "ChatGPT" (OAuth), "Muse" (chat prompt plus a separate
+  API-key box, so the key never goes into the chat), and six tabbed,
   copy-to-clipboard snippets, all pointing at the native endpoint with the **API key hardcoded into
   the auth header** (no `${VAR}` env interpolation — avoids the mcp-remote "missing env var"
   failure). Server name auto-derives as `wsp-<host>`:

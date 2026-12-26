@@ -11,10 +11,18 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
-## [Unreleased]
+## [3.0.4] — 2026-12-26
 
 ### Added
 - **Muse tab on MCP > Connection** — a copyable chat prompt (Muse is set up by asking it in chat) and a separate copy box for the API key, which is kept out of the prompt so it only goes into Muse's credential field. Includes removal steps.
+- **`wsp_rankmath_bulk_get_seo`** (`wsp/rankmath-bulk-get-seo`, read, OFF, `edit_posts`) — SEO data for up to 100 posts/products in one call. Each ID is checked with `edit_post`; failures are listed in `errors`. (#84)
+- **`wsp_rankmath_seo_audit`** (`wsp/rankmath-seo-audit`, read, OFF) — catalog-wide counts plus a paginated list of items with no SEO title, meta description or focus keyword. Requires the post type's `edit_others_posts` and `edit_published_posts` (and `edit_private_posts` for private). (#84)
+- **`wsp_search` pagination** — `per_page` (default 10, max 100), `page` and `post_type`; returns `total_pages`, `has_more`, `next_page`. Results break ties by ID so pages don't overlap. (#84)
+- **WooCommerce product reads** — `wsp_woo_get_products` gains `search` and `missing_image`, and each row has `has_image` / `featured_image_id`. `wsp_woo_get_product` adds `short_description`, `has_image`, `featured_image_id`, `featured_image_url`, `gallery_image_ids`. (#86, #87)
+
+### Fixed
+- **"Post not found" from Rank Math / Yoast update tools** — the read tools return the ID as `post_id` but get/update only read `id`. All four get/update tools now accept either, and a call with no ID says so. (#85)
+- **`wsp_woo_get_products` ignored `search`** and returned the whole catalog. (#87)
 
 ### Added (repo tooling — not part of the plugin zip)
 - **`docs/tools-list.md`** — generated list of all 291 tools (name, read/write, description) grouped by plugin integration, produced by `php bin/generate-tools-list.php`, which runs the real registration code against WordPress stubs with every integration forced active.
