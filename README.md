@@ -4,7 +4,7 @@
 
 > **By [WebSensePro](https://websensepro.com) — Official Shopify Partner & WordPress Agency**
 
-[![Version](https://img.shields.io/badge/Version-3.0.3-blue?style=for-the-badge)](https://github.com/bilalnaseer/wsp-wordpress-mcp/releases)
+[![Version](https://img.shields.io/badge/Version-3.0.4-blue?style=for-the-badge)](https://github.com/bilalnaseer/wsp-wordpress-mcp/releases)
 [![Tested up to](https://img.shields.io/badge/Tested%20up%20to-WordPress%207.2-21759B?style=for-the-badge&logo=wordpress&logoColor=white)](https://wordpress.org/)
 [![YouTube](https://img.shields.io/badge/YouTube-150K%2B%20Subscribers-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtube.com/websensepro)
 [![License](https://img.shields.io/badge/License-GPL%202.0-green?style=for-the-badge)](LICENSE)
@@ -20,7 +20,7 @@ WSP MCP is a **free MCP plugin for WordPress**. Install it, connect your AI app,
 
 - 💸 **100% free** — every feature and all 300+ tools, no paid version.
 - 🔌 **Everything built in** — no companion plugin, MCP Adapter, or account needed.
-- 🤖 **Works with your AI app** — Claude (web, desktop, mobile), ChatGPT, Cursor, Codex, Google Antigravity, OpenClaw, OpenCode, and any other MCP client.
+- 🤖 **Works with your AI app** — Claude (web, desktop, mobile), ChatGPT, Muse, Cursor, Codex, Google Antigravity, OpenClaw, OpenCode, and any other MCP client.
 - 🛡️ **Safe by default** — every tool has its own on/off switch, anything that changes your site is off until you turn it on, and the AI can only do what its WordPress user is allowed to do.
 - 📋 **See everything the AI did** — a built-in Audit Log and usage dashboard, stored in your own database.
 
@@ -42,6 +42,7 @@ WSP MCP is a **free MCP plugin for WordPress**. Install it, connect your AI app,
 2. Go to **MCP > Settings** in wp-admin and enable the abilities you need
 3. Go to **MCP > Connection** and pick your client:
    - **Claude (claude.ai, Desktop, or mobile):** enable the OAuth server on the **Claude Connectors** tab, then paste just the server URL into **Customize > Connectors > Add custom connector** and sign in with your WordPress account
+   - **Muse:** on the **Muse** tab, send the prompt in a Muse chat, then paste the API key into the credential field Muse shows (not into the chat)
    - **Everything else (Cursor, Codex, Antigravity, OpenClaw, OpenCode):** use the Configuration Generator, then **Copy** or **Download** the snippet — the endpoint URL and credentials are already filled in — and paste it into your client's config (Cursor also gets a one-click **Connect Cursor Automatically** button)
 4. Reconnect / restart the client and start prompting your AI agent
 5. Review what your agent actually did under **MCP > Audit Log**, and check usage and response times under **MCP > Analytics**
@@ -62,7 +63,17 @@ WSP MCP is a **free MCP plugin for WordPress**. Install it, connect your AI app,
 
 ---
 
-## ✨ What's New in v3.0.3
+## ✨ What's New in v3.0.4
+
+- 🔎 **Search pagination** — `wsp_search` takes `page`, `per_page` (up to 100) and `post_type`, and returns the total number of matches ([#84](https://github.com/bilalnaseer/wsp-wordpress-mcp/issues/84)).
+- 📊 **Rank Math at catalog scale** — two new tools, off by default: `wsp_rankmath_bulk_get_seo` reads up to 100 items at once, and `wsp_rankmath_seo_audit` finds items missing an SEO title, meta description or focus keyword ([#84](https://github.com/bilalnaseer/wsp-wordpress-mcp/issues/84)).
+- 🛒 **WooCommerce product filters and images** — `wsp_woo_get_products` can `search` by keyword and list only products with `missing_image`; product tools return featured image details, and `wsp_woo_get_product` adds gallery image IDs and the short description ([#86](https://github.com/bilalnaseer/wsp-wordpress-mcp/issues/86), [#87](https://github.com/bilalnaseer/wsp-wordpress-mcp/issues/87)).
+- 🐛 **SEO update fix** — Rank Math and Yoast get/update tools no longer return "Post not found" when the ID is sent as `post_id` ([#85](https://github.com/bilalnaseer/wsp-wordpress-mcp/issues/85)).
+- 💬 **Muse tab** on **MCP > Connection** with a copyable setup prompt ([#82](https://github.com/bilalnaseer/wsp-wordpress-mcp/pull/82)).
+
+Thanks to [@usaid7015](https://github.com/usaid7015) for the Muse tab.
+
+## v3.0.3
 
 - 📁 **File Manager tool group** — 14 new tools to browse, read, search, create, edit, upload, rename, copy, move, delete (to a restorable trash), zip and unzip files anywhere in your WordPress install. `wp-config.php`, `wp-admin`, `wp-includes`, hidden files and server config are never reachable; executable files can't be written to uploads; PHP edits are syntax-checked and overwritten files are backed up. Administrators only, **off by default**. The plugin now ships **300+ tools**.
 - 🛡️ **Plugin Check clean-up** — database queries now bind table names with `%i` and use fixed queries for optional filters; warnings drop from 88 to 19 with no change in behaviour ([#75](https://github.com/bilalnaseer/wsp-wordpress-mcp/pull/75)).
@@ -154,7 +165,7 @@ Contributed by [@dulaj44](https://github.com/dulaj44) in [#42](https://github.co
 - 🐛 **Audit Log accuracy** — permission-denied results from the new Read Post tool are now logged as denied, not success.
 - 🐛 **Add Menu Item validation** — an `object_id` whose post type doesn't match the requested `type` is now rejected instead of silently stored.
 
-**Recent releases:** v3.0.3 — Plugin Check database and coding-standards clean-up · v3.0.2 — WordPress 7.2 compatibility + Plugin Check fix · v3.0.1 — WooCommerce brands, gallery images and product pagination + media upload retries + ChatGPT Read Post fix · v3.0.0 — WooCommerce permission hardening + product short description · v2.9.9 — SEO tools for WooCommerce products and taxonomy terms + Enable/Disable All toggle · v2.9.8 — scheduling fix for posts, pages and CPT items · v2.9.7 — ChatGPT connection guide + OAuth discovery fix for hosts blocking /.well-known/ · v2.9.6 — security hardening of authorization checks · v2.9.5 — Site Context + WooCommerce store management · v2.9.0 — Navigation Menus tool group + Read Post tool · v2.8.0 — one-click Claude Connector sign-in (OAuth 2.1) + Analytics dashboard · v2.7.1 — object-level authorization on write tools (Patchstack) · v2.7.0 — Audit Log · v2.6.x — WPForms, Contact Form 7, Gravity Forms, UAE, Elementor design tools.
+**Recent releases:** v3.0.4 — search pagination, Rank Math bulk read and SEO audit, WooCommerce product search and image fields, Muse tab · v3.0.3 — Plugin Check database and coding-standards clean-up · v3.0.2 — WordPress 7.2 compatibility + Plugin Check fix · v3.0.1 — WooCommerce brands, gallery images and product pagination + media upload retries + ChatGPT Read Post fix · v3.0.0 — WooCommerce permission hardening + product short description · v2.9.9 — SEO tools for WooCommerce products and taxonomy terms + Enable/Disable All toggle · v2.9.8 — scheduling fix for posts, pages and CPT items · v2.9.7 — ChatGPT connection guide + OAuth discovery fix for hosts blocking /.well-known/ · v2.9.6 — security hardening of authorization checks · v2.9.5 — Site Context + WooCommerce store management · v2.9.0 — Navigation Menus tool group + Read Post tool · v2.8.0 — one-click Claude Connector sign-in (OAuth 2.1) + Analytics dashboard · v2.7.1 — object-level authorization on write tools (Patchstack) · v2.7.0 — Audit Log · v2.6.x — WPForms, Contact Form 7, Gravity Forms, UAE, Elementor design tools.
 
 📋 **Full history:** see [CHANGELOG.md](CHANGELOG.md).
 
@@ -183,7 +194,7 @@ Contributed by [@dulaj44](https://github.com/dulaj44) in [#42](https://github.co
 | Update / Delete / Upload Media *(from URL or base64)* | write |
 | Read Users | read |
 | Create / Update Users | write |
-| Search Content | read |
+| Search Content *(paginated, filter by post type)* | read |
 | Read Site Info & Active Plugins | read |
 | Update Site Info (title, tagline, admin email) / Permalink Structure | write |
 | Activate / Deactivate Plugins | write |
@@ -222,6 +233,8 @@ Contributed by [@dulaj44](https://github.com/dulaj44) in [#42](https://github.co
 | Ability | Access |
 |---------|--------|
 | Get Rank Math SEO Meta (title, description, focus keyword, score) — any post type, incl. WooCommerce products | read |
+| Bulk Get Rank Math SEO Meta (up to 100 posts or products) | read |
+| Rank Math SEO Audit (missing title, description or focus keyword) | read |
 | Update Rank Math SEO Meta | write |
 | Get Rank Math Term SEO Meta (`product_cat`, `product_tag`, …) | read |
 | Update Rank Math Term SEO Meta | write |
@@ -257,7 +270,7 @@ Contributed by [@dulaj44](https://github.com/dulaj44) in [#42](https://github.co
 ### WooCommerce *(requires WooCommerce plugin)*
 | Ability | Access |
 |---------|--------|
-| List / Get Products | read |
+| List Products *(search, status and missing-image filters)* / Get Product | read |
 | Create Product / Create Variation / Update Product | write |
 | List Orders / Update Order Status | read / write |
 | Refund Order *(requires `manage_woocommerce`)* | write |
