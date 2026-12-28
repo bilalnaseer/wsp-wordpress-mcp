@@ -1244,6 +1244,7 @@ function wsp_mcp_register_native_tools() {
 				'short_description' => array( 'type' => 'string', 'description' => 'Product short description shown near the price.' ),
 				'sku'               => array( 'type' => 'string', 'description' => 'Unique SKU.' ),
 				'status'            => array( 'type' => 'string', 'enum' => array( 'publish', 'draft', 'pending', 'private' ), 'description' => 'publish | draft | pending | private. Default draft.' ),
+				'slug'              => array( 'type' => 'string', 'description' => 'Product URL slug (optional). Default: made from the name.' ),
 				'type'          => array( 'type' => 'string', 'description' => 'simple | variable. Default simple.' ),
 				'image_url'     => array( 'type' => 'string', 'description' => 'Direct image URL to download and set as product featured image.' ),
 				'attributes'    => array(

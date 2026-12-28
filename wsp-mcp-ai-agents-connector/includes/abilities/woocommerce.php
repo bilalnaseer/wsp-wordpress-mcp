@@ -237,6 +237,12 @@ function wsp_execute_woo_create_product( $input ) {
     if ( is_wp_error( $status ) ) return array( 'success' => false, 'error' => $status->get_error_message() );
     $type        = isset( $input['type'] ) ? sanitize_text_field( wp_unslash( $input['type'] ) ) : 'simple';
 
+    $slug = null;
+    if ( isset( $input['slug'] ) ) {
+        $slug = wsp_woo_validate_product_slug( $input['slug'] );
+        if ( is_wp_error( $slug ) ) return array( 'success' => false, 'error' => $slug->get_error_message() );
+    }
+
     if ( 'variable' === $type ) {
         $p = new WC_Product_Variable();
     } else {
@@ -245,6 +251,9 @@ function wsp_execute_woo_create_product( $input ) {
 
     $p->set_name( $name );
     $p->set_status( $status );
+    if ( null !== $slug ) {
+        $p->set_slug( $slug );
+    }
     $p->set_description( $desc );
     if ( '' !== $short_desc ) {
         $p->set_short_description( $short_desc );
@@ -313,6 +322,8 @@ function wsp_execute_woo_create_product( $input ) {
         'id'        => $product_id,
         'name'      => $name,
         'type'      => $type,
+        'status'    => get_post_status( $product_id ),
+        'slug'      => get_post_field( 'post_name', $product_id ),
         'price'     => $p->get_price(),
         'image_id'  => $image_id,
         'categories' => $p->get_category_ids(),
