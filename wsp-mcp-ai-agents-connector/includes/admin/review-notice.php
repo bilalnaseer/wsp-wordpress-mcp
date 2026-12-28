@@ -125,18 +125,47 @@ function wsp_mcp_review_render_notice() {
 		return;
 	}
 	?>
-	<div class="notice notice-info">
-		<p><strong><?php echo esc_html( wsp_mcp_review_headline() ); ?></strong></p>
+	<div class="notice notice-info wsp-review">
+		<div class="wsp-review-bot" aria-hidden="true">🤖</div>
+		<div class="wsp-review-body">
+		<p class="wsp-review-stars" aria-hidden="true"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></p>
+		<p class="wsp-review-title"><?php echo esc_html( wsp_mcp_review_headline() ); ?></p>
 		<p><?php esc_html_e( 'The humans who built it do need coffee, and reviews. If WSP MCP saved you some clicking, tell us in 30 seconds. It really helps other people find it.', 'wsp-mcp-ai-agents-connector' ); ?></p>
 		<p>
 			<a class="button button-primary" href="<?php echo esc_url( wsp_mcp_review_action_url( 'review' ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Leave a quick review', 'wsp-mcp-ai-agents-connector' ); ?></a>
 			<a class="button" href="<?php echo esc_url( wsp_mcp_review_action_url( 'snooze' ) ); ?>"><?php esc_html_e( 'Ask me in 2 weeks', 'wsp-mcp-ai-agents-connector' ); ?></a>
 			<a href="<?php echo esc_url( wsp_mcp_review_action_url( 'dismiss' ) ); ?>" style="margin-left:8px"><?php esc_html_e( "Don't show again", 'wsp-mcp-ai-agents-connector' ); ?></a>
 		</p>
+		</div>
 	</div>
 	<?php
 }
 add_action( 'admin_notices', 'wsp_mcp_review_render_notice' );
+
+/** Styles for the notice, loaded only where it is about to be shown. */
+function wsp_mcp_review_enqueue_styles() {
+	if ( ! wsp_mcp_review_is_allowed_screen() || ! wsp_mcp_review_should_show() ) {
+		return;
+	}
+	wp_add_inline_style( 'common', '
+		.wsp-review{display:flex;align-items:center;gap:18px;padding:14px 18px;border-left-color:#f0b429;background:linear-gradient(90deg,#fff8e1,#fff 55%)}
+		.wsp-review-bot{font-size:52px;line-height:1;transform-origin:50% 90%;animation:wsp-review-wave 2.4s ease-in-out infinite}
+		.wsp-review-body p{margin:0 0 8px;padding:0}
+		.wsp-review-body p:last-child{margin:12px 0 0}
+		.wsp-review .wsp-review-stars{margin-bottom:4px;font-size:20px;line-height:1;letter-spacing:2px;color:#f0b429}
+		.wsp-review-stars span{display:inline-block;animation:wsp-review-pop 2.4s ease-in-out infinite}
+		.wsp-review-stars span:nth-child(2){animation-delay:.12s}
+		.wsp-review-stars span:nth-child(3){animation-delay:.24s}
+		.wsp-review-stars span:nth-child(4){animation-delay:.36s}
+		.wsp-review-stars span:nth-child(5){animation-delay:.48s}
+		.wsp-review .wsp-review-title{font-size:17px;font-weight:700;line-height:1.4;color:#1d2327}
+		@keyframes wsp-review-wave{0%,60%,100%{transform:rotate(0)}70%,90%{transform:rotate(-9deg)}80%{transform:rotate(9deg)}}
+		@keyframes wsp-review-pop{0%,30%,100%{transform:scale(1)}15%{transform:scale(1.35)}}
+		@media (prefers-reduced-motion:reduce){.wsp-review-bot,.wsp-review-stars span{animation:none}}
+		@media screen and (max-width:600px){.wsp-review-bot{display:none}}
+	' );
+}
+add_action( 'admin_enqueue_scripts', 'wsp_mcp_review_enqueue_styles' );
 
 /** Handle the notice's buttons: review, snooze, dismiss. */
 function wsp_mcp_review_handle_action() {
