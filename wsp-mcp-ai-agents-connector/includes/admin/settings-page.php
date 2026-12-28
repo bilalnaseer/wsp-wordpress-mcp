@@ -282,6 +282,7 @@ function wsp_mcp_settings_page() {
     }
     ?>
     <div class="wsp-wrap">
+      <?php wsp_mcp_render_call_cta(); ?>
       <div class="wsp-layout">
         <div class="wsp-main">
         <div class="wsp-header">

@@ -56,6 +56,12 @@ function wsp_mcp_promo_css() {
         .wsp-promo h2{margin:0 0 8px;font-size:15px;font-weight:700;color:#1d2327}
         .wsp-promo p{margin:0 0 14px;font-size:13px;line-height:1.6;color:#646970}
         .wsp-promo .button{width:100%;text-align:center}
+        .wsp-cta{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:24px;padding:22px 26px;border-radius:10px;background:linear-gradient(110deg,#0b2545,#134074);color:#fff}
+        .wsp-cta-text{position:relative;flex:1 1 380px}
+        .wsp-cta h2{margin:0 0 6px;font-size:20px;font-weight:700;line-height:1.35;color:#fff}
+        .wsp-cta p{margin:0;font-size:14px;line-height:1.6;color:#dbe7f5}
+        .wsp-cta-btn{position:relative;display:inline-block;padding:13px 26px;border-radius:8px;background:#ffc93c;color:#1d2327;font-size:15px;font-weight:700;text-decoration:none}
+        .wsp-cta-btn:hover,.wsp-cta-btn:focus{background:#ffd666;color:#1d2327}
     ';
 }
 
@@ -86,6 +92,22 @@ function wsp_mcp_render_promo_cards( $campaign ) {
                 target="_blank"
                 rel="noopener">Browse All Tools</a>
         </div>
+    </div>
+    <?php
+}
+
+/** Render the "book a free call" card. */
+function wsp_mcp_render_call_cta() {
+    ?>
+    <div class="wsp-cta">
+        <div class="wsp-cta-text">
+            <h2><?php esc_html_e( 'Looking to rank your website on AI Overview?', 'wsp-mcp-ai-agents-connector' ); ?></h2>
+            <p><?php esc_html_e( 'Book a free call and find out what it takes to get your site into the AI answers.', 'wsp-mcp-ai-agents-connector' ); ?></p>
+        </div>
+        <a class="wsp-cta-btn"
+            href="https://websensepro.com/meet-with-saqib/"
+            target="_blank"
+            rel="noopener"><?php esc_html_e( 'Book a free call', 'wsp-mcp-ai-agents-connector' ); ?></a>
     </div>
     <?php
 }
