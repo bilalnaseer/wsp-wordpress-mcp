@@ -198,14 +198,50 @@ function wsp_execute_woo_get_product( $input ) {
     );
 }
 
+/**
+ * Validate a product `status` input.
+ *
+ * @param mixed $value Raw input value.
+ * @return string|WP_Error Clean status, or an error naming the allowed values.
+ */
+function wsp_woo_validate_product_status( $value ) {
+    $allowed = array( 'publish', 'draft', 'pending', 'private' );
+    $status  = is_string( $value ) ? strtolower( trim( $value ) ) : '';
+    if ( ! in_array( $status, $allowed, true ) ) {
+        return new WP_Error( 'invalid_status', 'Invalid status. Allowed values: ' . implode( ', ', $allowed ) . '.' );
+    }
+    return $status;
+}
+
+/**
+ * Validate a product `slug` input (the last part of the product URL).
+ *
+ * @param mixed $value Raw input value.
+ * @return string|WP_Error Sanitized slug, or an error when nothing usable is left.
+ */
+function wsp_woo_validate_product_slug( $value ) {
+    $slug = is_scalar( $value ) ? sanitize_title( wp_unslash( (string) $value ) ) : '';
+    if ( '' === $slug ) {
+        return new WP_Error( 'invalid_slug', 'Invalid slug. Use letters, numbers and hyphens, e.g. "blue-cotton-shirt".' );
+    }
+    return $slug;
+}
+
 function wsp_execute_woo_create_product( $input ) {
     $name        = sanitize_text_field( wp_unslash( $input['name'] ) );
     $price       = sanitize_text_field( wp_unslash( $input['regular_price'] ) );
     $desc        = isset( $input['description'] ) ? wp_kses_post( wp_unslash( $input['description'] ) ) : '';
     $short_desc  = isset( $input['short_description'] ) ? wp_kses_post( wp_unslash( $input['short_description'] ) ) : '';
     $sku         = isset( $input['sku'] ) ? sanitize_text_field( wp_unslash( $input['sku'] ) ) : '';
-    $status      = isset( $input['status'] ) ? sanitize_text_field( wp_unslash( $input['status'] ) ) : 'draft';
+    $status      = isset( $input['status'] ) ? wsp_woo_validate_product_status( $input['status'] ) : 'draft';
+    if ( is_wp_error( $status ) ) return array( 'success' => false, 'error' => $status->get_error_message() );
     $type        = isset( $input['type'] ) ? sanitize_text_field( wp_unslash( $input['type'] ) ) : 'simple';
+
+    $slug = null;
+    if ( isset( $input['slug'] ) ) {
+        $slug = wsp_woo_validate_product_slug( $input['slug'] );
+        if ( is_wp_error( $slug ) ) return array( 'success' => false, 'error' => $slug->get_error_message() );
+    }
 
     if ( 'variable' === $type ) {
         $p = new WC_Product_Variable();
@@ -215,6 +251,9 @@ function wsp_execute_woo_create_product( $input ) {
 
     $p->set_name( $name );
     $p->set_status( $status );
+    if ( null !== $slug ) {
+        $p->set_slug( $slug );
+    }
     $p->set_description( $desc );
     if ( '' !== $short_desc ) {
         $p->set_short_description( $short_desc );
@@ -283,6 +322,8 @@ function wsp_execute_woo_create_product( $input ) {
         'id'        => $product_id,
         'name'      => $name,
         'type'      => $type,
+        'status'    => get_post_status( $product_id ),
+        'slug'      => get_post_field( 'post_name', $product_id ),
         'price'     => $p->get_price(),
         'image_id'  => $image_id,
         'categories' => $p->get_category_ids(),
@@ -349,6 +390,25 @@ function wsp_execute_woo_update_product( $input ) {
         return array( 'success' => false, 'error' => 'Product not found.' );
     }
 
+    // Validate status and slug first so a bad value fails before anything is changed.
+    $status = null;
+    if ( isset( $input['status'] ) ) {
+        $status = wsp_woo_validate_product_status( $input['status'] );
+        if ( is_wp_error( $status ) ) return array( 'success' => false, 'error' => $status->get_error_message() );
+        if ( $p->is_type( 'variation' ) && ! in_array( $status, array( 'publish', 'private' ), true ) ) {
+            return array( 'success' => false, 'error' => 'A variation can only be publish (enabled) or private (disabled).' );
+        }
+    }
+
+    $slug = null;
+    if ( isset( $input['slug'] ) ) {
+        if ( $p->is_type( 'variation' ) ) {
+            return array( 'success' => false, 'error' => 'A variation has no URL slug of its own. Change the slug of its parent product.' );
+        }
+        $slug = wsp_woo_validate_product_slug( $input['slug'] );
+        if ( is_wp_error( $slug ) ) return array( 'success' => false, 'error' => $slug->get_error_message() );
+    }
+
     // Resolve brands first so an unknown brand fails before anything is changed.
     $brand_ids = null;
     if ( isset( $input['brands'] ) ) {
@@ -362,6 +422,20 @@ function wsp_execute_woo_update_product( $input ) {
     }
 
     $updated = array();
+
+    if ( null !== $status ) {
+        $p->set_status( $status );
+        $updated['status'] = $status;
+    }
+
+    if ( null !== $slug ) {
+        if ( 'trash' === get_post_status( $id ) ) {
+            // WordPress restores the pre-trash slug from this meta, which would override the requested one.
+            delete_post_meta( $id, '_wp_desired_post_slug' );
+        }
+        $p->set_slug( $slug );
+        $updated['slug'] = $slug;
+    }
 
     if ( null !== $gallery ) {
         $p->set_gallery_image_ids( $gallery );
@@ -443,6 +517,16 @@ function wsp_execute_woo_update_product( $input ) {
     }
     // Always save, even for a brands-only update, so WooCommerce clears its product caches.
     $p->save();
+
+    if ( null !== $status ) {
+        // Report what was stored: WordPress turns publish into future when the product date is ahead.
+        $updated['status'] = get_post_status( $id );
+    }
+    if ( null !== $slug ) {
+        // WordPress adds -2, -3... when another product already uses the slug.
+        $updated['slug']      = get_post_field( 'post_name', $id );
+        $updated['permalink'] = get_permalink( $id );
+    }
 
     if ( null !== $brand_ids ) {
         $set = wp_set_object_terms( $id, $brand_ids, 'product_brand' );
