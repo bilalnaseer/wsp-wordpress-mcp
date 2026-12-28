@@ -233,7 +233,8 @@ function wsp_execute_woo_create_product( $input ) {
     $desc        = isset( $input['description'] ) ? wp_kses_post( wp_unslash( $input['description'] ) ) : '';
     $short_desc  = isset( $input['short_description'] ) ? wp_kses_post( wp_unslash( $input['short_description'] ) ) : '';
     $sku         = isset( $input['sku'] ) ? sanitize_text_field( wp_unslash( $input['sku'] ) ) : '';
-    $status      = isset( $input['status'] ) ? sanitize_text_field( wp_unslash( $input['status'] ) ) : 'draft';
+    $status      = isset( $input['status'] ) ? wsp_woo_validate_product_status( $input['status'] ) : 'draft';
+    if ( is_wp_error( $status ) ) return array( 'success' => false, 'error' => $status->get_error_message() );
     $type        = isset( $input['type'] ) ? sanitize_text_field( wp_unslash( $input['type'] ) ) : 'simple';
 
     if ( 'variable' === $type ) {
