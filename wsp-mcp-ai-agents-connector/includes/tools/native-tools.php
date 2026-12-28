@@ -1290,6 +1290,7 @@ function wsp_mcp_register_native_tools() {
 			'inputSchema' => array( 'type' => 'object', 'required' => array( 'id' ), 'properties' => array(
 				'id'                => array( 'type' => 'integer', 'description' => 'The ID of the product to update.' ),
 				'name'              => array( 'type' => 'string', 'description' => 'Product name.' ),
+				'status'            => array( 'type' => 'string', 'enum' => array( 'publish', 'draft', 'pending', 'private' ), 'description' => 'publish | draft | pending | private.' ),
 				'regular_price'     => array( 'type' => 'string', 'description' => 'Regular price.' ),
 				'sale_price'        => array( 'type' => 'string', 'description' => 'Sale/discount price.' ),
 				'description'       => array( 'type' => 'string', 'description' => 'Full product description (long description).' ),

@@ -198,6 +198,21 @@ function wsp_execute_woo_get_product( $input ) {
     );
 }
 
+/**
+ * Validate a product `status` input.
+ *
+ * @param mixed $value Raw input value.
+ * @return string|WP_Error Clean status, or an error naming the allowed values.
+ */
+function wsp_woo_validate_product_status( $value ) {
+    $allowed = array( 'publish', 'draft', 'pending', 'private' );
+    $status  = is_string( $value ) ? strtolower( trim( $value ) ) : '';
+    if ( ! in_array( $status, $allowed, true ) ) {
+        return new WP_Error( 'invalid_status', 'Invalid status. Allowed values: ' . implode( ', ', $allowed ) . '.' );
+    }
+    return $status;
+}
+
 function wsp_execute_woo_create_product( $input ) {
     $name        = sanitize_text_field( wp_unslash( $input['name'] ) );
     $price       = sanitize_text_field( wp_unslash( $input['regular_price'] ) );
@@ -349,6 +364,16 @@ function wsp_execute_woo_update_product( $input ) {
         return array( 'success' => false, 'error' => 'Product not found.' );
     }
 
+    // Validate status first so a bad value fails before anything is changed.
+    $status = null;
+    if ( isset( $input['status'] ) ) {
+        $status = wsp_woo_validate_product_status( $input['status'] );
+        if ( is_wp_error( $status ) ) return array( 'success' => false, 'error' => $status->get_error_message() );
+        if ( $p->is_type( 'variation' ) && ! in_array( $status, array( 'publish', 'private' ), true ) ) {
+            return array( 'success' => false, 'error' => 'A variation can only be publish (enabled) or private (disabled).' );
+        }
+    }
+
     // Resolve brands first so an unknown brand fails before anything is changed.
     $brand_ids = null;
     if ( isset( $input['brands'] ) ) {
@@ -362,6 +387,11 @@ function wsp_execute_woo_update_product( $input ) {
     }
 
     $updated = array();
+
+    if ( null !== $status ) {
+        $p->set_status( $status );
+        $updated['status'] = $status;
+    }
 
     if ( null !== $gallery ) {
         $p->set_gallery_image_ids( $gallery );
@@ -443,6 +473,11 @@ function wsp_execute_woo_update_product( $input ) {
     }
     // Always save, even for a brands-only update, so WooCommerce clears its product caches.
     $p->save();
+
+    if ( null !== $status ) {
+        // Report what was stored: WordPress turns publish into future when the product date is ahead.
+        $updated['status'] = get_post_status( $id );
+    }
 
     if ( null !== $brand_ids ) {
         $set = wp_set_object_terms( $id, $brand_ids, 'product_brand' );
