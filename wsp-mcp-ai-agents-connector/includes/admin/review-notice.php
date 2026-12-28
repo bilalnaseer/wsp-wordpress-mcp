@@ -96,6 +96,26 @@ function wsp_mcp_review_is_allowed_screen() {
 	return in_array( $page, array( 'wsp-mcp-abilities', 'wsp-mcp-connection', 'wsp-mcp-context', 'wsp-mcp-audit-log', 'wsp-mcp-analytics' ), true );
 }
 
+/**
+ * Headline for the notice. Uses the real number of successful tool calls in
+ * the audit log once there are enough of them to be worth mentioning.
+ *
+ * @return string
+ */
+function wsp_mcp_review_headline() {
+	$jobs = class_exists( 'WSP_MCP_Audit_Log' )
+		? WSP_MCP_Audit_Log::count_entries( array( 'status' => WSP_MCP_Audit_Log::STATUS_SUCCESS ) )
+		: 0;
+	if ( $jobs < 10 ) {
+		return __( 'Your AI is working on this site. Coffee breaks taken: 0.', 'wsp-mcp-ai-agents-connector' );
+	}
+	return sprintf(
+		/* translators: %s: number of tasks the AI completed on this site. */
+		__( 'Your AI has finished %s jobs on this site. Coffee breaks taken: 0.', 'wsp-mcp-ai-agents-connector' ),
+		number_format_i18n( $jobs )
+	);
+}
+
 /** Render the notice on the Plugins screen and the MCP pages. */
 function wsp_mcp_review_render_notice() {
 	if ( ! wsp_mcp_review_is_allowed_screen() ) {
@@ -106,11 +126,11 @@ function wsp_mcp_review_render_notice() {
 	}
 	?>
 	<div class="notice notice-info">
-		<p><strong><?php esc_html_e( 'Is WSP MCP working for you?', 'wsp-mcp-ai-agents-connector' ); ?></strong>
-			<?php esc_html_e( 'A review helps other people find it.', 'wsp-mcp-ai-agents-connector' ); ?></p>
+		<p><strong><?php echo esc_html( wsp_mcp_review_headline() ); ?></strong></p>
+		<p><?php esc_html_e( 'The humans who built it do need coffee, and reviews. If WSP MCP saved you some clicking, tell us in 30 seconds. It really helps other people find it.', 'wsp-mcp-ai-agents-connector' ); ?></p>
 		<p>
-			<a class="button button-primary" href="<?php echo esc_url( wsp_mcp_review_action_url( 'review' ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Leave a review', 'wsp-mcp-ai-agents-connector' ); ?></a>
-			<a class="button" href="<?php echo esc_url( wsp_mcp_review_action_url( 'snooze' ) ); ?>"><?php esc_html_e( 'Maybe later', 'wsp-mcp-ai-agents-connector' ); ?></a>
+			<a class="button button-primary" href="<?php echo esc_url( wsp_mcp_review_action_url( 'review' ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Leave a quick review', 'wsp-mcp-ai-agents-connector' ); ?></a>
+			<a class="button" href="<?php echo esc_url( wsp_mcp_review_action_url( 'snooze' ) ); ?>"><?php esc_html_e( 'Ask me in 2 weeks', 'wsp-mcp-ai-agents-connector' ); ?></a>
 			<a href="<?php echo esc_url( wsp_mcp_review_action_url( 'dismiss' ) ); ?>" style="margin-left:8px"><?php esc_html_e( "Don't show again", 'wsp-mcp-ai-agents-connector' ); ?></a>
 		</p>
 	</div>
