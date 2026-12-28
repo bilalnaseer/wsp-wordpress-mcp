@@ -35,7 +35,7 @@ These three files give you complete project understanding without touching the c
 
 **Plugin Name:** WSP MCP - Free MCP Plugin for WordPress: Connect Claude, ChatGPT & AI Agents  
 (must match the `=== … ===` title line in `readme.txt` — Plugin Check flags a mismatch)  
-**Version:** 3.0.4
+**Version:** 3.0.5
 **Slug/prefix:** `wsp`  
 **WP option key:** `wsp_mcp_abilities`  
 **Constant prefix:** `WSP_MCP_`
@@ -244,7 +244,7 @@ wsp-wordpress-mcp/                        ← repo root (NOT the plugin — docs
 
 | Constant | Value |
 |---|---|
-| `WSP_MCP_VERSION` | `'3.0.4'` |
+| `WSP_MCP_VERSION` | `'3.0.5'` |
 | `WSP_MCP_OPTION` | `'wsp_mcp_abilities'` (per-ability on/off toggles) |
 | `WSP_MCP_DIR` | `plugin_dir_path(__FILE__)` |
 
@@ -743,9 +743,9 @@ Only registered if `class_exists('WooCommerce')`. All 15 tools are OFF by defaul
 |---|---|---|---|---|---|
 | `wsp/woo-get-products` | List Products | read | OFF | `edit_posts` | `limit`, `status`, `search`, `missing_image`, `page`, `offset` |
 | `wsp/woo-get-product` | Get Single Product | read | OFF | `edit_posts` | `id`* |
-| `wsp/woo-create-product` | Create Product | write | OFF | `publish_posts` | `name`*, `regular_price`*, `sale_price`, `description`, `short_description`, `sku`, `status`, `type`, `image_url`, `attributes[]`, `stock_qty` |
+| `wsp/woo-create-product` | Create Product | write | OFF | `publish_posts` | `name`*, `regular_price`*, `sale_price`, `description`, `short_description`, `sku`, `status`, `type`, `image_url`, `attributes[]`, `stock_qty`, `slug` |
 | `wsp/woo-create-variation` | Create Variation | write | OFF | `publish_posts` | `parent_id`*, `regular_price`*, `attributes`*, `sale_price`, `sku`, `image_url` |
-| `wsp/woo-update-product` | Update Product | write | OFF | `manage_woocommerce` | `id`*, `name`, `regular_price`, `sale_price`, `description`, `short_description`, `sku`, `stock_qty`, `stock_status`, `image_url` |
+| `wsp/woo-update-product` | Update Product | write | OFF | `manage_woocommerce` | `id`*, `name`, `regular_price`, `sale_price`, `description`, `short_description`, `sku`, `stock_qty`, `stock_status`, `image_url`, `status`, `slug` |
 | `wsp/woo-list-orders` | List Orders | read | OFF | `manage_woocommerce` | `limit`, `status` |
 | `wsp/woo-update-order-status` | Update Order Status | write | OFF | `manage_woocommerce` | `id`*, `status`* (validated) |
 | `wsp/woo-refund-order` | Refund Order | write | OFF | `manage_woocommerce` | `order_id`*, `amount`*, `reason` |
@@ -757,6 +757,7 @@ Only registered if `class_exists('WooCommerce')`. All 15 tools are OFF by defaul
 | `wsp/woo-get-low-stock` | Low Stock Alerts | read | OFF | `edit_posts` | `threshold` |
 | `wsp/woo-moderate-review` | Moderate Reviews | write | OFF | `manage_woocommerce` | `id`*, `action`* (validated), `reply_text` |
 
+- Product `status` is validated (publish|draft|pending|private; variations publish|private) and `slug` sanitized (refused on variation update), both before anything is saved. Responses report the stored values (#89).
 - Financial/PII/order tools require `manage_woocommerce`: `refund-order`, `create-coupon`, `list-coupons`, `list-customers`, and (since v3.0.0, CVD VC-CVD-02069) `update-product`, `list-orders`, `update-order-status`, `create-order-note`, `report-sales`, `moderate-review`. These six were `edit_posts`, which Contributors hold — **do not lower them back**. Remaining `edit_posts` Woo tools: `get-products`, `get-product`, `get-low-stock`.
 - `get-products` `search` is WP_Query `s` (name, description, short description — **not** SKU or brand). `missing_image` adds a temporary `posts_where` filter (`wsp_woo_where_missing_image`), scoped to product queries. Rows include `has_image` / `featured_image_id`; `get-product` also returns `featured_image_url`, `gallery_image_ids`, `short_description`.
 - `get-products` / `get-product` need only `edit_posts`, so Contributors can list draft products (pre-existing).
@@ -1100,6 +1101,7 @@ Only registered if `wsp_uae_is_active()`. Adds 45 tools to manipulate UAE widget
   the `page` query arg, not the screen ID, because submenu screen IDs derive from the translatable
   menu title. **Do not add the Dashboard or make it site-wide** — that's the nag pattern WP.org
   guideline 11 targets.
+- Headline (`wsp_mcp_review_headline()`) uses the audit log's successful-call count from 10 upward. Styles are inline, enqueued only when the notice will show.
 - Three no-JS buttons, each a nonce-protected `admin_post_wsp_mcp_review_notice` link with `choice=`:
   `review` (dismiss forever, then `wp_redirect()` to the hard-coded `WSP_MCP_REVIEW_URL`), `snooze`
   (hide for `WSP_MCP_REVIEW_SNOOZE_DAYS` = 14 days), `dismiss` (hide forever). State is **per user**
@@ -1140,6 +1142,8 @@ Shared by **both** admin pages; loaded before them in the main plugin file so th
   and break GA attribution on our own destination site. URLs pass through `esc_url()`.
 - **Adding a card:** edit `wsp_mcp_render_promo_cards()` only — never duplicate markup into a page.
   `.wsp-promo + .wsp-promo` handles spacing automatically.
+
+**Call card (v3.0.5):** `wsp_mcp_render_call_cta()` renders a full-width "book a free call" banner at the top of MCP > Settings only. The holiday variant shows until `WSP_MCP_HOLIDAY_OFFER_ENDS`, then reverts to the plain card by itself.
 
 > **Removed in v2.2:** the old **MCP > Config Files** page (`config-page.php`) that generated
 > mcp-adapter / `@automattic/mcp-wordpress-remote` snippets is gone. `wsp_mcp_redirect_legacy_config_page()`

@@ -4,7 +4,7 @@
 
 > **By [WebSensePro](https://websensepro.com) — Official Shopify Partner & WordPress Agency**
 
-[![Version](https://img.shields.io/badge/Version-3.0.4-blue?style=for-the-badge)](https://github.com/bilalnaseer/wsp-wordpress-mcp/releases)
+[![Version](https://img.shields.io/badge/Version-3.0.5-blue?style=for-the-badge)](https://github.com/bilalnaseer/wsp-wordpress-mcp/releases)
 [![Tested up to](https://img.shields.io/badge/Tested%20up%20to-WordPress%207.2-21759B?style=for-the-badge&logo=wordpress&logoColor=white)](https://wordpress.org/)
 [![YouTube](https://img.shields.io/badge/YouTube-150K%2B%20Subscribers-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtube.com/websensepro)
 [![License](https://img.shields.io/badge/License-GPL%202.0-green?style=for-the-badge)](LICENSE)
@@ -63,7 +63,15 @@ WSP MCP is a **free MCP plugin for WordPress**. Install it, connect your AI app,
 
 ---
 
-## ✨ What's New in v3.0.4
+## ✨ What's New in v3.0.5
+
+- 🛒 **Publish and rename products** — `wsp_woo_update_product` can now set a product's `status` (publish, draft, pending or private) and URL `slug`, and `wsp_woo_create_product` accepts a `slug`. An unknown status now returns an error instead of being saved ([#89](https://github.com/bilalnaseer/wsp-wordpress-mcp/issues/89)).
+- ⭐ **New review notice** — a livelier design that shows how many jobs your AI has finished on the site.
+- 📞 **Free call card** on **MCP > Settings** to book a call about ranking in AI Overview, with 20% off your first project for calls booked by January 5, 2027.
+
+Thanks to [@syedubada](https://github.com/syedubada) for this release ([#90](https://github.com/bilalnaseer/wsp-wordpress-mcp/pull/90)).
+
+## v3.0.4
 
 - 🔎 **Search pagination** — `wsp_search` takes `page`, `per_page` (up to 100) and `post_type`, and returns the total number of matches ([#84](https://github.com/bilalnaseer/wsp-wordpress-mcp/issues/84)).
 - 📊 **Rank Math at catalog scale** — two new tools, off by default: `wsp_rankmath_bulk_get_seo` reads up to 100 items at once, and `wsp_rankmath_seo_audit` finds items missing an SEO title, meta description or focus keyword ([#84](https://github.com/bilalnaseer/wsp-wordpress-mcp/issues/84)).
@@ -165,7 +173,7 @@ Contributed by [@dulaj44](https://github.com/dulaj44) in [#42](https://github.co
 - 🐛 **Audit Log accuracy** — permission-denied results from the new Read Post tool are now logged as denied, not success.
 - 🐛 **Add Menu Item validation** — an `object_id` whose post type doesn't match the requested `type` is now rejected instead of silently stored.
 
-**Recent releases:** v3.0.4 — search pagination, Rank Math bulk read and SEO audit, WooCommerce product search and image fields, Muse tab · v3.0.3 — Plugin Check database and coding-standards clean-up · v3.0.2 — WordPress 7.2 compatibility + Plugin Check fix · v3.0.1 — WooCommerce brands, gallery images and product pagination + media upload retries + ChatGPT Read Post fix · v3.0.0 — WooCommerce permission hardening + product short description · v2.9.9 — SEO tools for WooCommerce products and taxonomy terms + Enable/Disable All toggle · v2.9.8 — scheduling fix for posts, pages and CPT items · v2.9.7 — ChatGPT connection guide + OAuth discovery fix for hosts blocking /.well-known/ · v2.9.6 — security hardening of authorization checks · v2.9.5 — Site Context + WooCommerce store management · v2.9.0 — Navigation Menus tool group + Read Post tool · v2.8.0 — one-click Claude Connector sign-in (OAuth 2.1) + Analytics dashboard · v2.7.1 — object-level authorization on write tools (Patchstack) · v2.7.0 — Audit Log · v2.6.x — WPForms, Contact Form 7, Gravity Forms, UAE, Elementor design tools.
+**Recent releases:** v3.0.5 — WooCommerce product status and slug, new review notice, free call card · v3.0.4 — search pagination, Rank Math bulk read and SEO audit, WooCommerce product search and image fields, Muse tab · v3.0.3 — Plugin Check database and coding-standards clean-up · v3.0.2 — WordPress 7.2 compatibility + Plugin Check fix · v3.0.1 — WooCommerce brands, gallery images and product pagination + media upload retries + ChatGPT Read Post fix · v3.0.0 — WooCommerce permission hardening + product short description · v2.9.9 — SEO tools for WooCommerce products and taxonomy terms + Enable/Disable All toggle · v2.9.8 — scheduling fix for posts, pages and CPT items · v2.9.7 — ChatGPT connection guide + OAuth discovery fix for hosts blocking /.well-known/ · v2.9.6 — security hardening of authorization checks · v2.9.5 — Site Context + WooCommerce store management · v2.9.0 — Navigation Menus tool group + Read Post tool · v2.8.0 — one-click Claude Connector sign-in (OAuth 2.1) + Analytics dashboard · v2.7.1 — object-level authorization on write tools (Patchstack) · v2.7.0 — Audit Log · v2.6.x — WPForms, Contact Form 7, Gravity Forms, UAE, Elementor design tools.
 
 📋 **Full history:** see [CHANGELOG.md](CHANGELOG.md).
 

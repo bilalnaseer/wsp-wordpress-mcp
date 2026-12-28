@@ -11,6 +11,20 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## [3.0.5] — 2026-12-28
+
+### Added
+- **Product `status` and `slug`** — `wsp_woo_update_product` sets `status` (publish|draft|pending|private; variations only publish|private) and the URL `slug` (refused for variations), returning the stored values and `permalink`. `wsp_woo_create_product` accepts `slug` and returns `status` and `slug`. (#89)
+- **Free call card** at the top of MCP > Settings (`wsp_mcp_render_call_cta()`), with a 20% holiday offer that switches itself off after `WSP_MCP_HOLIDAY_OFFER_ENDS` (2027-01-06 00:00 UTC). (#90)
+
+### Changed
+- **Review notice restyled and rewritten** — the headline shows the number of successful tool calls in the audit log (10 or more); animations respect reduced motion. (#90)
+
+### Fixed
+- `wsp_woo_create_product` stored an unknown `status` as is; it now returns an error. (#89)
+
+---
+
 ## [3.0.4] — 2026-12-26
 
 ### Added

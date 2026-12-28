@@ -4,7 +4,7 @@ Tags: mcp, ai, claude, chatgpt, ai agent
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.0.4
+Stable tag: 3.0.5
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -127,6 +127,13 @@ Watch the step-by-step video tutorial:
 https://youtu.be/hxhjs3IUYQE
 
 == Changelog ==
+
+= 3.0.5 =
+* New: WooCommerce update product can set the status (publish, draft, pending or private) and the URL slug.
+* New: WooCommerce create product accepts a URL slug.
+* Fixed: WooCommerce create product saved an unknown status as is. It now returns an error.
+* Improved: redesigned review notice that shows how many tasks the AI has completed on your site.
+* New: a card on MCP > Settings to book a free call about ranking in AI Overview, with a holiday offer until January 5, 2027.
 
 = 3.0.4 =
 * New: Muse tab on MCP > Connection with a copyable setup prompt.
@@ -312,6 +319,9 @@ https://youtu.be/hxhjs3IUYQE
 * Elementor abilities, modular architecture, auto config generator.
 
 == Upgrade Notice ==
+
+= 3.0.5 =
+WooCommerce AI tools can now set a product's status (publish, draft, pending, private) and URL slug.
 
 = 3.0.3 =
 Adds 14 File Manager tools (browse, edit, upload, zip and more), all off by default and admin-only. Plus database and coding-standards clean-up for Plugin Check.
