@@ -213,6 +213,20 @@ function wsp_woo_validate_product_status( $value ) {
     return $status;
 }
 
+/**
+ * Validate a product `slug` input (the last part of the product URL).
+ *
+ * @param mixed $value Raw input value.
+ * @return string|WP_Error Sanitized slug, or an error when nothing usable is left.
+ */
+function wsp_woo_validate_product_slug( $value ) {
+    $slug = is_scalar( $value ) ? sanitize_title( wp_unslash( (string) $value ) ) : '';
+    if ( '' === $slug ) {
+        return new WP_Error( 'invalid_slug', 'Invalid slug. Use letters, numbers and hyphens, e.g. "blue-cotton-shirt".' );
+    }
+    return $slug;
+}
+
 function wsp_execute_woo_create_product( $input ) {
     $name        = sanitize_text_field( wp_unslash( $input['name'] ) );
     $price       = sanitize_text_field( wp_unslash( $input['regular_price'] ) );
@@ -364,7 +378,7 @@ function wsp_execute_woo_update_product( $input ) {
         return array( 'success' => false, 'error' => 'Product not found.' );
     }
 
-    // Validate status first so a bad value fails before anything is changed.
+    // Validate status and slug first so a bad value fails before anything is changed.
     $status = null;
     if ( isset( $input['status'] ) ) {
         $status = wsp_woo_validate_product_status( $input['status'] );
@@ -372,6 +386,15 @@ function wsp_execute_woo_update_product( $input ) {
         if ( $p->is_type( 'variation' ) && ! in_array( $status, array( 'publish', 'private' ), true ) ) {
             return array( 'success' => false, 'error' => 'A variation can only be publish (enabled) or private (disabled).' );
         }
+    }
+
+    $slug = null;
+    if ( isset( $input['slug'] ) ) {
+        if ( $p->is_type( 'variation' ) ) {
+            return array( 'success' => false, 'error' => 'A variation has no URL slug of its own. Change the slug of its parent product.' );
+        }
+        $slug = wsp_woo_validate_product_slug( $input['slug'] );
+        if ( is_wp_error( $slug ) ) return array( 'success' => false, 'error' => $slug->get_error_message() );
     }
 
     // Resolve brands first so an unknown brand fails before anything is changed.
@@ -391,6 +414,15 @@ function wsp_execute_woo_update_product( $input ) {
     if ( null !== $status ) {
         $p->set_status( $status );
         $updated['status'] = $status;
+    }
+
+    if ( null !== $slug ) {
+        if ( 'trash' === get_post_status( $id ) ) {
+            // WordPress restores the pre-trash slug from this meta, which would override the requested one.
+            delete_post_meta( $id, '_wp_desired_post_slug' );
+        }
+        $p->set_slug( $slug );
+        $updated['slug'] = $slug;
     }
 
     if ( null !== $gallery ) {
@@ -477,6 +509,11 @@ function wsp_execute_woo_update_product( $input ) {
     if ( null !== $status ) {
         // Report what was stored: WordPress turns publish into future when the product date is ahead.
         $updated['status'] = get_post_status( $id );
+    }
+    if ( null !== $slug ) {
+        // WordPress adds -2, -3... when another product already uses the slug.
+        $updated['slug']      = get_post_field( 'post_name', $id );
+        $updated['permalink'] = get_permalink( $id );
     }
 
     if ( null !== $brand_ids ) {

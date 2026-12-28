@@ -1291,6 +1291,7 @@ function wsp_mcp_register_native_tools() {
 				'id'                => array( 'type' => 'integer', 'description' => 'The ID of the product to update.' ),
 				'name'              => array( 'type' => 'string', 'description' => 'Product name.' ),
 				'status'            => array( 'type' => 'string', 'enum' => array( 'publish', 'draft', 'pending', 'private' ), 'description' => 'publish | draft | pending | private.' ),
+				'slug'              => array( 'type' => 'string', 'description' => 'Product URL slug, e.g. "blue-cotton-shirt". Changing it changes the product link. If another product uses it, WordPress adds a number; the saved slug is returned.' ),
 				'regular_price'     => array( 'type' => 'string', 'description' => 'Regular price.' ),
 				'sale_price'        => array( 'type' => 'string', 'description' => 'Sale/discount price.' ),
 				'description'       => array( 'type' => 'string', 'description' => 'Full product description (long description).' ),
