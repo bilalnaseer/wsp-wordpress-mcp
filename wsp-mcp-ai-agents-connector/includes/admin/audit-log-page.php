@@ -16,8 +16,8 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 function wsp_mcp_add_audit_log_menu() {
 	$page_hook = add_submenu_page(
 		'wsp-mcp-abilities',
-		'Audit Log',
-		'Audit Log',
+		__( 'Audit Log', 'wsp-mcp-ai-agents-connector' ),
+		__( 'Audit Log', 'wsp-mcp-ai-agents-connector' ),
 		'manage_options',
 		'wsp-mcp-audit-log',
 		'wsp_mcp_audit_log_page'
@@ -117,7 +117,7 @@ function wsp_mcp_audit_log_page() {
 	?>
 	<div class="wsp-wrap">
 		<div class="wsp-header">
-			<h1>🛡️ MCP Audit Log</h1>
+			<h1>🛡️ <?php esc_html_e( 'MCP Audit Log', 'wsp-mcp-ai-agents-connector' ); ?></h1>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 				<input type="hidden" name="action" value="wsp_mcp_clear_audit_log" />
 				<?php wp_nonce_field( 'wsp_mcp_clear_audit_log' ); ?>

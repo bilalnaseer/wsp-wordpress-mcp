@@ -18,8 +18,8 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 function wsp_mcp_add_analytics_menu() {
 	$page_hook = add_submenu_page(
 		'wsp-mcp-abilities',
-		'Analytics',
-		'Analytics',
+		__( 'Analytics', 'wsp-mcp-ai-agents-connector' ),
+		__( 'Analytics', 'wsp-mcp-ai-agents-connector' ),
 		'manage_options',
 		'wsp-mcp-analytics',
 		'wsp_mcp_analytics_page'
@@ -143,7 +143,7 @@ function wsp_mcp_analytics_page() {
 	?>
 	<div class="wsp-wrap">
 		<div class="wsp-header">
-			<h1>📊 Analytics &amp; Performance Dashboard</h1>
+			<h1>📊 <?php esc_html_e( 'Analytics & Performance Dashboard', 'wsp-mcp-ai-agents-connector' ); ?></h1>
 			<form method="get" class="wsp-range-form">
 				<input type="hidden" name="page" value="wsp-mcp-analytics" />
 				<select name="range" onchange="this.form.submit()">
