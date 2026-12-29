@@ -158,7 +158,7 @@ class WSP_MCP_Auth {
 			'jsonrpc' => '2.0',
 			'error'   => array(
 				'code'    => -32001,
-				'message' => 'Authentication required. Use an Application Password (Basic), Authorization: Bearer <api-key-or-oauth-token>, or the X-WSP-MCP-API-Key header.',
+				'message' => __( 'Authentication required. Use an Application Password (Basic), Authorization: Bearer <api-key-or-oauth-token>, or the X-WSP-MCP-API-Key header.', 'wsp-mcp-ai-agents-connector' ),
 			),
 		), 401 );
 		// Only advertise OAuth discovery when the authorization server is

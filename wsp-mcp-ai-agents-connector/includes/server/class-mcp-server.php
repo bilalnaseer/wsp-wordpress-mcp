@@ -63,7 +63,7 @@ class WSP_MCP_Server {
 	 * }
 	 */
 	public static function register_tool( $name, array $spec ) {
-		self::$tools[ $name ] = wp_parse_args( $spec, array(
+		$spec = wp_parse_args( $spec, array(
 			'description' => '',
 			'inputSchema' => array( 'type' => 'object', 'properties' => new stdClass() ),
 			'callback'    => null,
@@ -71,6 +71,282 @@ class WSP_MCP_Server {
 			'enable_key'  => '',
 			'active_callback' => null,
 		) );
+		$spec['description'] = __( $spec['description'], 'wsp-mcp-ai-agents-connector' );
+		$spec['inputSchema'] = self::localize_schema_descriptions( $spec['inputSchema'] );
+		self::$tools[ $name ] = $spec;
+	}
+
+	/**
+	 * Localize human-readable JSON Schema descriptions without changing API keys or enum values.
+	 *
+	 * @param mixed $schema Schema value.
+	 * @return mixed
+	 */
+	private static function localize_schema_descriptions( $schema ) {
+		if ( ! is_array( $schema ) ) {
+			return $schema;
+		}
+
+		foreach ( $schema as $key => $value ) {
+			if ( 'description' === $key && is_string( $value ) ) {
+				$schema[ $key ] = __( $value, 'wsp-mcp-ai-agents-connector' );
+			} elseif ( is_array( $value ) ) {
+				$schema[ $key ] = self::localize_schema_descriptions( $value );
+			}
+		}
+
+		return $schema;
+	}
+
+	/**
+	 * Localize tool result messages while leaving returned site content untouched.
+	 *
+	 * @param array $result Tool result.
+	 * @return array
+	 */
+	private static function localize_tool_result_messages( $result ) {
+		foreach ( array( 'message', 'error', 'warning', 'notice', 'hint', 'reason' ) as $key ) {
+			if ( isset( $result[ $key ] ) && is_string( $result[ $key ] ) ) {
+				$result[ $key ] = self::localize_message( $result[ $key ] );
+			}
+		}
+		if ( isset( $result['skipped'] ) && is_array( $result['skipped'] ) ) {
+			foreach ( $result['skipped'] as $index => $item ) {
+				if ( is_array( $item ) && isset( $item['reason'] ) && is_string( $item['reason'] ) ) {
+					$result['skipped'][ $index ]['reason'] = self::localize_message( $item['reason'] );
+				}
+			}
+		}
+		return $result;
+	}
+
+	/**
+	 * Localize fixed messages and known English prefixes before dynamic values.
+	 *
+	 * @param string $message Tool message.
+	 * @return string
+	 */
+	private static function localize_message( $message ) {
+		$translated = __( $message, 'wsp-mcp-ai-agents-connector' );
+		if ( $translated !== $message ) {
+			return $translated;
+		}
+
+		$dynamic_messages = array(
+			'/^Block #([0-9]+) is not an object\.$/' => 'Block #%s is not an object.',
+			'/^Block #([0-9]+) has an invalid blockName \(expected e\.g\. "core\/paragraph"\)\.$/' => 'Block #%s has an invalid blockName (expected e.g. "core/paragraph").',
+			'/^Block type \'(.+)\' is not registered\. Use wsp_list_block_types to see available types\.$/' => 'Block type \'%s\' is not registered. Use wsp_list_block_types to see available types.',
+			'/^innerContent of block #([0-9]+) may only hold strings and nulls\.$/' => 'innerContent of block #%s may only hold strings and nulls.',
+			'/^innerContent of block #([0-9]+) needs exactly one null per inner block \(([0-9]+)\)\.$/' => 'innerContent of block #%s needs exactly one null per inner block (%s).',
+			'/^Object (.+) was not found\.$/' => 'Object %s was not found.',
+			'/^Object (.+) is a \'(.+)\', which this tool cannot modify\.$/' => 'Object %s is a \'%s\', which this tool cannot modify.',
+			'/^Object (.+) is a \'(.+)\', which this tool cannot delete\.$/' => 'Object %s is a \'%s\', which this tool cannot delete.',
+			'/^You do not have permission to set status \'(.+)\' on object (.+)\.$/' => 'You do not have permission to set status \'%s\' on object %s.',
+			'/^No scheduled event for hook \'([^\']+)\'\.$/' => 'No scheduled event for hook \'%s\'.',
+			'/^No scheduled event for hook \'([^\']+)\' with key \'([^\']+)\'\.$/' => 'No scheduled event for hook \'%s\' with key \'%s\'.',
+			'/^Hook \'([^\']+)\' has ([0-9]+) scheduled instances; pass key \(from wsp_get_cron_event\) to pick one\. Keys: (.+)$/' => 'Hook \'%s\' has %s scheduled instances; pass key (from wsp_get_cron_event) to pick one. Keys: %s',
+			'/^Invalid status\. Allowed values: (.+)\.$/' => 'Invalid status. Allowed values: %s.',
+			'/^Invalid status\. Allowed values: (.+)$/' => 'Invalid status. Allowed values: %s',
+			'/^Could not parse date \'(.+)\'\. Use ISO 8601, e\.g\. 2026-12-01T09:00:00 \(site timezone\) or 2026-12-01T09:00:00Z \(UTC\)\.$/' => 'Could not parse date \'%s\'. Use ISO 8601, e.g. 2026-12-01T09:00:00 (site timezone) or 2026-12-01T09:00:00Z (UTC).',
+			'/^Status \'future\' needs a \'date\' in the future \(site timezone: (.+)\); otherwise WordPress publishes immediately\.$/' => 'Status \'future\' needs a \'date\' in the future (site timezone: %s); otherwise WordPress publishes immediately.',
+			'/^Taxonomy "(.+)" does not exist\.$/' => 'Taxonomy "%s" does not exist.',
+			'/^Post type "(.+)" is not searchable\.$/' => 'Post type "%s" is not searchable.',
+			'/^Post type \'(.+)\' has no block content\.$/' => 'Post type \'%s\' has no block content.',
+			'/^Post type "(.+)" cannot be audited\.$/' => 'Post type "%s" cannot be audited.',
+			'/^You do not have permission to create terms in (.+)\.$/' => 'You do not have permission to create terms in %s.',
+			'/^Parent term not found in (.+)\.$/' => 'Parent term not found in %s.',
+			'/^A redirect from (.+) already exists \(id ([0-9]+)\)\. Delete it first to replace it\.$/' => 'A redirect from %s already exists (id %s). Delete it first to replace it.',
+			'/^This redirect would loop back to (.+) \(directly or through other redirects\)\.$/' => 'This redirect would loop back to %s (directly or through other redirects).',
+			'/^The redirect limit \(([0-9]+)\) is reached\. Delete unused redirects first\.$/' => 'The redirect limit (%s) is reached. Delete unused redirects first.',
+			'/^Redirect (.+) was not found\.$/' => 'Redirect %s was not found.',
+			'/^404 entry (.+) was not found\.$/' => '404 entry %s was not found.',
+			'/^Revision (.+) was not found\.$/' => 'Revision %s was not found.',
+			'/^WordPress could not restore revision (.+)\.$/' => 'WordPress could not restore revision %s.',
+			'/^Redirects from (.+) are not allowed \(it would break admin login or the API\)\.$/' => 'Redirects from %s are not allowed (it would break admin login or the API).',
+			'/^source is longer than ([0-9]+) characters\.$/' => 'source is longer than %s characters.',
+			'/^destination points to another domain \((.+)\)\. Pass allow_external=true if that is intended\.$/' => 'destination points to another domain (%s). Pass allow_external=true if that is intended.',
+			'/^content is too long\. The limit per document is ([0-9]+) characters\. Nothing was saved\.$/' => 'content is too long. The limit per document is %d characters. Nothing was saved.',
+			'/^Invalid path "(.+)": use a path relative to the WordPress root, e\.g\. "wp-content\/themes\/twentytwentyfive\/style\.css"\.$/' => 'Invalid path "%s": use a path relative to the WordPress root, e.g. "wp-content/themes/twentytwentyfive/style.css".',
+			'/^Invalid path "(.+)": no empty segments, no "\.\.", and no hidden \(dot\) files or folders\.$/' => 'Invalid path "%s": no empty segments, no "..", and no hidden (dot) files or folders.',
+			'/^Invalid name "(.+)": use letters, digits, spaces and \. _ - \( \) @ \+ , ~ & = \[ \]\.$/' => 'Invalid name "%s": use letters, digits, spaces and . _ - ( ) @ + , ~ & = [ ].',
+			'/^Move of (.+) to (.+) failed\.$/' => 'Move of %s to %s failed.',
+			'/^Copy of (.+) to (.+) failed\.$/' => 'Copy of %s to %s failed.',
+			'/^You do not have permission \((.+)\) to call this tool\.$/' => 'You do not have permission (%s) to call this tool.',
+		);
+		foreach ( $dynamic_messages as $pattern => $template ) {
+			if ( preg_match( $pattern, $message, $matches ) ) {
+				return vsprintf( __( $template, 'wsp-mcp-ai-agents-connector' ), array_slice( $matches, 1 ) );
+			}
+		}
+
+		$prefixes = array(
+			'Archive is too large to extract (limit ',
+			'Blocks are nested more than ',
+			'Could not create ',
+			'Could not create the theme archive: ',
+			'Could not back up the existing theme (',
+			'Could not delete ',
+			'Could not delete block ',
+			'Could not move ',
+			'Could not read ',
+			'Could not resolve ',
+			'Could not restore ',
+			'Could not write ',
+			'Content is larger than ',
+			'Could not set brands: ',
+			'Download failed: ',
+			'Downloaded file is larger than ',
+			'Executable files (',
+			'File is larger than ',
+			'File not found in theme: ',
+			'File not found: ',
+			'File would exceed ',
+			'Folder is too large (limit ',
+			'Folder not found: ',
+			'Invalid name "',
+			'Invalid path "',
+			'More than ',
+			'No trash item ',
+			'No scheduled event for hook ',
+			'Not found: ',
+			'Object ',
+			'Parent term not found in ',
+			'Plugin not found: ',
+			'Product ',
+			'Post type "',
+			'Redirect ',
+			'Review status updated to: ',
+			'Revision ',
+			'Hook ',
+			'Could not parse date ',
+			'You cannot edit meta key ',
+			'You cannot delete meta key ',
+			'Could not update meta key ',
+			'Nothing was deleted for meta key ',
+			'Taxonomy "',
+			'The archive contains a symbolic link (',
+			'The archive contains an unsafe path (',
+			'The folder contains a symbolic link (',
+			'The redirect limit (',
+			'The theme archive exceeds ',
+			'The theme was installed but cannot be activated: ',
+			'Theme not found: ',
+			'These files already exist: ',
+			'This redirect would loop back to ',
+			'Too much to zip (limit ',
+			'Trash item ',
+			'Unknown theme location: ',
+			'WordPress could not restore revision ',
+			'Restore with wsp_fm_restore trash_id=',
+			'You do not have permission to create terms in ',
+			'You do not have permission to delete object ',
+			'You do not have permission to edit object ',
+			'You do not have permission to read object ',
+			'You do not have permission to set status \'',
+			'Zip file not found: ',
+			'area must be one of: ',
+			'innerContent of block #',
+			'Entry ',
+			'Block #',
+			'404 entry ',
+			'A redirect from ',
+			'Invalid status. Allowed values: ',
+			'Status ',
+		);
+		foreach ( $prefixes as $prefix ) {
+			if ( 0 === strpos( $message, $prefix ) ) {
+				$localized_prefix = __( $prefix, 'wsp-mcp-ai-agents-connector' );
+				if ( $localized_prefix !== $prefix ) {
+					$message = $localized_prefix . substr( $message, strlen( $prefix ) );
+					break;
+				}
+			}
+		}
+
+		$fragments = array(
+			' was not found.' => ' est introuvable.',
+			' not found.' => ' introuvable.',
+			' does not exist.' => ' n’existe pas.',
+			' already exists.' => ' existe déjà.',
+			' is a folder.' => ' est un dossier.',
+			' levels deep.' => ' niveaux de profondeur.',
+			' blocks.' => ' blocs.',
+			' is a folder — use wsp_fm_list.' => ' est un dossier — utilisez wsp_fm_list.',
+			' is an existing folder. Give the full destination path including the new name, e.g. ' => ' est un dossier existant. Indiquez le chemin de destination complet avec le nouveau nom, par ex. ',
+			' is a file; "destination" must be a folder.' => ' est un fichier ; « destination » doit être un dossier.',
+			' exists again; move or delete it first, then restore.' => ' existe à nouveau ; déplacez-le ou supprimez-le d’abord, puis restaurez-le.',
+			' is not registered. Use wsp_list_block_types to see available types.' => ' n’est pas enregistré. Utilisez wsp_list_block_types pour afficher les types disponibles.',
+			' is not an object.' => ' n’est pas un objet.',
+			' has an invalid blockName (expected e.g. "core/paragraph").' => ' possède un blockName invalide (attendu, par ex. "core/paragraph").',
+			' may only hold strings and nulls.' => ' ne peut contenir que des chaînes et des valeurs null.',
+			' needs exactly one null per inner block (' => ' doit contenir exactement une valeur null par bloc interne (',
+			' successfully.' => ' avec succès.',
+			' was created but the brand could not be set: ' => ' a été créé, mais les marques n’ont pas pu être définies : ',
+			' was installed but cannot be activated: ' => ' a été installé, mais ne peut pas être activé : ',
+			' was installed, but you do not have permission to activate themes (switch_themes).' => ' a été installé, mais vous n’êtes pas autorisé à activer des thèmes (switch_themes).',
+			' already exists. Pass overwrite=true to replace it (a backup is kept).' => ' existe déjà. Transmettez overwrite=true pour le remplacer (une sauvegarde est conservée).',
+			' already exists. Pass overwrite=true to replace it.' => ' existe déjà. Transmettez overwrite=true pour le remplacer.',
+			' to the trash.' => ' dans la corbeille.',
+			' from the archive after extracting ' => ' depuis l’archive après en avoir extrait ',
+			' files.' => ' fichiers.',
+			' (broken link?).' => ' (lien cassé ?).',
+			' to append to it.' => ' pour y ajouter du contenu.',
+			' — use wsp_fm_upload_from_url or mode=append in pieces.' => ' — utilisez wsp_fm_upload_from_url ou mode=append en plusieurs segments.',
+			') cannot be written anywhere under the uploads folder.' => ') ne peut pas être écrit dans le dossier uploads.',
+			' cannot be written anywhere under the uploads folder.' => ' ne peut pas être écrit dans le dossier uploads.',
+			' is a symbolic link; the File Manager tools do not modify links.' => ' est un lien symbolique ; les outils de gestion des fichiers ne modifient pas les liens.',
+			' is a symbolic link; the File Manager tools do not copy or move links.' => ' est un lien symbolique ; les outils de gestion des fichiers ne copient ni ne déplacent les liens.',
+			' is a WordPress structural folder (or the active theme) and cannot be moved or renamed.' => ' est un dossier structurel de WordPress (ou le thème actif) et ne peut pas être déplacé ni renommé.',
+			' is a WordPress structural folder (or the active theme) and cannot be deleted.' => ' est un dossier structurel de WordPress (ou le thème actif) et ne peut pas être supprimé.',
+			' holds credentials or server configuration).' => ' contient des identifiants ou la configuration du serveur).',
+			' points outside the WordPress install.' => ' pointe en dehors de l’installation WordPress.',
+			' is a WordPress core file and cannot be changed through the File Manager tools.' => ' est un fichier du cœur de WordPress et ne peut pas être modifié avec les outils de gestion des fichiers.',
+			' is never accessible through the File Manager tools (it holds credentials or server configuration).' => ' n’est jamais accessible avec les outils de gestion des fichiers (il contient des identifiants ou la configuration du serveur).',
+			' already exists (id ' => ' existe déjà (identifiant ',
+			'). Delete it first to replace it.' => '). Supprimez-la d’abord pour la remplacer.',
+			' (directly or through other redirects).' => ' (directement ou via d’autres redirections).',
+			') is reached. Delete unused redirects first.' => ') est atteinte. Supprimez d’abord les redirections inutilisées.',
+			' is missing its content.' => ' ne contient pas son contenu.',
+			' has an unreadable manifest.' => ' possède un manifeste illisible.',
+			'. Call wsp_fm_restore without trash_id to list the trash.' => '. Appelez wsp_fm_restore sans trash_id pour lister la corbeille.',
+			'. Use wsp_get_themes to list installed themes.' => '. Utilisez wsp_get_themes pour lister les thèmes installés.',
+			' was not found' => ' est introuvable',
+			' has ' => ' contient ',
+			' scheduled instances; pass key (from wsp_get_cron_event) to pick one. Keys: ' => ' occurrences planifiées ; transmettez key (obtenue avec wsp_get_cron_event) pour en choisir une. Clés : ',
+			' with key ' => ' avec la clé ',
+			' is a ' => ' est un ',
+			', which this tool cannot modify.' => ', que cet outil ne peut pas modifier.',
+			', which this tool cannot delete.' => ', que cet outil ne peut pas supprimer.',
+			' is not searchable.' => ' ne peut pas être recherché.',
+			' has no block content.' => ' ne contient aucun bloc.',
+			' needs a ' => ' nécessite un ',
+			' in the future (site timezone: ' => ' dans le futur (fuseau horaire du site : ',
+			'); otherwise WordPress publishes immediately.' => ') ; sinon, WordPress publiera immédiatement.',
+			'. Use ISO 8601, e.g. 2026-12-01T09:00:00 (site timezone) or 2026-12-01T09:00:00Z (UTC).' => '. Utilisez le format ISO 8601, par ex. 2026-12-01T09:00:00 (fuseau horaire du site) ou 2026-12-01T09:00:00Z (UTC).',
+			' is protected meta and cannot be read.' => ' est une métadonnée protégée et ne peut pas être lue.',
+			'. Protected keys (leading underscore) are not editable.' => '. Les clés protégées (commençant par un trait de soulignement) ne sont pas modifiables.',
+			'. Protected keys (leading underscore) are not deletable.' => '. Les clés protégées (commençant par un trait de soulignement) ne peuvent pas être supprimées.',
+			' does not exist on object ' => ' n’existe pas sur l’objet ',
+			' (no row matched the given value).' => ' (aucune ligne ne correspond à la valeur indiquée).',
+			' Use wsp_get_cron_event to see available instances.' => ' Utilisez wsp_get_cron_event pour afficher les occurrences disponibles.',
+			' is empty after sanitization.' => ' est vide après nettoyage.',
+			'; copy or move it on the server instead.' => ' ; copiez-le ou déplacez-le directement sur le serveur.',
+			'. Nothing was extracted.' => '. Aucun fichier n’a été extrait.',
+			'. Pass overwrite=true to replace them (backups are kept). Nothing was extracted.' => '. Transmettez overwrite=true pour les remplacer (des sauvegardes sont conservées). Aucun fichier n’a été extrait.',
+			'. Delete unused redirects first.' => '. Supprimez d’abord les redirections inutilisées.',
+		);
+		$message = strtr( $message, $fragments );
+		$separator = strpos( $message, ': ' );
+		if ( false !== $separator && $separator < 200 ) {
+			$prefix          = substr( $message, 0, $separator + 2 );
+			$detail           = substr( $message, $separator + 2 );
+			$localized_detail = self::localize_message( $detail );
+			if ( $localized_detail !== $detail ) {
+				$message = $prefix . $localized_detail;
+			}
+		}
+
+		return $message;
 	}
 
 	/** Register the MCP REST endpoint. Auth is enforced inside the handler. */
@@ -171,13 +447,13 @@ class WSP_MCP_Server {
 			case 'resources/read':
 				$content = wsp_mcp_context_read_resource( isset( $params['uri'] ) && is_string( $params['uri'] ) ? $params['uri'] : '' );
 				if ( null === $content ) {
-					return self::rpc_error( $id, -32002, 'Resource not found.', 200 );
+					return self::rpc_error( $id, -32002, __( 'Resource not found.', 'wsp-mcp-ai-agents-connector' ), 200 );
 				}
 				return self::rpc_result( $id, array( 'contents' => array( $content ) ) );
 			case 'prompts/list':
 				return self::rpc_result( $id, array( 'prompts' => array() ) );
 			default:
-				return self::rpc_error( $id, -32601, 'Method not found: ' . $rpc_method, 200 );
+				return self::rpc_error( $id, -32601, sprintf( __( 'Method not found: %s', 'wsp-mcp-ai-agents-connector' ), $rpc_method ), 200 );
 		}
 	}
 
@@ -235,29 +511,32 @@ class WSP_MCP_Server {
 
 		$enabled = self::enabled_tools();
 		if ( ! isset( $enabled[ $name ] ) ) {
-			WSP_MCP_Audit_Log::log( $name, WSP_MCP_Audit_Log::STATUS_ERROR, 'Unknown or disabled tool.', self::elapsed_ms( $start ), '' );
-			return self::rpc_error( $id, -32602, 'Unknown or disabled tool: ' . $name, 200 );
+			WSP_MCP_Audit_Log::log( $name, WSP_MCP_Audit_Log::STATUS_ERROR, __( 'Unknown or disabled tool.', 'wsp-mcp-ai-agents-connector' ), self::elapsed_ms( $start ), '' );
+			return self::rpc_error( $id, -32602, sprintf( __( 'Unknown or disabled tool: %s', 'wsp-mcp-ai-agents-connector' ), $name ), 200 );
 		}
 		$spec     = $enabled[ $name ];
 		$category = self::tool_category( $spec );
 
 		$cap = WSP_MCP_Auth::require_cap( $spec['capability'] );
 		if ( is_wp_error( $cap ) ) {
-			WSP_MCP_Audit_Log::log( $name, WSP_MCP_Audit_Log::STATUS_DENIED, $cap->get_error_message(), self::elapsed_ms( $start ), $category );
-			return self::tool_text( $id, 'Error: ' . $cap->get_error_message(), true );
+			$cap_message = self::localize_message( $cap->get_error_message() );
+			WSP_MCP_Audit_Log::log( $name, WSP_MCP_Audit_Log::STATUS_DENIED, $cap_message, self::elapsed_ms( $start ), $category );
+			return self::tool_text( $id, __( 'Error:', 'wsp-mcp-ai-agents-connector' ) . ' ' . $cap_message, true );
 		}
 
 		if ( ! is_callable( $spec['callback'] ) ) {
-			WSP_MCP_Audit_Log::log( $name, WSP_MCP_Audit_Log::STATUS_ERROR, 'Tool has no handler.', self::elapsed_ms( $start ), $category );
-			return self::tool_text( $id, 'Error: tool has no handler.', true );
+			WSP_MCP_Audit_Log::log( $name, WSP_MCP_Audit_Log::STATUS_ERROR, __( 'Tool has no handler.', 'wsp-mcp-ai-agents-connector' ), self::elapsed_ms( $start ), $category );
+			return self::tool_text( $id, __( 'Error: tool has no handler.', 'wsp-mcp-ai-agents-connector' ), true );
 		}
 
 		self::arm_fatal_guard( $id, $name, $category, $start );
 		try {
 			$result = call_user_func( $spec['callback'], $args );
 		} catch ( \Throwable $e ) {
-			WSP_MCP_Audit_Log::log( $name, WSP_MCP_Audit_Log::STATUS_ERROR, $e->getMessage(), self::elapsed_ms( $start ), $category );
-			return self::tool_text( $id, 'Error: ' . $e->getMessage(), true );
+			$error_message = __( 'An internal error occurred while running this tool. Check the server error log for details.', 'wsp-mcp-ai-agents-connector' );
+			error_log( sprintf( 'WSP MCP tool exception in %s: %s', $name, $e->getMessage() ) );
+			WSP_MCP_Audit_Log::log( $name, WSP_MCP_Audit_Log::STATUS_ERROR, $error_message, self::elapsed_ms( $start ), $category );
+			return self::tool_text( $id, $error_message, true );
 		}
 
 		self::$fatal_armed = false;
@@ -268,8 +547,13 @@ class WSP_MCP_Server {
 			// on the specific object — log those as authorization denials, not
 			// generic errors, so they surface correctly for security auditing.
 			$status = ( 'forbidden' === $result->get_error_code() ) ? WSP_MCP_Audit_Log::STATUS_DENIED : WSP_MCP_Audit_Log::STATUS_ERROR;
-			WSP_MCP_Audit_Log::log( $name, $status, $result->get_error_message(), self::elapsed_ms( $start ), $category );
-			return self::tool_text( $id, 'Error: ' . $result->get_error_message(), true );
+			$error_message = self::localize_message( $result->get_error_message() );
+			WSP_MCP_Audit_Log::log( $name, $status, $error_message, self::elapsed_ms( $start ), $category );
+			return self::tool_text( $id, __( 'Error:', 'wsp-mcp-ai-agents-connector' ) . ' ' . $error_message, true );
+		}
+
+		if ( is_array( $result ) ) {
+			$result = self::localize_tool_result_messages( $result );
 		}
 
 		WSP_MCP_Audit_Log::log( $name, WSP_MCP_Audit_Log::STATUS_SUCCESS, '', self::elapsed_ms( $start ), $category );
@@ -296,8 +580,8 @@ class WSP_MCP_Server {
 			if ( ! $err || ! in_array( $err['type'], array( E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR, E_RECOVERABLE_ERROR ), true ) ) {
 				return;
 			}
-			$msg = 'PHP fatal during tool execution: ' . $err['message'];
-			WSP_MCP_Audit_Log::log( $name, WSP_MCP_Audit_Log::STATUS_ERROR, $msg, self::elapsed_ms( $start ), $category );
+			error_log( sprintf( 'WSP MCP fatal tool error in %s: %s', $name, $err['message'] ) );
+			WSP_MCP_Audit_Log::log( $name, WSP_MCP_Audit_Log::STATUS_ERROR, __( 'An internal error occurred while running this tool. Check the server error log for details.', 'wsp-mcp-ai-agents-connector' ), self::elapsed_ms( $start ), $category );
 			while ( ob_get_level() > 0 ) {
 				ob_end_clean();
 			}
@@ -309,7 +593,7 @@ class WSP_MCP_Server {
 				'jsonrpc' => '2.0',
 				'id'      => $id,
 				'result'  => array(
-					'content' => array( array( 'type' => 'text', 'text' => 'Error: ' . wp_strip_all_tags( $msg ) ) ),
+					'content' => array( array( 'type' => 'text', 'text' => __( 'An internal error occurred while running this tool. Check the server error log for details.', 'wsp-mcp-ai-agents-connector' ) ) ),
 					'isError' => true,
 				),
 			) );
@@ -465,6 +749,7 @@ class WSP_MCP_Server {
 	}
 
 	private static function rpc_error( $id, $code, $message, $status = 200 ) {
+		$message = self::localize_message( $message );
 		return self::with_headers( new WP_REST_Response( array(
 			'jsonrpc' => '2.0',
 			'id'      => $id,
