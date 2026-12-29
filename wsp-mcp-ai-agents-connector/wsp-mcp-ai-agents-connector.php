@@ -14,6 +14,12 @@
 
 if ( ! defined( 'ABSPATH' ) ) exit;
 
+load_plugin_textdomain(
+    'wsp-mcp-ai-agents-connector',
+    false,
+    dirname( plugin_basename( __FILE__ ) ) . '/languages'
+);
+
 define( 'WSP_MCP_VERSION', '3.0.5' );
 define( 'WSP_MCP_OPTION', 'wsp_mcp_abilities' );
 define( 'WSP_MCP_DIR', plugin_dir_path( __FILE__ ) );
