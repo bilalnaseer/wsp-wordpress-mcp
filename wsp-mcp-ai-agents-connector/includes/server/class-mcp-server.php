@@ -334,7 +334,7 @@ class WSP_MCP_Server {
 			'. Nothing was extracted.' => __( '. Nothing was extracted.', 'wsp-mcp-ai-agents-connector' ),
 			'. Pass overwrite=true to replace them (backups are kept). Nothing was extracted.' => __( '. Pass overwrite=true to replace them (backups are kept). Nothing was extracted.', 'wsp-mcp-ai-agents-connector' ),
 			'. Delete unused redirects first.' => __( '. Delete unused redirects first.', 'wsp-mcp-ai-agents-connector' ),
-		)
+		);
 		$message = strtr( $message, $fragments );
 		$separator = strpos( $message, ': ' );
 		if ( false !== $separator && $separator < 200 ) {
