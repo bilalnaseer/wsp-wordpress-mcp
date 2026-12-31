@@ -31,6 +31,7 @@ function wsp_mcp_promo_url( $url, $content, $campaign ) {
         $url
     );
 }
+
 /**
  * CSS for the two-column layout and the promo cards.
  *
