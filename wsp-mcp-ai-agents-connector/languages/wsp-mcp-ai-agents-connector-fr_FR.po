@@ -7159,3 +7159,28 @@ msgstr "La révision %s est introuvable."
 #, php-format
 msgid "WordPress could not restore revision %s."
 msgstr "WordPress n’a pas pu restaurer la révision %s."
+
+#: includes/admin/promo-cards.php
+msgid "🎄 Christmas & New Year offer: 20% OFF"
+msgstr "🎄 Offre de Noël et du Nouvel An — 20 % DE RÉDUCTION"
+
+#: includes/admin/promo-cards.php
+msgid "Looking to rank your website on AI Overview?"
+msgstr "Vous souhaitez améliorer le classement de votre site dans l’AI Overview ?"
+
+#: includes/admin/promo-cards.php
+msgid "New year, new rankings. Book a free call by January 5 and get 20% off your first project."
+msgstr "Nouvelle année, nouveau positionnement. Réservez un appel gratuit avant le 5 janvier et bénéficiez de 20 % de réduction sur votre premier projet."
+
+#: includes/admin/promo-cards.php
+msgid "Book a free call and find out what it takes to get your site into the AI answers."
+msgstr "Réservez un appel gratuit et découvrez comment faire apparaître votre site dans les réponses de l’IA."
+
+#: includes/admin/promo-cards.php
+msgid "🎁 Claim Free Call"
+msgstr "🎁 Réserver un appel gratuit"
+
+#: includes/admin/promo-cards.php
+msgid "Book a free call"
+msgstr "Réserver un appel gratuit"
+
