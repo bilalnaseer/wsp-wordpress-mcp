@@ -7184,3 +7184,282 @@ msgstr "🎁 Réserver un appel gratuit"
 msgid "Book a free call"
 msgstr "Réserver un appel gratuit"
 
+#: includes/server/class-mcp-server.php
+msgid " was not found."
+msgstr " est introuvable."
+
+#: includes/server/class-mcp-server.php
+msgid " not found."
+msgstr " introuvable."
+
+#: includes/server/class-mcp-server.php
+msgid " does not exist."
+msgstr " n’existe pas."
+
+#: includes/server/class-mcp-server.php
+msgid " already exists."
+msgstr " existe déjà."
+
+#: includes/server/class-mcp-server.php
+msgid " is a folder."
+msgstr " est un dossier."
+
+#: includes/server/class-mcp-server.php
+msgid " levels deep."
+msgstr " niveaux de profondeur."
+
+#: includes/server/class-mcp-server.php
+msgid " blocks."
+msgstr " blocs."
+
+#: includes/server/class-mcp-server.php
+msgid " is a folder — use wsp_fm_list."
+msgstr " est un dossier — utilisez wsp_fm_list."
+
+#: includes/server/class-mcp-server.php
+msgid " is an existing folder. Give the full destination path including the new name, e.g. "
+msgstr " est un dossier existant. Indiquez le chemin de destination complet avec le nouveau nom, par ex. "
+
+#: includes/server/class-mcp-server.php
+msgid " is a file; \"destination\" must be a folder."
+msgstr " est un fichier ; « destination » doit être un dossier."
+
+#: includes/server/class-mcp-server.php
+msgid " exists again; move or delete it first, then restore."
+msgstr " existe à nouveau ; déplacez-le ou supprimez-le d’abord, puis restaurez-le."
+
+#: includes/server/class-mcp-server.php
+msgid " is not registered. Use wsp_list_block_types to see available types."
+msgstr " n’est pas enregistré. Utilisez wsp_list_block_types pour afficher les types disponibles."
+
+#: includes/server/class-mcp-server.php
+msgid " is not an object."
+msgstr " n’est pas un objet."
+
+#: includes/server/class-mcp-server.php
+msgid " has an invalid blockName (expected e.g. \"core/paragraph\")."
+msgstr " possède un blockName invalide (attendu, par ex. \"core/paragraph\")."
+
+#: includes/server/class-mcp-server.php
+msgid " may only hold strings and nulls."
+msgstr " ne peut contenir que des chaînes et des valeurs null."
+
+#: includes/server/class-mcp-server.php
+msgid " needs exactly one null per inner block ("
+msgstr " doit contenir exactement une valeur null par bloc interne ("
+
+#: includes/server/class-mcp-server.php
+msgid " successfully."
+msgstr " avec succès."
+
+#: includes/server/class-mcp-server.php
+msgid " was created but the brand could not be set: "
+msgstr " a été créé, mais les marques n’ont pas pu être définies : "
+
+#: includes/server/class-mcp-server.php
+msgid " was installed but cannot be activated: "
+msgstr " a été installé, mais ne peut pas être activé : "
+
+#: includes/server/class-mcp-server.php
+msgid " was installed, but you do not have permission to activate themes (switch_themes)."
+msgstr " a été installé, mais vous n’êtes pas autorisé à activer des thèmes (switch_themes)."
+
+#: includes/server/class-mcp-server.php
+msgid " already exists. Pass overwrite=true to replace it (a backup is kept)."
+msgstr " existe déjà. Transmettez overwrite=true pour le remplacer (une sauvegarde est conservée)."
+
+#: includes/server/class-mcp-server.php
+msgid " already exists. Pass overwrite=true to replace it."
+msgstr " existe déjà. Transmettez overwrite=true pour le remplacer."
+
+#: includes/server/class-mcp-server.php
+msgid " to the trash."
+msgstr " dans la corbeille."
+
+#: includes/server/class-mcp-server.php
+msgid " from the archive after extracting "
+msgstr " depuis l’archive après en avoir extrait "
+
+#: includes/server/class-mcp-server.php
+msgid " files."
+msgstr " fichiers."
+
+#: includes/server/class-mcp-server.php
+msgid " (broken link?)."
+msgstr " (lien cassé ?)."
+
+#: includes/server/class-mcp-server.php
+msgid " to append to it."
+msgstr " pour y ajouter du contenu."
+
+#: includes/server/class-mcp-server.php
+msgid " — use wsp_fm_upload_from_url or mode=append in pieces."
+msgstr " — utilisez wsp_fm_upload_from_url ou mode=append en plusieurs segments."
+
+#: includes/server/class-mcp-server.php
+msgid ") cannot be written anywhere under the uploads folder."
+msgstr ") ne peut pas être écrit dans le dossier uploads."
+
+#: includes/server/class-mcp-server.php
+msgid " cannot be written anywhere under the uploads folder."
+msgstr " ne peut pas être écrit dans le dossier uploads."
+
+#: includes/server/class-mcp-server.php
+msgid " is a symbolic link; the File Manager tools do not modify links."
+msgstr " est un lien symbolique ; les outils de gestion des fichiers ne modifient pas les liens."
+
+#: includes/server/class-mcp-server.php
+msgid " is a symbolic link; the File Manager tools do not copy or move links."
+msgstr " est un lien symbolique ; les outils de gestion des fichiers ne copient ni ne déplacent les liens."
+
+#: includes/server/class-mcp-server.php
+msgid " is a WordPress structural folder (or the active theme) and cannot be moved or renamed."
+msgstr " est un dossier structurel de WordPress (ou le thème actif) et ne peut pas être déplacé ni renommé."
+
+#: includes/server/class-mcp-server.php
+msgid " is a WordPress structural folder (or the active theme) and cannot be deleted."
+msgstr " est un dossier structurel de WordPress (ou le thème actif) et ne peut pas être supprimé."
+
+#: includes/server/class-mcp-server.php
+msgid " holds credentials or server configuration)."
+msgstr " contient des identifiants ou la configuration du serveur)."
+
+#: includes/server/class-mcp-server.php
+msgid " points outside the WordPress install."
+msgstr " pointe en dehors de l’installation WordPress."
+
+#: includes/server/class-mcp-server.php
+msgid " is a WordPress core file and cannot be changed through the File Manager tools."
+msgstr " est un fichier du cœur de WordPress et ne peut pas être modifié avec les outils de gestion des fichiers."
+
+#: includes/server/class-mcp-server.php
+msgid " is never accessible through the File Manager tools (it holds credentials or server configuration)."
+msgstr " n’est jamais accessible avec les outils de gestion des fichiers (il contient des identifiants ou la configuration du serveur)."
+
+#: includes/server/class-mcp-server.php
+msgid " already exists (id "
+msgstr " existe déjà (identifiant "
+
+#: includes/server/class-mcp-server.php
+msgid "). Delete it first to replace it."
+msgstr "). Supprimez-la d’abord pour la remplacer."
+
+#: includes/server/class-mcp-server.php
+msgid " (directly or through other redirects)."
+msgstr " (directement ou via d’autres redirections)."
+
+#: includes/server/class-mcp-server.php
+msgid ") is reached. Delete unused redirects first."
+msgstr ") est atteinte. Supprimez d’abord les redirections inutilisées."
+
+#: includes/server/class-mcp-server.php
+msgid " is missing its content."
+msgstr " ne contient pas son contenu."
+
+#: includes/server/class-mcp-server.php
+msgid " has an unreadable manifest."
+msgstr " possède un manifeste illisible."
+
+#: includes/server/class-mcp-server.php
+msgid ". Call wsp_fm_restore without trash_id to list the trash."
+msgstr ". Appelez wsp_fm_restore sans trash_id pour lister la corbeille."
+
+#: includes/server/class-mcp-server.php
+msgid ". Use wsp_get_themes to list installed themes."
+msgstr ". Utilisez wsp_get_themes pour lister les thèmes installés."
+
+#: includes/server/class-mcp-server.php
+msgid " was not found"
+msgstr " est introuvable"
+
+#: includes/server/class-mcp-server.php
+msgid " has "
+msgstr " contient "
+
+#: includes/server/class-mcp-server.php
+msgid " scheduled instances; pass key (from wsp_get_cron_event) to pick one. Keys: "
+msgstr " occurrences planifiées ; transmettez key (obtenue avec wsp_get_cron_event) pour en choisir une. Clés : "
+
+#: includes/server/class-mcp-server.php
+msgid " with key "
+msgstr " avec la clé "
+
+#: includes/server/class-mcp-server.php
+msgid " is a "
+msgstr " est un "
+
+#: includes/server/class-mcp-server.php
+msgid ", which this tool cannot modify."
+msgstr ", que cet outil ne peut pas modifier."
+
+#: includes/server/class-mcp-server.php
+msgid ", which this tool cannot delete."
+msgstr ", que cet outil ne peut pas supprimer."
+
+#: includes/server/class-mcp-server.php
+msgid " is not searchable."
+msgstr " ne peut pas être recherché."
+
+#: includes/server/class-mcp-server.php
+msgid " has no block content."
+msgstr " ne contient aucun bloc."
+
+#: includes/server/class-mcp-server.php
+msgid " needs a "
+msgstr " nécessite un "
+
+#: includes/server/class-mcp-server.php
+msgid " in the future (site timezone: "
+msgstr " dans le futur (fuseau horaire du site : "
+
+#: includes/server/class-mcp-server.php
+msgid "); otherwise WordPress publishes immediately."
+msgstr ") ; sinon, WordPress publiera immédiatement."
+
+#: includes/server/class-mcp-server.php
+msgid ". Use ISO 8601, e.g. 2026-12-01T09:00:00 (site timezone) or 2026-12-01T09:00:00Z (UTC)."
+msgstr ". Utilisez le format ISO 8601, par ex. 2026-12-01T09:00:00 (fuseau horaire du site) ou 2026-12-01T09:00:00Z (UTC)."
+
+#: includes/server/class-mcp-server.php
+msgid " is protected meta and cannot be read."
+msgstr " est une métadonnée protégée et ne peut pas être lue."
+
+#: includes/server/class-mcp-server.php
+msgid ". Protected keys (leading underscore) are not editable."
+msgstr ". Les clés protégées (commençant par un trait de soulignement) ne sont pas modifiables."
+
+#: includes/server/class-mcp-server.php
+msgid ". Protected keys (leading underscore) are not deletable."
+msgstr ". Les clés protégées (commençant par un trait de soulignement) ne peuvent pas être supprimées."
+
+#: includes/server/class-mcp-server.php
+msgid " does not exist on object "
+msgstr " n’existe pas sur l’objet "
+
+#: includes/server/class-mcp-server.php
+msgid " (no row matched the given value)."
+msgstr " (aucune ligne ne correspond à la valeur indiquée)."
+
+#: includes/server/class-mcp-server.php
+msgid " Use wsp_get_cron_event to see available instances."
+msgstr " Utilisez wsp_get_cron_event pour afficher les occurrences disponibles."
+
+#: includes/server/class-mcp-server.php
+msgid " is empty after sanitization."
+msgstr " est vide après nettoyage."
+
+#: includes/server/class-mcp-server.php
+msgid "; copy or move it on the server instead."
+msgstr " ; copiez-le ou déplacez-le directement sur le serveur."
+
+#: includes/server/class-mcp-server.php
+msgid ". Nothing was extracted."
+msgstr ". Aucun fichier n’a été extrait."
+
+#: includes/server/class-mcp-server.php
+msgid ". Pass overwrite=true to replace them (backups are kept). Nothing was extracted."
+msgstr ". Transmettez overwrite=true pour les remplacer (des sauvegardes sont conservées). Aucun fichier n’a été extrait."
+
+#: includes/server/class-mcp-server.php
+msgid ". Delete unused redirects first."
+msgstr ". Supprimez d’abord les redirections inutilisées."
