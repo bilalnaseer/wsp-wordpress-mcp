@@ -25,13 +25,97 @@ msgstr "%1$s appels · %2$s%% · moyenne %3$s ms"
 #: includes/admin/analytics-page.php:181
 #, php-format
 msgid "%s calls"
-msgstr "Appels %s"
+msgstr "%s appels"
+
+#: includes/registry.php
+msgid "List a theme's files or read a single theme file."
+msgstr "Liste les fichiers d’un thème ou lit un seul fichier de thème."
+
+#: includes/registry.php
+msgid "Read the site's Global Styles (theme.json settings and styles), optionally with the theme's style variations."
+msgstr "Lit les Styles globaux du site (réglages et styles theme.json), éventuellement avec les variations de styles du thème."
+
+#: includes/registry.php
+msgid "Update a field's label, description, required status, or choices."
+msgstr "Met à jour le libellé, la description, l’obligation ou les choix d’un champ."
+
+#: includes/tools/native-tools.php
+msgid "Adds an item (custom link, post, page, or category) to a navigation menu."
+msgstr "Ajoute un élément (lien personnalisé, article, page ou catégorie) à un menu de navigation."
+
+#: includes/tools/native-tools.php
+msgid "Also list the theme's style variations. Default false."
+msgstr "Liste également les variations de styles du thème. Par défaut false."
+
+#: includes/tools/native-tools.php
+msgid "Include each pattern's block markup (large). Default false."
+msgstr "Inclut le balisage des blocs de chaque motif (volumineux). Par défaut false."
+
+#: includes/tools/native-tools.php
+msgid "READ THIS FIRST. Returns the site administrator's AGENTS.md (how this site is built and the rules to follow) and CHANGELOG.md (what changed and why). Call once at the start of a session instead of exploring the site with other tools."
+msgstr "À lire en premier. Retourne les fichiers AGENTS.md (architecture du site et règles à suivre) et CHANGELOG.md (modifications et raisons) de l’administrateur du site. Appelez cet outil une fois au début d’une session plutôt que d’explorer le site avec d’autres outils."
+
+#: includes/tools/native-tools.php
+msgid "Updates a menu item's title, URL, parent, or order."
+msgstr "Met à jour le titre, l’URL, le parent ou l’ordre d’un élément de menu."
+
+#: includes/tools/native-tools.php
+msgid "Updates a widget's settings, moves it to another widget area, and/or reorders it. instance is merged over current settings (omitted keys keep their values) — read it first with wsp_get_widget. sidebar moves it (added last unless position is given); position is 0-based within its sidebar. Widgets whose type does not expose settings can be moved but not edited."
+msgstr "Met à jour les réglages d’un widget, le déplace dans une autre zone de widgets ou le réordonne. instance est fusionné avec les réglages actuels (les clés omises sont conservées) — lisez-le d’abord avec wsp_get_widget. sidebar le déplace (en fin de liste sauf si position est fourni) ; position est un index commençant à 0 dans cette zone. Les widgets dont le type n’expose pas les réglages peuvent être déplacés mais pas modifiés."
+
+#: includes/tools/native-tools.php
+msgid "custom | post | page | category."
+msgstr "custom | post | page | category."
+
+#: includes/tools/native-tools.php
+msgid "Theme folder name (required with \"files\"): lowercase letters, digits, \"-\" or \"_\". Ignored for zips (the zip's root folder is used)."
+msgstr "Nom du dossier du thème (obligatoire avec « files ») : lettres minuscules, chiffres, « - » ou « _ ». Ignoré pour les archives zip (le dossier racine de l’archive est utilisé)."
+
+#: includes/tools/native-tools.php
+msgid "Unschedules a cron event: one instance (by hook, plus key when the hook has several) or, with all=true, every instance of the hook. Use it to clear orphaned events (has_callback: false) left by removed plugins. Unscheduling a core or active-plugin task stops that task until its plugin re-schedules it. WSP MCP's own wsp_mcp_* tasks are refused."
+msgstr "Désprogramme un événement cron : une instance (via hook, avec key si plusieurs instances existent) ou, avec all=true, toutes les instances du hook. Utilisez cet outil pour supprimer les événements orphelins (has_callback: false) laissés par des extensions supprimées. Désprogrammer une tâche du cœur ou d’une extension active l’arrête jusqu’à sa prochaine reprogrammation. Les tâches wsp_mcp_* propres à WSP MCP sont refusées."
+
+#: includes/tools/native-tools.php
+msgid "Inspects one cron hook: every scheduled instance (or just the one matching key) plus the callbacks attached to the hook (function / Class->method and priority). protected=true marks WSP MCP's own maintenance tasks, which cannot be unscheduled."
+msgstr "Inspecte un hook cron : toutes les instances programmées (ou celle correspondant à key) ainsi que les rappels associés au hook (fonction / Class->method et priorité). protected=true indique une tâche de maintenance propre à WSP MCP, qui ne peut pas être désprogrammée."
+
+#: includes/tools/native-tools.php
+msgid "Reads one revision in full: title, content, excerpt, date, author, plus a \"current\" block with the live post's title, content and excerpt so the two can be compared."
+msgstr "Lit une révision complète : titre, contenu, extrait, date, auteur, ainsi qu’un bloc « current » contenant le titre, le contenu et l’extrait actuels de l’article afin de les comparer."
+
+#: includes/tools/native-tools.php
+msgid "Lists reusable blocks (the \"wp_block\" post type: saved synced/unsynced patterns). Returns { blocks: [{ id, title, slug, status, sync_status, modified }], total, returned, pages }. Non-published statuses need permission to edit others' blocks."
+msgstr "Liste les blocs réutilisables (type de publication « wp_block » : motifs synchronisés ou non). Retourne { blocks: [{ id, title, slug, status, sync_status, modified }], total, returned, pages }. Les statuts non publiés nécessitent l’autorisation de modifier les blocs des autres."
+
+#: includes/tools/native-tools.php
+msgid "Replaces a post's entire block content. Provide EXACTLY ONE of: \"blocks\" (array of { blockName, attrs, innerHTML, innerContent, innerBlocks } — the shape wsp_get_post_blocks returns; blockName must be a registered type, see wsp_list_block_types; for a container with inner blocks give innerContent as HTML strings with one null per inner block, e.g. [\"<div class=\\\\\"wp-block-group\\\\\">\", null, \"</div>\"]) or \"content\" (raw block markup string). Markup is sanitized with wp_kses_post. This replaces ALL content, so read the current blocks first; WordPress keeps the previous version as a revision. Returns { success, post_id, block_count, revisions, link }."
+msgstr "Remplace tout le contenu en blocs d’un article. Fournissez EXACTEMENT l’un de ces paramètres : « blocks » (tableau de { blockName, attrs, innerHTML, innerContent, innerBlocks } — même forme que celle retournée par wsp_get_post_blocks ; blockName doit être un type enregistré, voir wsp_list_block_types ; pour un conteneur contenant des blocs internes, innerContent doit être constitué de chaînes HTML avec un null par bloc interne) ou « content » (chaîne brute de balisage de blocs). Le balisage est nettoyé avec wp_kses_post. Cette opération remplace tout le contenu ; lisez donc les blocs actuels avant. WordPress conserve la version précédente comme révision. Retourne { success, post_id, block_count, revisions, link }."
+
+#: includes/tools/native-tools.php
+msgid "Runs WordPress core's Site Health tests and returns the Site Health Info data. Returns { counts: { good, recommended, critical }, tests: [{ test, label, status (good | recommended | critical | error), badge, description, actions }] (critical first), skipped: [{ test, label, reason }], info: { <section>: { label, fields: { <name>: { label, value } } } }, info_truncated, info_omitted }. Text is plain. Info leaves out every field core marks private (database credentials, table prefix, paths) and redacts secret-shaped values. include_async=true also runs the slower tests (WordPress.org reachability, loopback, background updates, HTTPS, page cache) — can take several seconds."
+msgstr "Exécute les tests Santé du site de WordPress et retourne les données d’informations système. Retourne { counts: { good, recommended, critical }, tests: [{ test, label, status (good | recommended | critical | error), badge, description, actions }] (critiques en premier), skipped: [{ test, label, reason }], info: { <section>: { label, fields: { <name>: { label, value } } } }, info_truncated, info_omitted }. Le texte est brut. Les champs marqués privés par WordPress (identifiants de base de données, préfixe des tables, chemins) sont omis et les valeurs semblables à des secrets sont masquées. include_async=true lance aussi les tests plus longs (accès à WordPress.org, loopback, mises à jour en arrière-plan, HTTPS, cache des pages) — quelques secondes peuvent être nécessaires."
+
+#: includes/tools/native-tools.php
+msgid "Gets the Global Styles (theme.json) settings and styles of the active block theme. origin=user (default) returns only the site's Site Editor customizations; origin=merged returns the effective values (core + theme + user). include_variations=true also lists the theme's style variations as available_variations: [{ slug, title, scope }] where scope is full | color | typography; pass a slug to wsp_update_global_styles variation_slug to apply it."
+msgstr "Retourne les réglages et styles des Styles globaux (theme.json) du thème à blocs actif. origin=user (par défaut) retourne uniquement les personnalisations de l’Éditeur de site ; origin=merged retourne les valeurs effectives (cœur + thème + utilisateur). include_variations=true liste aussi les variations de styles du thème dans available_variations: [{ slug, title, scope }] avec scope = full | color | typography ; transmettez un slug à variation_slug de wsp_update_global_styles pour l’appliquer."
+
+#: includes/tools/native-tools.php
+msgid "Updates the site's Global Styles (theme.json user layer) for the active block theme. settings/styles use theme.json structure (e.g. styles.color.background, styles.elements.link.color.text, styles.blocks[\"core/button\"].border.radius, settings.color.palette). By default values deep-merge into existing customizations — objects merge key-by-key, arrays (like a palette) replace wholesale, and null removes a key so it falls back to the theme. merge=false replaces settings/styles entirely. variation_slug applies a theme style variation first (full variations replace, color/typography partials merge). Custom CSS (`css` keys) cannot be set through this tool."
+msgstr "Met à jour les Styles globaux du site (couche utilisateur theme.json) pour le thème à blocs actif. settings/styles utilisent la structure theme.json (par exemple styles.color.background, styles.elements.link.color.text, styles.blocks[\"core/button\"].border.radius, settings.color.palette). Par défaut, les valeurs sont fusionnées en profondeur avec les personnalisations existantes — les objets sont fusionnés clé par clé, les tableaux (comme une palette) remplacent l’ensemble et null supprime une clé pour revenir au thème. merge=false remplace entièrement settings/styles. variation_slug applique d’abord une variation de style du thème (les variations complètes remplacent, les variations couleur/typographie sont fusionnées). Le CSS personnalisé (clé `css`) ne peut pas être défini via cet outil."
+
+#: includes/tools/native-tools.php
+msgid "Write the site's AGENTS.md or CHANGELOG.md (the Site Context every connected agent reads first). For a large file, send the first chunk with mode=replace and the rest in order with mode=append (keep each chunk under ~40,000 characters); check total_chars / sha256 in the response. Never include passwords or API keys — every connected agent can read these documents."
+msgstr "Écrit AGENTS.md ou CHANGELOG.md du site (contexte de site lu en premier par chaque agent connecté). Pour un fichier volumineux, envoyez le premier morceau avec mode=replace puis les suivants dans l’ordre avec mode=append (chaque morceau doit rester sous environ 40 000 caractères) ; vérifiez total_chars / sha256 dans la réponse. N’incluez jamais de mots de passe ni de clés API — tous les agents connectés peuvent lire ces documents."
+
+#: includes/tools/native-tools.php
+msgid "Installs a WordPress theme into wp-content/themes — use this to install a theme you generated. Provide EXACTLY ONE source: \"files\" (recommended for generated themes: an object mapping relative paths to text content, e.g. {\"style.css\": \"/*\\nTheme Name: Acme\\n...*/\", \"functions.php\": \"<?php ...\", \"templates/index.html\": \"<!-- wp:... -->\"}, plus \"slug\" for the folder name and optional \"binary_files\" for base64 images/fonts such as screenshot.png), \"data\" (a base64 .zip whose root contains the theme folder), or \"url\" (public http(s) link to a theme .zip). style.css with a \"Theme Name:\" header is required; a classic theme also needs index.php, a block theme needs templates/index.html; a child theme sets \"Template: <parent-slug>\" and a missing parent is fetched from WordPress.org. Installs through WordPress core's Theme_Upgrader (same as Appearance > Themes > Upload). Existing themes are only replaced with overwrite=true. activate=true switches the site to the theme after install. Returns { slug, name, version, is_block_theme, parent, parent_installed, replaced, activated, active_theme, preview_url } (+ activation_error if install succeeded but activation did not)."
+msgstr "Installe un thème WordPress dans wp-content/themes — utilisez cet outil pour installer un thème généré. Fournissez EXACTEMENT UNE source : « files » (recommandée pour les thèmes générés : objet associant des chemins relatifs à du contenu texte), « data » (archive .zip base64 dont la racine contient le dossier du thème) ou « url » (lien http(s) public vers une archive .zip). style.css doit contenir un en-tête « Theme Name: » ; un thème classique nécessite aussi index.php et un thème à blocs templates/index.html ; un thème enfant utilise « Template: <parent-slug> » et WordPress.org fournit un parent manquant. L’installation passe par Theme_Upgrader de WordPress (comme Téléverser un thème). Les thèmes existants ne sont remplacés qu’avec overwrite=true. activate=true active le thème après l’installation. Retourne { slug, name, version, is_block_theme, parent, parent_installed, replaced, activated, active_theme, preview_url } (plus activation_error si l’installation a réussi mais pas l’activation)."
 
 #. %s: error count.
 #: includes/admin/analytics-page.php:201
 #, php-format
 msgid "%s errors"
-msgstr "Erreurs %s"
+msgstr "%s erreurs"
 
 #. %s: connecting client name
 #: includes/server/class-oauth-server.php:560
@@ -45,7 +129,7 @@ msgstr "(Équipe/Entreprise : Paramètres de l'organisation > Connecteurs), puis
 
 #: includes/admin/connection-page.php:619
 msgid "<strong>\"Couldn't discover OAuth settings\".</strong> The host or a firewall may be blocking <code>/.well-known/</code> paths, or ChatGPT may be looking for them at the domain root, which a WordPress install in a subdirectory does not receive. Use the manual values above."
-msgstr "<strong>\"Impossible dedétecter les paramètres OAuth\".</strong> L'hébergeur ou un pare-feu bloque peut-être les chemins <code>/.well-known/</code>, ou bien ChatGPT les recherche à la racine du domaine, ce qui n'est pas le cas pour une installation WordPress dans un sous-répertoire. Utilisez les valeurs manuelles indiquées ci-dessus."
+msgstr "<strong>\"Impossible de détecter les paramètres OAuth\".</strong> L'hébergeur ou un pare-feu bloque peut-être les chemins <code>/.well-known/</code>, ou bien ChatGPT les recherche à la racine du domaine, ce qui n'est pas le cas pour une installation WordPress dans un sous-répertoire. Utilisez les valeurs manuelles indiquées ci-dessus."
 
 #: includes/admin/connection-page.php:620
 msgid "<strong>\"Some app settings were rejected\".</strong> Check that no firewall, CDN or security plugin (for example Cloudflare or Wordfence) is blocking or challenging requests to <code>/wp-json/wsp-mcp/</code> and <code>/wsp-mcp-oauth/</code>, then try again."
@@ -298,11 +382,11 @@ msgstr "Connecter ChatGPT via OAuth"
 #. Description of the plugin
 #| msgid "Connect Claude, ChatGPT, Cursor & any AI agent to WordPress. Manage posts, pages, media, SEO, WooCommerce, Elementor & more by chat — 200+ tools, you choose which are on. Free."
 msgid "Connect Claude, ChatGPT, Cursor & any AI agent to WordPress. Manage posts, pages, media, SEO, WooCommerce, Elementor & more by chat — 300+ tools, you choose which are on. Free."
-msgstr "Connectez Claude, ChatGPT, Cursor et n'importe quel agent IA à WordPress. Gérez vos articles, vos pages, vos médias, le référencement, WooCommerce, Elementor et bien plus encore via le chat — plus de 200 outils, c'est vous qui choisissez ceux que vous souhaitez activer. Gratuit."
+msgstr "Connectez Claude, ChatGPT, Cursor et n'importe quel agent IA à WordPress. Gérez vos articles, vos pages, vos médias, le référencement, WooCommerce, Elementor et bien plus encore via le chat — plus de 300 outils, c'est vous qui choisissez ceux que vous souhaitez activer. Gratuit."
 
 #: includes/admin/connection-page.php:664
 msgid "Connect Cursor Automatically"
-msgstr "Connecter automatiquement le curseur"
+msgstr "Connecter Cursor automatiquement"
 
 #: includes/admin/plugin-links.php:26
 msgid "Connection"
@@ -1631,15 +1715,21 @@ msgstr "Annuler"
 msgid "Yes, Enable All"
 msgstr "Oui, tout activer"
 
+#. %s: number of enabled abilities.
 #: includes/admin/settings-page.php
 #, php-format
-msgid "%s enabled"
-msgstr "%s activées"
+msgid "%s ability enabled"
+msgid_plural "%s abilities enabled"
+msgstr[0] "%s capacité activée"
+msgstr[1] "%s capacités activées"
 
+#. %s: number of disabled abilities.
 #: includes/admin/settings-page.php
 #, php-format
-msgid "%s disabled"
-msgstr "%s désactivées"
+msgid "%s ability disabled"
+msgid_plural "%s abilities disabled"
+msgstr[0] "%s capacité désactivée"
+msgstr[1] "%s capacités désactivées"
 
 #: includes/admin/settings-page.php
 msgid "Toggle All"
@@ -2262,10 +2352,6 @@ msgid "List WooCommerce Products"
 msgstr "Lister WooCommerce produits"
 
 #: includes/registry.php
-msgid "List a theme's files or read a single theme file."
-msgstr "Lister les fichiers d’un thème ou lire un fichier précis."
-
-#: includes/registry.php
 msgid "List all active plugins with name, version, and author."
 msgstr "Lister toutes les extensions actives avec leur nom, leur version et leur auteur."
 
@@ -2614,10 +2700,6 @@ msgid "Read the full title, content, and excerpt of one revision next to the cur
 msgstr "Lire le titre, le contenu et l’extrait complets d’une révision, ainsi que la version actuelle."
 
 #: includes/registry.php
-msgid "Read the site's Global Styles (theme.json settings and styles), optionally with the theme's style variations."
-msgstr "Lire les styles globaux du site (réglages et styles de theme.json), ainsi que, si nécessaire, les variations de style du thème."
-
-#: includes/registry.php
 msgid "Redirects & 404"
 msgstr "Redirections et erreurs 404"
 
@@ -2787,7 +2869,7 @@ msgstr "Reverts récentes change."
 
 #: includes/registry.php
 msgid "Revisions"
-msgstr "révisions"
+msgstr "Révisions"
 
 #: includes/registry.php
 msgid "Roll a post back to a chosen revision. The current version is kept as a new revision."
@@ -3076,10 +3158,6 @@ msgstr "Mettre à jour le titre SEO Yoast, la méta-description et/ou l’expres
 #: includes/registry.php
 msgid "Update Yoast Term SEO Meta"
 msgstr "Modifier Yoast Term SEO métadonnées"
-
-#: includes/registry.php
-msgid "Update a field's label, description, required status, or choices."
-msgstr "Modifier le libellé, la description, le caractère obligatoire ou les choix d’un champ."
 
 #: includes/registry.php
 msgid "Update a menu item's title, URL, parent, or order."
@@ -3850,10 +3928,6 @@ msgid "Gets one widget with its settings and rendered front-end HTML. Returns { 
 msgstr "Récupère un widget avec ses réglages et son HTML rendu côté public. Renvoie { id, id_base, sidebar, settings_editable, settings, rendered }."
 
 #: includes/tools/native-tools.php
-msgid "Gets the Global Styles (theme.json) settings and styles of the active block theme. origin=user (default) returns only the site's Site Editor customizations; origin=merged returns the effective values (core + theme + user). include_variations=true also lists the theme's style variations as available_variations: [{ slug, title, scope }] where scope is full | color | typography; pass a slug to wsp_update_global_styles variation_slug to apply it."
-msgstr "Récupère les réglages et styles Global Styles (theme.json) du thème de blocs actif. origin=user (par défaut) renvoie uniquement les personnalisations de l’éditeur de site ; origin=merged renvoie les valeurs effectives (cœur + thème + utilisateur). include_variations=true répertorie aussi les variations de style du thème dans available_variations : [{ slug, title, scope }], où scope vaut full, color ou typography. Transmettez un slug à variation_slug dans wsp_update_global_styles pour appliquer une variation."
-
-#: includes/tools/native-tools.php
 msgid "Hide page title."
 msgstr "Masquer le titre de la page."
 
@@ -3882,16 +3956,8 @@ msgid "Include attribute names, types and defaults. Default false."
 msgstr "Inclure les noms, types et valeurs par défaut des attributs. Valeur par défaut : false."
 
 #: includes/tools/native-tools.php
-msgid "Include each pattern's block markup (large). Default false."
-msgstr "Inclure le code de blocs de chaque composition (résultat volumineux). Valeur par défaut : false."
-
-#: includes/tools/native-tools.php
 msgid "Inject a new custom field config inside an existing group configuration."
 msgstr "Insérer la configuration d’un nouveau champ personnalisé dans un groupe existant."
-
-#: includes/tools/native-tools.php
-msgid "Inspects one cron hook: every scheduled instance (or just the one matching key) plus the callbacks attached to the hook (function / Class->method and priority). protected=true marks WSP MCP's own maintenance tasks, which cannot be unscheduled."
-msgstr "Examine un hook cron : toutes ses occurrences planifiées (ou uniquement celle correspondant à la clé), ainsi que les fonctions de rappel associées (fonction ou Class->method et priorité). protected=true signale les tâches de maintenance propres à WSP MCP, qui ne peuvent pas être déplanifiées."
 
 #: includes/tools/native-tools.php
 msgid "Instance key, from wsp_get_cron_events / wsp_get_cron_event. Required only when the hook has several scheduled instances."
@@ -3996,10 +4062,6 @@ msgstr "Lister les utilisateurs enregistrés."
 #: includes/tools/native-tools.php
 msgid "Lists registered widget types — the valid id_base values for wsp_create_widget. Returns { widget_types: [{ id, name, description, is_multi, settings_editable }], total }. Only types with settings_editable: true can be created or have their settings changed over MCP."
 msgstr "Lister les types de widgets enregistrés — les valeurs id_base valides pour wsp_create_widget. Renvoie { widget_types: [{ id, name, description, is_multi, settings_editable }], total }. Seuls les types dont settings_editable vaut true peuvent être créés ou modifiés via MCP."
-
-#: includes/tools/native-tools.php
-msgid "Lists reusable blocks (the \"wp_block\" post type: saved synced/unsynced patterns). Returns { blocks: [{ id, title, slug, status, sync_status, modified }], total, returned, pages }. Non-published statuses need permission to edit others' blocks."
-msgstr "Lister les blocs réutilisables (type de publication « wp_block » : compositions enregistrées synchronisées ou non). Renvoie { blocks: [{ id, title, slug, status, sync_status, modified }], total, returned, pages }. Les statuts autres que publié nécessitent l’autorisation de modifier les blocs d’autres utilisateurs."
 
 #: includes/tools/native-tools.php
 msgid "Lists scheduled WP-Cron events, soonest first. Returns { events: [{ hook, key, next_run (ISO 8601 UTC), seconds_until_run (negative when past due), overdue (>1h past due), schedule: { name, interval_seconds, display, registered } or null for one-off, has_callback (false = orphaned, nothing runs), args (secrets redacted) }], total, returned, overdue_count, cron_disabled (DISABLE_WP_CRON), now, schedules: [{ name, interval_seconds, display }] }."
@@ -4152,10 +4214,6 @@ msgstr "Identifiant de révision obtenu avec wsp_get_revisions."
 #: includes/tools/native-tools.php
 msgid "Rolls a post back to a revision: restores its title, content and excerpt (not status, slug, taxonomies or custom fields). The version that was live is saved as a new revision first, so the restore can be undone. Read the revision with wsp_get_revision before restoring."
 msgstr "Restaure un article à partir d’une révision : son titre, son contenu et son extrait sont rétablis (mais pas son statut, son slug, ses taxonomies ni ses champs personnalisés). La version en ligne est d’abord enregistrée comme nouvelle révision afin que la restauration puisse être annulée. Consultez la révision avec wsp_get_revision avant de la restaurer."
-
-#: includes/tools/native-tools.php
-msgid "Runs WordPress core's Site Health tests and returns the Site Health Info data. Returns { counts: { good, recommended, critical }, tests: [{ test, label, status (good | recommended | critical | error), badge, description, actions }] (critical first), skipped: [{ test, label, reason }], info: { <section>: { label, fields: { <name>: { label, value } } } }, info_truncated, info_omitted }. Text is plain. Info leaves out every field core marks private (database credentials, table prefix, paths) and redacts secret-shaped values. include_async=true also runs the slower tests (WordPress.org reachability, loopback, background updates, HTTPS, page cache) — can take several seconds."
-msgstr "Exécute les tests Santé du site du cœur de WordPress et renvoie les données d’état du site. Renvoie { counts: { good, recommended, critical }, tests: [{ test, label, status (good | recommended | critical | error), badge, description, actions }] (les éléments critiques en premier), skipped: [{ test, label, reason }], info: { <section>: { label, fields: { <name>: { label, value } } } }, info_truncated, info_omitted }. Le texte est brut. Les informations excluent les champs que WordPress considère privés (identifiants de base de données, préfixe des tables, chemins) et masquent les valeurs ressemblant à des secrets. include_async=true exécute aussi les tests plus lents (accessibilité de WordPress.org, boucle locale, mises à jour en arrière-plan, HTTPS et cache de page), ce qui peut prendre plusieurs secondes."
 
 #: includes/tools/native-tools.php
 msgid "Runs an existing scheduled cron event immediately, in this request, exactly as wp-cron.php would. A recurring event keeps its next scheduled run; a one-off event is consumed (unscheduled). Returns { success, hook, key, duration_ms, recurring, output, error? }. Refused if no callback is attached to the hook. Only events already scheduled can be run — there is no tool to schedule new ones."
@@ -4314,10 +4372,6 @@ msgid "Theme files as { \"relative/path.ext\": \"text content\" }. Allowed: .php
 msgstr "Fichiers du thème au format { \"relative/path.ext\": \"contenu texte\" }. Extensions autorisées : .php, .css, .scss, .js, .mjs, .map, .json, .html, .htm, .txt, .md, .svg, .xml, .pot et .po. Les chemins contenant « .. », absolus ou masqués (commençant par un point) sont interdits."
 
 #: includes/tools/native-tools.php
-msgid "Theme folder name (required with \"files\"): lowercase letters, digits, \"-\" or \"_\". Ignored for zips (the zip's root folder is used)."
-msgstr "Nom du dossier du thème (obligatoire avec « files ») : lettres minuscules, chiffres, « - » ou « _ ». Ignoré pour les archives ZIP (le dossier racine de l’archive est utilisé)."
-
-#: includes/tools/native-tools.php
 msgid "Theme folder slug (see wsp_get_themes)."
 msgstr "Slug du dossier du thème (voir wsp_get_themes)."
 
@@ -4382,10 +4436,6 @@ msgid "Unschedule every instance of the hook. Default false."
 msgstr "Déplanifier toutes les occurrences du hook. Valeur par défaut : false."
 
 #: includes/tools/native-tools.php
-msgid "Unschedules a cron event: one instance (by hook, plus key when the hook has several) or, with all=true, every instance of the hook. Use it to clear orphaned events (has_callback: false) left by removed plugins. Unscheduling a core or active-plugin task stops that task until its plugin re-schedules it. WSP MCP's own wsp_mcp_* tasks are refused."
-msgstr "Déplanifie un événement cron : une occurrence (par hook, avec sa clé si le hook en comporte plusieurs) ou, avec all=true, toutes les occurrences du hook. Utilisez cet outil pour supprimer les événements orphelins (has_callback: false) laissés par des extensions supprimées. Déplanifier une tâche du cœur ou d’une extension active l’arrête jusqu’à ce que l’extension la reprogramme. Les tâches wsp_mcp_* propres à WSP MCP ne peuvent pas être déplanifiées."
-
-#: includes/tools/native-tools.php
 msgid "Update Rank Math SEO title, meta description, and/or focus keyword for a taxonomy term (e.g. WooCommerce product_cat, product_tag, product_brand). Pass an empty string to clear a field."
 msgstr "Mettre à jour le titre SEO, la méta-description et/ou le mot-clé principal Rank Math d’un terme de taxonomie (par ex. product_cat, product_tag ou product_brand de WooCommerce). Transmettez une chaîne vide pour effacer un champ."
 
@@ -4442,20 +4492,12 @@ msgid "Updates a reusable block (only the fields you pass). For a synced block t
 msgstr "Met à jour un bloc réutilisable (uniquement les champs transmis). Pour un bloc synchronisé, la modification s’applique à chaque article qui l’intègre — vérifiez d’abord « used_in » avec wsp_get_block. Le code est nettoyé avec wp_kses_post. Renvoie { success, block }."
 
 #: includes/tools/native-tools.php
-msgid "Updates a widget's settings, moves it to another widget area, and/or reorders it. instance is merged over current settings (omitted keys keep their values) — read it first with wsp_get_widget. sidebar moves it (added last unless position is given); position is 0-based within its sidebar. Widgets whose type does not expose settings can be moved but not edited."
-msgstr "Met à jour les réglages d’un widget, le déplace vers une autre zone de widgets et/ou modifie son ordre. instance est fusionné avec les réglages actuels (les clés omises conservent leur valeur) ; consultez-les d’abord avec wsp_get_widget. sidebar déplace le widget (il est ajouté à la fin, sauf si position est spécifié) ; position est l’index dans la barre latérale, à partir de 0. Les widgets dont le type n’expose pas de réglages peuvent être déplacés, mais pas modifiés."
-
-#: includes/tools/native-tools.php
 msgid "Updates an existing page by ID."
 msgstr "Met à jour une page existante à partir de son identifiant."
 
 #: includes/tools/native-tools.php
 msgid "Updates an existing post by ID."
 msgstr "Met à jour un article existant à partir de son identifiant."
-
-#: includes/tools/native-tools.php
-msgid "Updates the site's Global Styles (theme.json user layer) for the active block theme. settings/styles use theme.json structure (e.g. styles.color.background, styles.elements.link.color.text, styles.blocks[\"core/button\"].border.radius, settings.color.palette). By default values deep-merge into existing customizations — objects merge key-by-key, arrays (like a palette) replace wholesale, and null removes a key so it falls back to the theme. merge=false replaces settings/styles entirely. variation_slug applies a theme style variation first (full variations replace, color/typography partials merge). Custom CSS (`css` keys) cannot be set through this tool."
-msgstr "Met à jour les styles globaux du site (couche utilisateur de theme.json) pour le thème de blocs actif. settings/styles suivent la structure de theme.json (par ex. styles.color.background, styles.elements.link.color.text, styles.blocks[\"core/button\"].border.radius, settings.color.palette). Par défaut, les valeurs sont fusionnées en profondeur avec les personnalisations existantes : les objets sont fusionnés clé par clé, les tableaux (comme une palette) sont entièrement remplacés et null supprime une clé afin de rétablir la valeur du thème. merge=false remplace entièrement settings/styles. variation_slug applique d’abord une variation de style du thème (les variations complètes remplacent les styles ; les variations partielles de couleur ou de typographie sont fusionnées). Cet outil ne permet pas de définir de CSS personnalisé (clés `css`)."
 
 #: includes/tools/native-tools.php
 msgid "Upload an image into the WordPress media library. Provide EITHER \"data\" (base64-encoded file content — use this to upload a file attached to the chat directly, no public URL required) OR \"url\" (a public link to fetch). Supported types: jpg, png, gif, webp."
@@ -4514,10 +4556,6 @@ msgid "WordPress page ID (for type=page)."
 msgstr "Identifiant de page WordPress (pour type=page)."
 
 #: includes/tools/native-tools.php
-msgid "Write the site's AGENTS.md or CHANGELOG.md (the Site Context every connected agent reads first). For a large file, send the first chunk with mode=replace and the rest in order with mode=append (keep each chunk under ~40,000 characters); check total_chars / sha256 in the response. Never include passwords or API keys — every connected agent can read these documents."
-msgstr "Écrire le fichier AGENTS.md ou CHANGELOG.md du site (le contexte du site que chaque agent connecté consulte en premier). Pour un fichier volumineux, envoyez le premier segment avec mode=replace et les suivants dans l’ordre avec mode=append (limitez chaque segment à environ 40 000 caractères) ; vérifiez total_chars / sha256 dans la réponse. N’incluez jamais de mots de passe ni de clés API : tous les agents connectés peuvent lire ces documents."
-
-#: includes/tools/native-tools.php
 msgid "0-based piece number, sent in order."
 msgstr "Numéro du segment, indexé à partir de 0 et envoyé dans l’ordre."
 
@@ -4536,10 +4574,6 @@ msgstr "Réglages supplémentaires de la page à fusionner."
 #: includes/tools/native-tools.php
 msgid "Additional settings text."
 msgstr "Texte des réglages supplémentaires."
-
-#: includes/tools/native-tools.php
-msgid "Also list the theme's style variations. Default false."
-msgstr "Lister également les variations de style du thème. Valeur par défaut : false."
 
 #: includes/tools/native-tools.php
 msgid "Also return \"blocks\", the parsed tree. Default false."
@@ -4918,10 +4952,6 @@ msgid "Entry ID."
 msgstr "Identifiant de l’entrée."
 
 #: includes/tools/native-tools.php
-msgid "Installs a WordPress theme into wp-content/themes — use this to install a theme you generated. Provide EXACTLY ONE source: \"files\" (recommended for generated themes: an object mapping relative paths to text content, e.g. {\"style.css\": \"/*\\nTheme Name: Acme\\n...*/\", \"functions.php\": \"<?php ...\", \"templates/index.html\": \"<!-- wp:... -->\"}, plus \"slug\" for the folder name and optional \"binary_files\" for base64 images/fonts such as screenshot.png), \"data\" (a base64 .zip whose root contains the theme folder), or \"url\" (public http(s) link to a theme .zip). style.css with a \"Theme Name:\" header is required; a classic theme also needs index.php, a block theme needs templates/index.html; a child theme sets \"Template: <parent-slug>\" and a missing parent is fetched from WordPress.org. Installs through WordPress core's Theme_Upgrader (same as Appearance > Themes > Upload). Existing themes are only replaced with overwrite=true. activate=true switches the site to the theme after install. Returns { slug, name, version, is_block_theme, parent, parent_installed, replaced, activated, active_theme, preview_url } (+ activation_error if install succeeded but activation did not)."
-msgstr "Installe un thème WordPress dans wp-content/themes — utilisez cet outil pour installer un thème que vous avez généré. Fournissez EXACTEMENT UNE source : « files » (recommandé pour les thèmes générés : objet associant des chemins relatifs à leur contenu texte, par ex. {\"style.css\": \"/*\\nTheme Name: Acme\\n...*/\", \"functions.php\": \"<?php ...\", \"templates/index.html\": \"<!-- wp:... -->\"}, avec « slug » pour le nom du dossier et, facultativement, « binary_files » pour les images/polices base64 comme screenshot.png), « data » (archive .zip base64 dont la racine contient le dossier du thème) ou « url » (lien public http(s) vers une archive .zip de thème). Le fichier style.css doit contenir un en-tête « Theme Name: » ; un thème classique nécessite aussi index.php, un thème de blocs nécessite templates/index.html ; un thème enfant définit « Template: <parent-slug> » et le thème parent manquant est récupéré depuis WordPress.org. L’installation utilise Theme_Upgrader du cœur de WordPress (comme Apparence > Thèmes > Ajouter un thème > Téléverser). Les thèmes existants ne sont remplacés qu’avec overwrite=true. activate=true bascule le site vers le thème après l’installation. Renvoie { slug, name, version, is_block_theme, parent, parent_installed, replaced, activated, active_theme, preview_url } (et activation_error si l’installation a réussi mais pas l’activation)."
-
-#: includes/tools/native-tools.php
 msgid "Modify attribute settings for a single field configuration parameters."
 msgstr "Modifier les paramètres des attributs d’une configuration de champ."
 
@@ -5206,10 +5236,6 @@ msgid "Query string."
 msgstr "Chaîne de requête."
 
 #: includes/tools/native-tools.php
-msgid "READ THIS FIRST. Returns the site administrator's AGENTS.md (how this site is built and the rules to follow) and CHANGELOG.md (what changed and why). Call once at the start of a session instead of exploring the site with other tools."
-msgstr "À LIRE EN PREMIER. Renvoie les fichiers AGENTS.md de l’administrateur du site (architecture du site et règles à respecter) et CHANGELOG.md (modifications effectuées et raisons). Appelez cet outil une fois au début de la session au lieu d’explorer le site avec d’autres outils."
-
-#: includes/tools/native-tools.php
 msgid "Raw block markup (alternative to blocks)."
 msgstr "Code de blocs brut (alternative à blocks)."
 
@@ -5220,10 +5246,6 @@ msgstr "Lit les champs personnalisés (métadonnées d’article) d’un article
 #: includes/tools/native-tools.php
 msgid "Reads one reusable block: title, status, sync_status, full block markup in \"content\", and \"used_in\" (up to 50 editable posts that embed it). parse=true also returns the parsed block tree."
 msgstr "Lit un bloc réutilisable : titre, statut, sync_status, code de blocs complet dans « content » et « used_in » (jusqu’à 50 articles modifiables qui l’intègrent). parse=true renvoie également l’arborescence analysée du bloc."
-
-#: includes/tools/native-tools.php
-msgid "Reads one revision in full: title, content, excerpt, date, author, plus a \"current\" block with the live post's title, content and excerpt so the two can be compared."
-msgstr "Lit intégralement une révision : titre, contenu, extrait, date et auteur, ainsi qu’un bloc « current » contenant le titre, le contenu et l’extrait de l’article en ligne pour permettre la comparaison."
 
 #: includes/tools/native-tools.php
 msgid "Reads the block tree of a post, page or custom post type item (via parse_blocks). Returns { post_id, post_type, title, has_blocks, block_count, blocks: [{ blockName, attrs, innerHTML, innerContent, innerBlocks }] }. Whitespace-only freeform chunks are dropped. Pass the same shape back to wsp_update_post_blocks."

@@ -184,7 +184,7 @@ function wsp_execute_rankmath_bulk_get_seo( $input ) {
     foreach ( $ids as $post_id ) {
         $post = wsp_rankmath_validate_post( $post_id );
         if ( is_wp_error( $post ) ) {
-            $errors[] = array( 'id' => $post_id, 'error' => $post->get_error_message() );
+            $errors[] = array( 'id' => $post_id, 'error' => __( $post->get_error_message(), 'wsp-mcp-ai-agents-connector' ) );
             continue;
         }
         $results[] = wsp_rankmath_format_seo_data( $post );

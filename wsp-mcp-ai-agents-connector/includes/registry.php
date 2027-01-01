@@ -379,12 +379,6 @@ function wsp_mcp_ability_registry() {
             'wsp/wpforms-delete-entry'       => array( 'label' => 'Delete Entry',           'description' => 'Trashes or permanently deletes a submission entry (Pro).',                    'group' => $wpf_g, 'access' => 'write', 'default' => false ),
         );
     }
-    foreach ( $abilities as $key => $ability ) {
-        $abilities[ $key ]['label'] = __($ability['label'], 'wsp-mcp-ai-agents-connector');
-        $abilities[ $key ]['description'] = __($ability['description'], 'wsp-mcp-ai-agents-connector');
-        $abilities[ $key ]['group'] = __($ability['group'], 'wsp-mcp-ai-agents-connector');
-    }
-
     return $abilities;
 }
 

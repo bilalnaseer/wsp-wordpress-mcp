@@ -71,8 +71,6 @@ class WSP_MCP_Server {
 			'enable_key'  => '',
 			'active_callback' => null,
 		) );
-		$spec['description'] = __( $spec['description'], 'wsp-mcp-ai-agents-connector' );
-		$spec['inputSchema'] = self::localize_schema_descriptions( $spec['inputSchema'] );
 		self::$tools[ $name ] = $spec;
 	}
 
@@ -105,16 +103,12 @@ class WSP_MCP_Server {
 	 * @return array
 	 */
 	private static function localize_tool_result_messages( $result ) {
-		foreach ( array( 'message', 'error', 'warning', 'notice', 'hint', 'reason' ) as $key ) {
-			if ( isset( $result[ $key ] ) && is_string( $result[ $key ] ) ) {
-				$result[ $key ] = self::localize_message( $result[ $key ] );
-			}
-		}
-		if ( isset( $result['skipped'] ) && is_array( $result['skipped'] ) ) {
-			foreach ( $result['skipped'] as $index => $item ) {
-				if ( is_array( $item ) && isset( $item['reason'] ) && is_string( $item['reason'] ) ) {
-					$result['skipped'][ $index ]['reason'] = self::localize_message( $item['reason'] );
-				}
+		$message_keys = array( 'message', 'error', 'warning', 'notice', 'hint', 'reason' );
+		foreach ( $result as $key => $value ) {
+			if ( is_array( $value ) ) {
+				$result[ $key ] = self::localize_tool_result_messages( $value );
+			} elseif ( in_array( $key, $message_keys, true ) && is_string( $value ) ) {
+				$result[ $key ] = self::localize_message( $value );
 			}
 		}
 		return $result;
@@ -494,10 +488,11 @@ class WSP_MCP_Server {
 	private static function do_tools_list( $id ) {
 		$tools = array();
 		foreach ( self::enabled_tools() as $name => $spec ) {
+			$description = isset( $spec['description'] ) ? __( (string) $spec['description'], 'wsp-mcp-ai-agents-connector' ) : '';
 			$tools[] = array(
 				'name'        => $name,
-				'description' => $spec['description'],
-				'inputSchema' => $spec['inputSchema'],
+				'description' => $description,
+				'inputSchema' => self::localize_schema_descriptions( $spec['inputSchema'] ),
 			);
 		}
 		return self::rpc_result( $id, array( 'tools' => $tools ) );
@@ -533,10 +528,10 @@ class WSP_MCP_Server {
 		try {
 			$result = call_user_func( $spec['callback'], $args );
 		} catch ( \Throwable $e ) {
-			$error_message = __( 'An internal error occurred while running this tool. Check the server error log for details.', 'wsp-mcp-ai-agents-connector' );
+			$error_message = $e->getMessage();
 			error_log( sprintf( 'WSP MCP tool exception in %s: %s', $name, $e->getMessage() ) );
 			WSP_MCP_Audit_Log::log( $name, WSP_MCP_Audit_Log::STATUS_ERROR, $error_message, self::elapsed_ms( $start ), $category );
-			return self::tool_text( $id, $error_message, true );
+			return self::tool_text( $id, __( 'Error:', 'wsp-mcp-ai-agents-connector' ) . ' ' . $error_message, true );
 		}
 
 		self::$fatal_armed = false;
@@ -581,7 +576,8 @@ class WSP_MCP_Server {
 				return;
 			}
 			error_log( sprintf( 'WSP MCP fatal tool error in %s: %s', $name, $err['message'] ) );
-			WSP_MCP_Audit_Log::log( $name, WSP_MCP_Audit_Log::STATUS_ERROR, __( 'An internal error occurred while running this tool. Check the server error log for details.', 'wsp-mcp-ai-agents-connector' ), self::elapsed_ms( $start ), $category );
+			$error_message = __( 'An internal error occurred while running this tool. Check the server error log for details.', 'wsp-mcp-ai-agents-connector' );
+			WSP_MCP_Audit_Log::log( $name, WSP_MCP_Audit_Log::STATUS_ERROR, $error_message, self::elapsed_ms( $start ), $category );
 			while ( ob_get_level() > 0 ) {
 				ob_end_clean();
 			}
@@ -593,7 +589,7 @@ class WSP_MCP_Server {
 				'jsonrpc' => '2.0',
 				'id'      => $id,
 				'result'  => array(
-					'content' => array( array( 'type' => 'text', 'text' => __( 'An internal error occurred while running this tool. Check the server error log for details.', 'wsp-mcp-ai-agents-connector' ) ) ),
+					'content' => array( array( 'type' => 'text', 'text' => __( 'Error:', 'wsp-mcp-ai-agents-connector' ) . ' ' . $error_message ) ),
 					'isError' => true,
 				),
 			) );

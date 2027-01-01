@@ -140,8 +140,10 @@ function wsp_mcp_enqueue_settings_assets( $hook ) {
 
                 var onBadge  = wrap.querySelector(\'[data-role="on"]\');
                 var offBadge = wrap.querySelector(\'[data-role="off"]\');
-                onBadge.textContent  = on + " Enabled";
-                offBadge.textContent = off + " Disabled";
+                var onFormat = on === 0 ? wrap.dataset.onZero : (on === 1 ? wrap.dataset.onSingular : wrap.dataset.onPlural);
+                var offFormat = off === 0 ? wrap.dataset.offZero : (off === 1 ? wrap.dataset.offSingular : wrap.dataset.offPlural);
+                onBadge.textContent  = onFormat.replace("%s", on);
+                offBadge.textContent = offFormat.replace("%s", off);
                 onBadge.classList.toggle("wsp-gcount--zero", on === 0);
                 offBadge.classList.toggle("wsp-gcount--zero", off === 0);
             }
@@ -150,7 +152,7 @@ function wsp_mcp_enqueue_settings_assets( $hook ) {
             document.querySelectorAll("input[type=\'checkbox\'][data-group]").forEach(function(cb){
                 cb.addEventListener("change", function(){
                     if (this.dataset.access === "write" && this.checked &&
-                        !confirm("⚠️ This ability can MODIFY live site content.\n\nAre you sure you want to enable it?")) {
+                        !confirm(' . wp_json_encode( __( "⚠️ This ability can MODIFY live site content.\n\nAre you sure you want to enable it?", 'wsp-mcp-ai-agents-connector' ) ) . ')) {
                         this.checked = false;
                     }
                     refreshCount(this.dataset.group);
@@ -331,12 +333,20 @@ function wsp_mcp_settings_page() {
                 ?>
             <div class="wsp-group" data-group="<?php echo esc_attr( $gname ); ?>">
                 <div class="wsp-gh">
-                    <h3 class="wsp-gt"><span class="wsp-chev">&#9654;</span><?php echo isset( $icons[ $gname ] ) ? esc_html( $icons[ $gname ] ) . ' ' : ''; ?><?php echo esc_html( $gname ); ?></h3>
+                    <?php $gname_label = __( $gname, 'wsp-mcp-ai-agents-connector' ); ?>
+                    <h3 class="wsp-gt"><span class="wsp-chev">&#9654;</span><?php echo isset( $icons[ $gname ] ) ? esc_html( $icons[ $gname ] ) . ' ' : ''; ?><?php echo esc_html( $gname_label ); ?></h3>
                     <div class="wsp-gh-right">
                         <?php $g_off = $g_total - $g_on; ?>
-                        <span class="wsp-gcounts" data-group="<?php echo esc_attr( $gname ); ?>">
-                            <span class="wsp-gcount wsp-gcount--on<?php echo 0 === $g_on ? ' wsp-gcount--zero' : ''; ?>" data-role="on"><?php printf( esc_html__( '%s enabled', 'wsp-mcp-ai-agents-connector' ), esc_html( number_format_i18n( $g_on ) ) ); ?></span>
-                            <span class="wsp-gcount wsp-gcount--off<?php echo 0 === $g_off ? ' wsp-gcount--zero' : ''; ?>" data-role="off"><?php printf( esc_html__( '%s disabled', 'wsp-mcp-ai-agents-connector' ), esc_html( number_format_i18n( $g_off ) ) ); ?></span>
+                        <span class="wsp-gcounts"
+                            data-group="<?php echo esc_attr( $gname ); ?>"
+                            data-on-zero="<?php echo esc_attr( _n( '%s ability enabled', '%s abilities enabled', 0, 'wsp-mcp-ai-agents-connector' ) ); ?>"
+                            data-on-singular="<?php echo esc_attr( _n( '%s ability enabled', '%s abilities enabled', 1, 'wsp-mcp-ai-agents-connector' ) ); ?>"
+                            data-on-plural="<?php echo esc_attr( _n( '%s ability enabled', '%s abilities enabled', 2, 'wsp-mcp-ai-agents-connector' ) ); ?>"
+                            data-off-zero="<?php echo esc_attr( _n( '%s ability disabled', '%s abilities disabled', 0, 'wsp-mcp-ai-agents-connector' ) ); ?>"
+                            data-off-singular="<?php echo esc_attr( _n( '%s ability disabled', '%s abilities disabled', 1, 'wsp-mcp-ai-agents-connector' ) ); ?>"
+                            data-off-plural="<?php echo esc_attr( _n( '%s ability disabled', '%s abilities disabled', 2, 'wsp-mcp-ai-agents-connector' ) ); ?>">
+                            <span class="wsp-gcount wsp-gcount--on<?php echo 0 === $g_on ? ' wsp-gcount--zero' : ''; ?>" data-role="on"><?php printf( esc_html( _n( '%s ability enabled', '%s abilities enabled', $g_on, 'wsp-mcp-ai-agents-connector' ) ), esc_html( number_format_i18n( $g_on ) ) ); ?></span>
+                            <span class="wsp-gcount wsp-gcount--off<?php echo 0 === $g_off ? ' wsp-gcount--zero' : ''; ?>" data-role="off"><?php printf( esc_html( _n( '%s ability disabled', '%s abilities disabled', $g_off, 'wsp-mcp-ai-agents-connector' ) ), esc_html( number_format_i18n( $g_off ) ) ); ?></span>
                         </span>
                         <button type="button" class="wsp-toggle-all" data-group="<?php echo esc_attr( $gname ); ?>"><?php esc_html_e( 'Toggle All', 'wsp-mcp-ai-agents-connector' ); ?></button>
                     </div>
@@ -346,11 +356,11 @@ function wsp_mcp_settings_page() {
                 <div class="wsp-row">
                     <div>
                         <div class="wsp-al">
-                            <?php echo esc_html( $cfg['label'] ); ?>
+                            <?php echo esc_html( __( $cfg['label'], 'wsp-mcp-ai-agents-connector' ) ); ?>
                             <?php $access_label = 'read' === $cfg['access'] ? __( 'Read', 'wsp-mcp-ai-agents-connector' ) : __( 'Write', 'wsp-mcp-ai-agents-connector' ); ?>
                             <span class="wsp-ac wsp-ac--<?php echo esc_attr( $cfg['access'] ); ?>"><?php echo esc_html( $access_label ); ?></span>
                         </div>
-                        <div class="wsp-ad"><?php echo esc_html( $cfg['description'] ); ?></div>
+                        <div class="wsp-ad"><?php echo esc_html( __( $cfg['description'], 'wsp-mcp-ai-agents-connector' ) ); ?></div>
                     </div>
                     <label class="wsp-sw">
                         <input type="checkbox"
