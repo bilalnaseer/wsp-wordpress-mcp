@@ -1291,7 +1291,7 @@ function wsp_mcp_register_native_tools() {
 			'enable_key' => 'wsp/rankmath-delete-schema',
 		) );
 	}
-// ---- WooCommerce (only when WooCommerce is active) ----	
+	// ---- WooCommerce (only when WooCommerce is active) ----
 	if ( class_exists( 'WooCommerce' ) ) {
 		WSP_MCP_Server::register_tool( 'wsp_woo_get_products', array(
 			'description' => __( 'List products with keyword search, status and missing-image filters and pagination, newest first. Each row shows whether a featured image is set. "total" is the full count of matching products; when "has_more" is true, call again with "next_page" (or "next_offset") to get the rest.', 'wsp-mcp-ai-agents-connector' ),
