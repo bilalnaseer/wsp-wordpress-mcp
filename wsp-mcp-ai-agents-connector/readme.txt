@@ -132,6 +132,7 @@ https://youtu.be/hxhjs3IUYQE
 * Security: the Ultimate Addons for Elementor build and undo tools now check that you are allowed to edit the page. Please update.
 * New: WooCommerce product tools can set and read shipping weight, dimensions and class, stock options, sale dates, tax, upsells, cross-sells and more.
 * New: tools to create, update and delete WooCommerce product brands.
+* New: Rank Math PRO custom schema tools to read, create, update and delete individual schema records. These tools are off by default and have separate read/write permissions.
 * New: Rank Math canonical URL and robots settings.
 * New: French translation, thanks to Thierry Laval.
 * Fixed: WPForms tools refused administrators.
