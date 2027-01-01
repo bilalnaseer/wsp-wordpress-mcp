@@ -196,9 +196,8 @@ function wsp_execute_update_site_context( $input ) {
 	}
 
 	// Check the raw length first: the sanitizer would otherwise truncate silently.
-	$too_large = sprintf( 'The limit per document is %d characters. Nothing was saved.', WSP_MCP_CONTEXT_MAX_CHARS );
 	if ( mb_strlen( $input['content'] ) > WSP_MCP_CONTEXT_MAX_CHARS ) {
-		return new WP_Error( 'too_large', 'content is too long. ' . $too_large );
+		return new WP_Error( 'too_large', sprintf( __( 'content is too long. The limit per document is %d characters. Nothing was saved.', 'wsp-mcp-ai-agents-connector' ), WSP_MCP_CONTEXT_MAX_CHARS ) );
 	}
 
 	// MCP arguments are decoded JSON, never slashed — no wp_unslash() here.
