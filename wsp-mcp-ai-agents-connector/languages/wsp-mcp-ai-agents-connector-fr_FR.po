@@ -8021,3 +8021,539 @@ msgstr "UAE : récupérer les emplacements des règles d’affichage."
 #: includes/abilities/uae.php
 msgid "UAE Tool: display rules update"
 msgstr "UAE : mettre à jour les règles d’affichage."
+
+#: includes/abilities/file-manager.php
+#, php-format
+msgid "%1$s is an existing folder. Give the full destination path including the new name, e.g. %2$s."
+msgstr "%1$s est un dossier existant. Indiquez le chemin de destination complet avec le nouveau nom, par exemple %2$s."
+
+#: includes/abilities/file-manager.php
+#, php-format
+msgid "%1$s: %2$s"
+msgstr "%1$s : %2$s"
+
+#: includes/abilities/file-manager.php
+#, php-format
+msgid "%s already exists."
+msgstr "%s existe déjà."
+
+#: includes/abilities/file-manager.php
+#, php-format
+msgid "%s already exists. Pass overwrite=true to replace it (a backup is kept)."
+msgstr "%s existe déjà. Indiquez overwrite=true pour le remplacer (une sauvegarde sera conservée)."
+
+#: includes/abilities/file-manager.php
+#, php-format
+msgid "%s already exists. Pass overwrite=true to replace it."
+msgstr "%s existe déjà. Indiquez overwrite=true pour le remplacer."
+
+#: includes/abilities/file-manager.php
+#, php-format
+msgid "%s exists again; move or delete it first, then restore."
+msgstr "%s existe de nouveau. Déplacez-le ou supprimez-le avant de le restaurer."
+
+#: includes/abilities/file-manager.php
+#, php-format
+msgid "%s is a WordPress core file and cannot be changed through the File Manager tools."
+msgstr "%s est un fichier du cœur de WordPress et ne peut pas être modifié avec les outils du gestionnaire de fichiers."
+
+#: includes/abilities/file-manager.php
+#, php-format
+msgid "%s is a WordPress structural folder (or the active theme) and cannot be deleted."
+msgstr "%s est un dossier structurel de WordPress (ou le thème actif) et ne peut pas être supprimé."
+
+#: includes/abilities/file-manager.php
+#, php-format
+msgid "%s is a WordPress structural folder (or the active theme) and cannot be moved or renamed."
+msgstr "%s est un dossier structurel de WordPress (ou le thème actif) et ne peut pas être déplacé ni renommé."
+
+#: includes/abilities/file-manager.php
+#, php-format
+msgid "%s is a file; \"destination\" must be a folder."
+msgstr "%s est un fichier ; « destination » doit désigner un dossier."
+
+#: includes/abilities/file-manager.php
+#, php-format
+msgid "%s is a folder."
+msgstr "%s est un dossier."
+
+#: includes/abilities/file-manager.php
+#, php-format
+msgid "%s is a symbolic link; the File Manager tools do not copy or move links."
+msgstr "%s est un lien symbolique ; les outils du gestionnaire de fichiers ne copient ni ne déplacent les liens."
+
+#: includes/abilities/file-manager.php
+#, php-format
+msgid "%s is a symbolic link; the File Manager tools do not modify links."
+msgstr "%s est un lien symbolique ; les outils du gestionnaire de fichiers ne modifient pas les liens."
+
+#: includes/abilities/file-manager.php
+#, php-format
+msgid "%s is never accessible through the File Manager tools (it holds credentials or server configuration)."
+msgstr "%s n’est jamais accessible avec les outils du gestionnaire de fichiers (il contient des identifiants ou la configuration du serveur)."
+
+#: includes/abilities/file-manager.php
+#, php-format
+msgid "%s not found."
+msgstr "%s est introuvable."
+
+#: includes/abilities/file-manager.php
+#, php-format
+msgid "%s points outside the WordPress install."
+msgstr "%s pointe en dehors de l’installation WordPress."
+
+#: includes/abilities/woocommerce-catalog.php
+#, php-format
+msgid "%ss cannot be moved to the trash. Pass force=true to delete it permanently."
+msgstr "Impossible de déplacer %s dans la corbeille. Indiquez force=true pour le supprimer définitivement."
+
+#: includes/abilities/site-editor.php
+#, php-format
+msgid "'%s' already exists. Use wsp_update_template to modify it."
+msgstr "« %s » existe déjà. Utilisez wsp_update_template pour le modifier."
+
+#: includes/abilities/cpt.php
+#, php-format
+msgid "'%s' has its own dedicated tools; use those instead."
+msgstr "« %s » possède ses propres outils ; utilisez-les à la place."
+
+#: includes/abilities/post-meta.php
+#, php-format
+msgid "'%s' is protected meta and cannot be read."
+msgstr "La métadonnée « %s » est protégée et ne peut pas être lue."
+
+#: includes/abilities/redirects.php
+#, php-format
+msgid "A redirect from %1$s already exists (id %2$s). Delete it first to replace it."
+msgstr "Une redirection depuis %1$s existe déjà (ID %2$s). Supprimez-la avant de la remplacer."
+
+#: includes/abilities/theme-upload.php
+#, php-format
+msgid "A theme may contain at most %d files."
+msgstr "Un thème peut contenir au maximum %d fichiers."
+
+#: includes/abilities/file-manager.php
+#, php-format
+msgid "Archive is too large to extract (limit %1$s files / %2$s uncompressed). Nothing was extracted."
+msgstr "L’archive est trop volumineuse pour être extraite (limite : %1$s fichiers / %2$s décompressés). Aucun fichier n’a été extrait."
+
+#: includes/abilities/blocks.php
+#, php-format
+msgid "Blocks are nested more than %d levels deep."
+msgstr "L’imbrication des blocs dépasse la limite de %d niveaux."
+
+#: includes/abilities/woocommerce-catalog.php
+#, php-format
+msgid "Brand '%s' not found. Use wsp_woo_get_product_brands to list existing brands."
+msgstr "Marque « %s » introuvable. Utilisez wsp_woo_get_product_brands pour lister les marques existantes."
+
+#: includes/abilities/acf.php
+#, php-format
+msgid "CPT \"%s\" created successfully."
+msgstr "Le type de contenu personnalisé « %s » a été créé."
+
+#: includes/abilities/file-manager.php
+#, php-format
+msgid "Content is larger than %s — use wsp_fm_upload_from_url or mode=append in pieces."
+msgstr "Le contenu dépasse %s. Utilisez wsp_fm_upload_from_url ou ajoutez-le par morceaux avec mode=append."
+
+#: includes/abilities/file-manager.php
+#, php-format
+msgid "Copy of %1$s to %2$s failed."
+msgstr "La copie de %1$s vers %2$s a échoué."
+
+#: includes/abilities/theme-upload.php
+#, php-format
+msgid "Could not back up the existing theme (%s), so it was left untouched."
+msgstr "Impossible de sauvegarder le thème existant (%s) ; il n’a donc pas été modifié."
+
+#: includes/abilities/file-manager.php
+#, php-format
+msgid "Could not create %s."
+msgstr "Impossible de créer %s."
+
+#: includes/abilities/woocommerce-catalog.php
+#, php-format
+msgid "Could not create term '%1$s' in %2$s: %3$s"
+msgstr "Impossible de créer le terme « %1$s » dans %2$s : %3$s"
+
+#: includes/abilities/theme-upload.php
+#, php-format
+msgid "Could not create the theme archive: %s"
+msgstr "Impossible de créer l’archive du thème : %s"
+
+#: includes/abilities/file-manager.php
+#, php-format
+msgid "Could not delete %s."
+msgstr "Impossible de supprimer %s."
+
+#: includes/abilities/blocks.php
+#, php-format
+msgid "Could not delete block %s."
+msgstr "Impossible de supprimer le bloc %s."
+
+#: includes/abilities/woocommerce-catalog.php
+#, php-format
+msgid "Could not delete the %s."
+msgstr "Impossible de supprimer %s."
+
+#: includes/abilities/file-manager.php
+#, php-format
+msgid "Could not move %s to the trash."
+msgstr "Impossible de déplacer %s dans la corbeille."
+
+#: includes/abilities/file-manager.php
+#, php-format
+msgid "Could not read %1$s from the archive after extracting %2$s files."
+msgstr "Impossible de lire %1$s dans l’archive après l’extraction de %2$s fichiers."
+
+#: includes/abilities/theme-files.php
+#, php-format
+msgid "Could not read %s"
+msgstr "Impossible de lire %s"
+
+#: includes/abilities/file-manager.php
+#, php-format
+msgid "Could not read %s to append to it."
+msgstr "Impossible de lire %s pour y ajouter du contenu."
+
+#: includes/abilities/file-manager.php
+#, php-format
+msgid "Could not read %s."
+msgstr "Impossible de lire %s."
+
+#: includes/abilities/file-manager.php
+#, php-format
+msgid "Could not resolve %s (broken link?)."
+msgstr "Impossible de résoudre %s (lien rompu ?)."
+
+#: includes/abilities/file-manager.php
+#, php-format
+msgid "Could not restore %s."
+msgstr "Impossible de restaurer %s."
+
+#: includes/abilities/woocommerce.php
+#, php-format
+msgid "Could not set brands: %s"
+msgstr "Impossible de définir les marques : %s"
+
+#: includes/abilities/post-meta.php
+#, php-format
+msgid "Could not update meta key '%s'."
+msgstr "Impossible de mettre à jour la clé de métadonnée « %s »."
+
+#: includes/abilities/file-manager.php
+#, php-format
+msgid "Could not write %s."
+msgstr "Impossible d’écrire dans %s."
+
+#: includes/abilities/file-manager.php
+#, php-format
+msgid "Download failed: %s"
+msgstr "Le téléchargement a échoué : %s"
+
+#: includes/abilities/file-manager.php
+#, php-format
+msgid "Downloaded file is larger than %s."
+msgstr "Le fichier téléchargé dépasse %s."
+
+#: includes/abilities/cf7.php
+msgid "Entry marked as spam."
+msgstr "L’entrée a été marquée comme indésirable."
+
+#: includes/abilities/cf7.php
+msgid "Entry removed from spam."
+msgstr "L’entrée a été retirée des indésirables."
+
+#: includes/abilities/cf7.php
+msgid "Entry moved to the trash."
+msgstr "L’entrée a été déplacée dans la corbeille."
+
+#: includes/abilities/cf7.php
+msgid "Entry restored from the trash."
+msgstr "L’entrée a été restaurée depuis la corbeille."
+
+#: includes/abilities/file-manager.php
+#, php-format
+msgid "Executable files (%s) cannot be written anywhere under the uploads folder."
+msgstr "Les fichiers exécutables (%s) ne peuvent pas être écrits dans le dossier uploads ni dans ses sous-dossiers."
+
+#: includes/abilities/theme-files.php
+#, php-format
+msgid "Expected part %d but got %d. Send parts in order starting at 0 (part 0 restarts the upload)."
+msgstr "Le morceau %d était attendu, mais le morceau %d a été reçu. Envoyez les morceaux dans l’ordre à partir de 0 (le morceau 0 redémarre le téléversement)."
+
+#: includes/abilities/acf.php
+#, php-format
+msgid "Field \"%1$s\" is a %2$s field, which requires ACF Pro. Free ACF supports flat fields only."
+msgstr "Le champ « %1$s » est de type %2$s, ce qui nécessite ACF Pro. La version gratuite d’ACF ne prend en charge que les champs simples."
+
+#: includes/abilities/theme-upload.php
+#, php-format
+msgid "File \"%1$s\" has a disallowed extension. Allowed: %2$s."
+msgstr "Le fichier « %1$s » possède une extension interdite. Extensions autorisées : %2$s."
+
+#: includes/abilities/theme-files.php
+#, php-format
+msgid "File is larger than %s."
+msgstr "Le fichier dépasse %s."
+
+#: includes/abilities/theme-files.php
+#, php-format
+msgid "File not found in theme: %s"
+msgstr "Fichier introuvable dans le thème : %s"
+
+#: includes/abilities/file-manager.php
+#, php-format
+msgid "File not found: %s"
+msgstr "Fichier introuvable : %s"
+
+#: includes/abilities/file-manager.php
+#, php-format
+msgid "File not found: %s is a folder — use wsp_fm_list."
+msgstr "%s est un dossier et non un fichier. Utilisez wsp_fm_list."
+
+#: includes/abilities/file-manager.php
+#, php-format
+msgid "File would exceed %s."
+msgstr "Le fichier dépasserait la limite de %s."
+
+#: includes/abilities/file-manager.php
+#, php-format
+msgid "Folder is too large (limit %1$s files / %2$s)."
+msgstr "Le dossier est trop volumineux (limite : %1$s fichiers / %2$s)."
+
+#: includes/abilities/file-manager.php
+#, php-format
+msgid "Folder not found: %s"
+msgstr "Dossier introuvable : %s"
+
+#: includes/abilities/woocommerce-catalog.php
+#, php-format
+msgid "Global attribute ID %s not found."
+msgstr "Attribut global d’ID %s introuvable."
+
+#: includes/abilities/health.php
+#, php-format
+msgid "Hook '%1$s' has %2$s scheduled instances; pass key (from wsp_get_cron_event) to pick one. Keys: %3$s"
+msgstr "Le crochet « %1$s » possède %2$s événements planifiés. Fournissez une clé (obtenue avec wsp_get_cron_event) pour en choisir un. Clés : %3$s"
+
+#: includes/abilities/post-meta.php
+#, php-format
+msgid "Meta key '%1$s' does not exist on object %2$s."
+msgstr "La clé de métadonnée « %1$s » n’existe pas pour l’objet %2$s."
+
+#: includes/abilities/blocks.php
+#, php-format
+msgid "More than %d blocks."
+msgstr "Le nombre de blocs dépasse la limite de %d."
+
+#: includes/abilities/file-manager.php
+#, php-format
+msgid "Move of %1$s to %2$s failed."
+msgstr "Le déplacement de %1$s vers %2$s a échoué."
+
+#: includes/abilities/health.php
+#, php-format
+msgid "No scheduled event for hook '%1$s' with key '%2$s'."
+msgstr "Aucun événement planifié pour le crochet « %1$s » avec la clé « %2$s »."
+
+#: includes/abilities/file-manager.php
+#, php-format
+msgid "No trash item %s. Call wsp_fm_restore without trash_id to list the trash."
+msgstr "Aucun élément de corbeille ne correspond à %s. Appelez wsp_fm_restore sans trash_id pour afficher la corbeille."
+
+#: includes/abilities/file-manager.php
+#, php-format
+msgid "Restore with wsp_fm_restore trash_id=%s."
+msgstr "Pour restaurer l’élément, appelez wsp_fm_restore avec trash_id=%s."
+
+#: includes/abilities/file-manager.php
+#, php-format
+msgid "Not found: %s"
+msgstr "Introuvable : %s"
+
+#: includes/abilities/post-meta.php
+#, php-format
+msgid "Nothing was deleted for meta key '%s' (no row matched the given value)."
+msgstr "Aucune donnée n’a été supprimée pour la clé de métadonnée « %s » (aucune ligne ne correspond à la valeur fournie)."
+
+#: includes/abilities/guard.php
+#, php-format
+msgid "Object %1$s is a '%2$s', which this tool cannot delete."
+msgstr "L’objet %1$s est de type « %2$s » ; cet outil ne peut pas le supprimer."
+
+#: includes/abilities/guard.php
+#, php-format
+msgid "Object %1$s is a '%2$s', which this tool cannot modify."
+msgstr "L’objet %1$s est de type « %2$s » ; cet outil ne peut pas le modifier."
+
+#: includes/abilities/plugins.php, includes/abilities/site.php
+#, php-format
+msgid "Plugin not found: %s"
+msgstr "Extension introuvable : %s"
+
+#: includes/abilities/revisions.php
+#, php-format
+msgid "Post type '%s' does not support revisions."
+msgstr "Le type de contenu « %s » ne prend pas en charge les révisions."
+
+#: includes/abilities/cpt.php
+#, php-format
+msgid "Post type not found: %s"
+msgstr "Type de contenu introuvable : %s"
+
+#: includes/abilities/woocommerce.php
+#, php-format
+msgid "Product %1$s was created but the brand could not be set: %2$s"
+msgstr "Le produit %1$s a été créé, mais sa marque n’a pas pu être définie : %2$s"
+
+#: includes/abilities/woocommerce.php
+#, php-format
+msgid "Review status updated to: %s"
+msgstr "Statut de l’avis mis à jour : %s"
+
+#: includes/abilities/widgets.php
+#, php-format
+msgid "Sidebar '%s' not found. Use wsp_get_sidebars."
+msgstr "Zone de widgets « %s » introuvable. Utilisez wsp_get_sidebars."
+
+#: includes/abilities/site-editor.php
+#, php-format
+msgid "Style variation '%s' not found. Call wsp_get_global_styles with include_variations=true to list them."
+msgstr "Variante de style « %s » introuvable. Appelez wsp_get_global_styles avec include_variations=true pour les lister."
+
+#: includes/abilities/acf.php
+#, php-format
+msgid "Taxonomy \"%s\" registered."
+msgstr "La taxonomie « %s » a été enregistrée."
+
+#: includes/abilities/file-manager.php
+#, php-format
+msgid "The archive contains a symbolic link (%s). Nothing was extracted."
+msgstr "L’archive contient un lien symbolique (%s). Aucun fichier n’a été extrait."
+
+#: includes/abilities/file-manager.php
+#, php-format
+msgid "The archive contains an unsafe path (%s). Nothing was extracted."
+msgstr "L’archive contient un chemin non sécurisé (%s). Aucun fichier n’a été extrait."
+
+#: includes/abilities/file-manager.php
+#, php-format
+msgid "The folder contains a symbolic link (%s); copy or move it on the server instead."
+msgstr "Le dossier contient un lien symbolique (%s). Copiez-le ou déplacez-le directement sur le serveur."
+
+#: includes/abilities/theme-files.php
+#, php-format
+msgid "The theme archive exceeds %s. Upload aborted."
+msgstr "L’archive du thème dépasse %s. Le téléversement a été annulé."
+
+#: includes/abilities/theme-upload.php
+#, php-format
+msgid "The theme was installed but cannot be activated: %s"
+msgstr "Le thème a été installé, mais ne peut pas être activé : %s"
+
+#: includes/abilities/themes.php
+#, php-format
+msgid "Theme not found: %s"
+msgstr "Thème introuvable : %s"
+
+#: includes/abilities/theme-files.php
+#, php-format
+msgid "Theme not found: %s. Use wsp_get_themes to list installed themes."
+msgstr "Thème « %s » introuvable. Utilisez wsp_get_themes pour lister les thèmes installés."
+
+#: includes/abilities/file-manager.php
+#, php-format
+msgid "These files already exist: %s%s. Pass overwrite=true to replace them (backups are kept). Nothing was extracted."
+msgstr "Ces fichiers existent déjà : %s%s. Indiquez overwrite=true pour les remplacer (des sauvegardes seront conservées). Aucun fichier n’a été extrait."
+
+#: includes/abilities/file-manager.php
+#, php-format
+msgid "Too much to zip (limit %1$s files / %2$s)."
+msgstr "Le contenu à archiver dépasse la limite (%1$s fichiers / %2$s)."
+
+#: includes/abilities/file-manager.php
+#, php-format
+msgid "Trash item %s has an unreadable manifest."
+msgstr "Le manifeste de l’élément de corbeille %s est illisible."
+
+#: includes/abilities/file-manager.php
+#, php-format
+msgid "Trash item %s is missing its content."
+msgstr "Le contenu de l’élément de corbeille %s est manquant."
+
+#: includes/abilities/menus.php
+#, php-format
+msgid "Unknown theme location: %s"
+msgstr "Emplacement de thème inconnu : %s"
+
+#: includes/abilities/widgets.php
+#, php-format
+msgid "Widget '%s' not found."
+msgstr "Widget « %s » introuvable."
+
+#: includes/abilities/widgets.php
+#, php-format
+msgid "Widget type '%s' not found. Use wsp_get_widget_types."
+msgstr "Type de widget « %s » introuvable. Utilisez wsp_get_widget_types."
+
+#: includes/abilities/post-meta.php
+#, php-format
+msgid "You cannot delete meta key '%1$s' on object %2$s. Protected keys (leading underscore) are not deletable."
+msgstr "Vous ne pouvez pas supprimer la clé de métadonnée « %1$s » de l’objet %2$s. Les clés protégées (commençant par un trait de soulignement) ne peuvent pas être supprimées."
+
+#: includes/abilities/post-meta.php
+#, php-format
+msgid "You cannot edit meta key '%1$s' on object %2$s. Protected keys (leading underscore) are not editable."
+msgstr "Vous ne pouvez pas modifier la clé de métadonnée « %1$s » de l’objet %2$s. Les clés protégées (commençant par un trait de soulignement) ne peuvent pas être modifiées."
+
+#: includes/abilities/guard.php
+#, php-format
+msgid "You do not have permission to delete object %s."
+msgstr "Vous n’avez pas l’autorisation de supprimer l’objet %s."
+
+#: includes/abilities/guard.php
+#, php-format
+msgid "You do not have permission to edit object %s."
+msgstr "Vous n’avez pas l’autorisation de modifier l’objet %s."
+
+#: includes/abilities/cpt.php
+#, php-format
+msgid "You do not have permission to manage '%s' items."
+msgstr "Vous n’avez pas l’autorisation de gérer les éléments « %s »."
+
+#: includes/abilities/posts.php
+#, php-format
+msgid "You do not have permission to read object %s."
+msgstr "Vous n’avez pas l’autorisation de lire l’objet %s."
+
+#: includes/abilities/cpt.php
+#, php-format
+msgid "You do not have permission to set status '%1$s' on '%2$s' items."
+msgstr "Vous n’avez pas l’autorisation de définir le statut « %1$s » pour les éléments « %2$s »."
+
+#: includes/abilities/guard.php
+#, php-format
+msgid "You do not have permission to set status '%1$s' on object %2$s."
+msgstr "Vous n’avez pas l’autorisation de définir le statut « %1$s » pour l’objet %2$s."
+
+#: includes/abilities/blocks.php
+#, php-format
+msgid "You do not have permission to set status '%s'."
+msgstr "Vous n’avez pas l’autorisation de définir le statut « %s »."
+
+#: includes/abilities/file-manager.php
+#, php-format
+msgid "Zip file not found: %s"
+msgstr "Archive ZIP introuvable : %s"
+
+#: includes/abilities/site-editor.php
+#, php-format
+msgid "area must be one of: %s."
+msgstr "La zone doit être l’une des suivantes : %s."
+
+#: includes/abilities/blocks.php
+#, php-format
+msgid "innerContent of block #%1$s needs exactly one null per inner block (%2$s)."
+msgstr "innerContent du bloc n°%1$s doit contenir exactement une valeur null par bloc enfant (%2$s)."
