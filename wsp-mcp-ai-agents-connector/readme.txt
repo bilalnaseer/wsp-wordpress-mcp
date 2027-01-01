@@ -135,6 +135,7 @@ https://youtu.be/hxhjs3IUYQE
 * Improved: redesigned review notice that shows how many tasks the AI has completed on your site.
 * New: a card on MCP > Settings to book a free call about ranking in AI Overview, with a holiday offer until January 5, 2027.
 * Fixed: French localization of tool descriptions, parameter descriptions, CF7 messages and interface counters. Tool groups keep their canonical English keys internally, while labels and analytics categories are translated only when displayed; audit categories remain stable across locales.
+* Fixed: dynamic tool messages are translated at their call sites with complete gettext templates instead of pattern matching; original exception messages are preserved. CF7 validation now returns its nested validator messages instead of empty error text.
 
 = 3.0.4 =
 * New: Muse tab on MCP > Connection with a copyable setup prompt.
