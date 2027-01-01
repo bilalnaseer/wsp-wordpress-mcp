@@ -293,9 +293,14 @@ function wsp_health_find_cron_event( $input ) {
 	foreach ( wsp_health_cron_events() as $e ) {
 		if ( $e['hook'] === $hook && ( '' === $key || $e['key'] === $key ) ) $matches[] = $e;
 	}
-	if ( ! $matches ) return new WP_Error( 'not_found', "No scheduled event for hook '{$hook}'" . ( $key ? " with key '{$key}'" : '' ) . '.' );
+	if ( ! $matches ) {
+		$message = $key
+			? sprintf( __( "No scheduled event for hook '%1$s' with key '%2$s'.", 'wsp-mcp-ai-agents-connector' ), $hook, $key )
+			: sprintf( __( "No scheduled event for hook '%s'.", 'wsp-mcp-ai-agents-connector' ), $hook );
+		return new WP_Error( 'not_found', $message );
+	}
 	if ( count( $matches ) > 1 ) {
-		return new WP_Error( 'ambiguous', "Hook '{$hook}' has " . count( $matches ) . ' scheduled instances; pass key (from wsp_get_cron_event) to pick one. Keys: ' . implode( ', ', wp_list_pluck( $matches, 'key' ) ) );
+		return new WP_Error( 'ambiguous', sprintf( __( "Hook '%1$s' has %2$s scheduled instances; pass key (from wsp_get_cron_event) to pick one. Keys: %3$s", 'wsp-mcp-ai-agents-connector' ), $hook, count( $matches ), implode( ', ', wp_list_pluck( $matches, 'key' ) ) ) );
 	}
 	return $matches[0];
 }
@@ -345,7 +350,12 @@ function wsp_execute_get_cron_event( $input ) {
 	foreach ( wsp_health_cron_events() as $e ) {
 		if ( $e['hook'] === $hook && ( '' === $key || $e['key'] === $key ) ) $instances[] = wsp_health_cron_to_array( $e, $now );
 	}
-	if ( ! $instances ) return new WP_Error( 'not_found', "No scheduled event for hook '{$hook}'" . ( $key ? " with key '{$key}'" : '' ) . '.' );
+	if ( ! $instances ) {
+		$message = $key
+			? sprintf( __( "No scheduled event for hook '%1$s' with key '%2$s'.", 'wsp-mcp-ai-agents-connector' ), $hook, $key )
+			: sprintf( __( "No scheduled event for hook '%s'.", 'wsp-mcp-ai-agents-connector' ), $hook );
+		return new WP_Error( 'not_found', $message );
+	}
 
 	return array(
 		'hook'      => $hook,
@@ -411,7 +421,7 @@ function wsp_execute_delete_cron_event( $input ) {
 	if ( ! empty( $input['all'] ) ) {
 		$count = wp_unschedule_hook( $hook, true );
 		if ( is_wp_error( $count ) ) return $count;
-		if ( ! $count ) return new WP_Error( 'not_found', "No scheduled event for hook '{$hook}'." );
+		if ( ! $count ) return new WP_Error( 'not_found', sprintf( __( "No scheduled event for hook '%s'.", 'wsp-mcp-ai-agents-connector' ), $hook ) );
 		return array( 'success' => true, 'hook' => $hook, 'unscheduled' => (int) $count );
 	}
 

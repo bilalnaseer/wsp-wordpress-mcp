@@ -95,17 +95,17 @@ function wsp_execute_create_redirect( $input ) {
 		return new WP_Error( 'invalid_param', 'status_code must be 301 (permanent) or 302 (temporary).' );
 	}
 	if ( WSP_MCP_Redirects::creates_loop( $source, $dest['destination'] ) ) {
-		return new WP_Error( 'redirect_loop', 'This redirect would loop back to ' . esc_html( $source ) . ' (directly or through other redirects).' );
+		return new WP_Error( 'redirect_loop', sprintf( __( 'This redirect would loop back to %s (directly or through other redirects).', 'wsp-mcp-ai-agents-connector' ), esc_html( $source ) ) );
 	}
 
 	$hash = WSP_MCP_Redirects::hash( $source );
 	// phpcs:disable WordPress.DB.DirectDatabaseQuery
 	$existing = $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i WHERE source_hash = %s', $t, $hash ) );
 	if ( $existing ) {
-		return new WP_Error( 'redirect_exists', 'A redirect from ' . esc_html( $source ) . ' already exists (id ' . (int) $existing . '). Delete it first to replace it.' );
+		return new WP_Error( 'redirect_exists', sprintf( __( 'A redirect from %1$s already exists (id %2$s). Delete it first to replace it.', 'wsp-mcp-ai-agents-connector' ), esc_html( $source ), (int) $existing ) );
 	}
 	if ( (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $t ) ) >= WSP_MCP_Redirects::MAX_REDIRECTS ) {
-		return new WP_Error( 'limit_reached', 'The redirect limit (' . WSP_MCP_Redirects::MAX_REDIRECTS . ') is reached. Delete unused redirects first.' );
+		return new WP_Error( 'limit_reached', sprintf( __( 'The redirect limit (%s) is reached. Delete unused redirects first.', 'wsp-mcp-ai-agents-connector' ), WSP_MCP_Redirects::MAX_REDIRECTS ) );
 	}
 	$ok = $wpdb->insert(
 		$t,
@@ -151,7 +151,7 @@ function wsp_execute_delete_redirect( $input ) {
 	// phpcs:disable WordPress.DB.DirectDatabaseQuery
 	$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE id = %d', $t, $id ) );
 	if ( ! $row ) {
-		return new WP_Error( 'not_found', 'Redirect ' . esc_html( $id ) . ' was not found.' );
+		return new WP_Error( 'not_found', sprintf( __( 'Redirect %s was not found.', 'wsp-mcp-ai-agents-connector' ), esc_html( $id ) ) );
 	}
 	$wpdb->delete( $t, array( 'id' => $id ), array( '%d' ) );
 	// phpcs:enable
@@ -253,7 +253,7 @@ function wsp_execute_clear_404_logs( $input ) {
 	if ( $id > 0 ) {
 		$n = (int) $wpdb->delete( $l, array( 'id' => $id ), array( '%d' ) );
 		if ( ! $n ) {
-			return new WP_Error( 'not_found', '404 entry ' . esc_html( $id ) . ' was not found.' );
+			return new WP_Error( 'not_found', sprintf( __( '404 entry %s was not found.', 'wsp-mcp-ai-agents-connector' ), esc_html( $id ) ) );
 		}
 		return array( 'success' => true, 'deleted' => 1 );
 	}

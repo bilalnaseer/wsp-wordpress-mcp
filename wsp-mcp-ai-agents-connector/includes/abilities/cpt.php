@@ -13,12 +13,12 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 function wsp_cpt_resolve_type( $slug ) {
     $slug = sanitize_key( $slug );
     if ( in_array( $slug, array( 'post', 'page', 'attachment', 'revision', 'nav_menu_item', 'wp_block', 'wp_template', 'wp_template_part', 'wp_navigation', 'wp_font_family', 'wp_font_face', 'wp_global_styles' ), true ) ) {
-        return new WP_Error( 'reserved_type', "'{$slug}' has its own dedicated tools; use those instead." );
+        return new WP_Error( 'reserved_type', sprintf( __( "'%s' has its own dedicated tools; use those instead.", 'wsp-mcp-ai-agents-connector' ), $slug ) );
     }
     $obj = get_post_type_object( $slug );
-    if ( ! $obj || ! $obj->public || $obj->_builtin ) return new WP_Error( 'not_found', "Post type not found: {$slug}" );
+    if ( ! $obj || ! $obj->public || $obj->_builtin ) return new WP_Error( 'not_found', sprintf( __( 'Post type not found: %s', 'wsp-mcp-ai-agents-connector' ), $slug ) );
     if ( ! current_user_can( $obj->cap->edit_posts ) ) {
-        return new WP_Error( 'forbidden', "You do not have permission to manage '{$slug}' items." );
+        return new WP_Error( 'forbidden', sprintf( __( "You do not have permission to manage '%s' items.", 'wsp-mcp-ai-agents-connector' ), $slug ) );
     }
     return $obj;
 }
@@ -78,7 +78,7 @@ function wsp_execute_create_cpt_item( $input ) {
 
     $status = isset( $input['status'] ) ? sanitize_key( $input['status'] ) : 'draft';
     if ( in_array( $status, array( 'publish', 'future', 'private' ), true ) && ! current_user_can( $type->cap->publish_posts ) ) {
-        return new WP_Error( 'forbidden', "You do not have permission to set status '{$status}' on '{$type->name}' items." );
+        return new WP_Error( 'forbidden', sprintf( __( "You do not have permission to set status '%1$s' on '%2$s' items.", 'wsp-mcp-ai-agents-connector' ), $status, $type->name ) );
     }
 
     $args = array(

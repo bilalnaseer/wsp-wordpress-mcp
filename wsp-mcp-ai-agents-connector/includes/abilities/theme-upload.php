@@ -74,7 +74,7 @@ function wsp_theme_normalize_path( $path, $allowed_ext ) {
 	}
 	$ext = strtolower( pathinfo( $path, PATHINFO_EXTENSION ) );
 	if ( ! in_array( $ext, $allowed_ext, true ) ) {
-		return new WP_Error( 'invalid_path', sprintf( 'File "%s" has a disallowed extension. Allowed: %s.', $path, implode( ', ', $allowed_ext ) ) );
+		return new WP_Error( 'invalid_path', sprintf( __( 'File "%1$s" has a disallowed extension. Allowed: %2$s.', 'wsp-mcp-ai-agents-connector' ), $path, implode( ', ', $allowed_ext ) ) );
 	}
 	return $path;
 }
@@ -115,7 +115,7 @@ function wsp_theme_write_zip( $zip_path, $entries ) {
 	}
 	$zip = new PclZip( $zip_path );
 	if ( 0 === $zip->create( $list ) ) {
-		return new WP_Error( 'zip_failed', 'Could not create the theme archive: ' . $zip->errorInfo( true ) );
+		return new WP_Error( 'zip_failed', sprintf( __( 'Could not create the theme archive: %s', 'wsp-mcp-ai-agents-connector' ), $zip->errorInfo( true ) ) );
 	}
 	return true;
 }
@@ -194,7 +194,7 @@ function wsp_theme_backup( $slug ) {
 	$copied = copy_dir( $src, $dest );
 	if ( is_wp_error( $copied ) ) {
 		$wp_filesystem->delete( $dest, true );
-		return new WP_Error( 'backup_failed', 'Could not back up the existing theme (' . $copied->get_error_message() . '), so it was left untouched.' );
+		return new WP_Error( 'backup_failed', sprintf( __( 'Could not back up the existing theme (%s), so it was left untouched.', 'wsp-mcp-ai-agents-connector' ), $copied->get_error_message() ) );
 	}
 	return $backup;
 }
@@ -212,7 +212,7 @@ function wsp_theme_zip_from_files( $slug, $files, $binary_files, $merge_existing
 	}
 	$binary_files = (array) $binary_files;
 	if ( count( $files ) + count( $binary_files ) > WSP_THEME_MAX_FILES ) {
-		return new WP_Error( 'too_large', sprintf( 'A theme may contain at most %d files.', WSP_THEME_MAX_FILES ) );
+		return new WP_Error( 'too_large', sprintf( __( 'A theme may contain at most %d files.', 'wsp-mcp-ai-agents-connector' ), WSP_THEME_MAX_FILES ) );
 	}
 
 	$entries = array();
@@ -331,7 +331,7 @@ function wsp_theme_activate( $theme ) {
 		return new WP_Error( 'forbidden', 'The theme was installed, but you do not have permission to activate themes (switch_themes).' );
 	}
 	if ( $theme->errors() ) {
-		return new WP_Error( 'theme_broken', 'The theme was installed but cannot be activated: ' . $theme->errors()->get_error_message() );
+		return new WP_Error( 'theme_broken', sprintf( __( 'The theme was installed but cannot be activated: %s', 'wsp-mcp-ai-agents-connector' ), $theme->errors()->get_error_message() ) );
 	}
 	if ( is_multisite() && ! $theme->is_allowed() ) {
 		if ( ! current_user_can( 'manage_network_themes' ) ) {

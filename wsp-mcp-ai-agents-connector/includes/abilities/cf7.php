@@ -453,20 +453,32 @@ function wsp_execute_cf7_validate_form( $input ) {
 
         $validator_errors = array();
         if ( isset( $validator->error ) && is_array( $validator->error ) && ! empty( $validator->error ) ) {
-            $validator_errors = $validator->error;
+            foreach ( $validator->error as $code => $message ) {
+                if ( is_string( $message ) && '' !== $message ) {
+                    $validator_errors[] = array(
+                        'code'    => sanitize_text_field( $code ),
+                        'message' => sanitize_text_field( $message ),
+                    );
+                }
+            }
         } elseif ( method_exists( $validator, 'collect_error_messages' ) ) {
             $collected = $validator->collect_error_messages();
             if ( is_array( $collected ) ) {
-                $validator_errors = $collected;
+                foreach ( $collected as $section => $messages ) {
+                    foreach ( (array) $messages as $entry ) {
+                        $message = is_array( $entry ) && isset( $entry['message'] ) ? $entry['message'] : $entry;
+                        if ( is_string( $message ) && '' !== $message ) {
+                            $validator_errors[] = array(
+                                'code'    => sanitize_text_field( $section ),
+                                'message' => sanitize_text_field( $message ),
+                            );
+                        }
+                    }
+                }
             }
         }
 
-        foreach ( $validator_errors as $code => $message ) {
-            $errors[] = array(
-                'code'    => sanitize_text_field( $code ),
-                'message' => sanitize_text_field( $message ),
-            );
-        }
+        $errors = array_merge( $errors, $validator_errors );
     }
 
     return array(
@@ -549,21 +561,25 @@ function wsp_execute_cf7_moderate_entry( $input ) {
     switch ( $action ) {
         case 'spam':
             $entry->spam();
+            $message = __( 'Entry marked as spam.', 'wsp-mcp-ai-agents-connector' );
             break;
         case 'unspam':
             $entry->unspam();
+            $message = __( 'Entry removed from spam.', 'wsp-mcp-ai-agents-connector' );
             break;
         case 'trash':
             wp_trash_post( $entry_id );
+            $message = __( 'Entry moved to the trash.', 'wsp-mcp-ai-agents-connector' );
             break;
         case 'untrash':
             wp_untrash_post( $entry_id );
+            $message = __( 'Entry restored from the trash.', 'wsp-mcp-ai-agents-connector' );
             break;
     }
 
     return array(
         'success' => true,
-        'message' => 'Entry ' . $action . ' successfully.',
+        'message' => $message,
         'id'      => $entry_id,
         'action'  => $action,
     );

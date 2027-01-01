@@ -486,7 +486,7 @@ function wsp_execute_acf_create_post_type( $input ) {
             'public'        => true,
         );
         acf_update_post_type( $config );
-        return array( 'success' => true, 'message' => sprintf( 'CPT "%s" created successfully.', $post_type_slug ), 'config' => $config );
+        return array( 'success' => true, 'message' => sprintf( __( 'CPT "%s" created successfully.', 'wsp-mcp-ai-agents-connector' ), $post_type_slug ), 'config' => $config );
     }
 
     return new WP_Error( 'unsupported', 'Programmatic ACF post type creation requires ACF 6.1+.' );
@@ -530,7 +530,7 @@ function wsp_execute_acf_create_taxonomy( $input ) {
             'public'        => true,
         );
         acf_update_taxonomy( $config );
-        return array( 'success' => true, 'message' => sprintf( 'Taxonomy "%s" registered.', $taxonomy_slug ), 'config' => $config );
+        return array( 'success' => true, 'message' => sprintf( __( 'Taxonomy "%s" registered.', 'wsp-mcp-ai-agents-connector' ), $taxonomy_slug ), 'config' => $config );
     }
 
     return new WP_Error( 'unsupported', 'Programmatic ACF taxonomy registration requires ACF 6.1+.' );
@@ -594,7 +594,7 @@ function wsp_execute_acf_update_option_value( $input ) {
     if ( ! defined( 'ACF_PRO' ) && function_exists( 'get_field_object' ) ) {
         $obj = get_field_object( $field_name, 'options', false );
         if ( is_array( $obj ) && isset( $obj['type'] ) && in_array( $obj['type'], array( 'repeater', 'flexible_content', 'gallery', 'clone' ), true ) ) {
-            return new WP_Error( 'unsupported', sprintf( 'Field "%s" is a %s field, which requires ACF Pro. Free ACF supports flat fields only.', $field_name, $obj['type'] ) );
+            return new WP_Error( 'unsupported', sprintf( __( 'Field "%1$s" is a %2$s field, which requires ACF Pro. Free ACF supports flat fields only.', 'wsp-mcp-ai-agents-connector' ), $field_name, $obj['type'] ) );
         }
     }
 

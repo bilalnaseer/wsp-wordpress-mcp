@@ -56,7 +56,7 @@ function wsp_rankmath_validate_post( $post_id ) {
 
 function wsp_rankmath_validate_term( $term_id, $taxonomy ) {
     if ( ! taxonomy_exists( $taxonomy ) ) {
-        return new WP_Error( 'invalid_taxonomy', 'Taxonomy "' . $taxonomy . '" does not exist.' );
+        return new WP_Error( 'invalid_taxonomy', sprintf( __( 'Taxonomy "%s" does not exist.', 'wsp-mcp-ai-agents-connector' ), $taxonomy ) );
     }
 
     $term = get_term( $term_id, $taxonomy );
@@ -223,7 +223,7 @@ function wsp_execute_rankmath_seo_audit( $input ) {
     $post_type = ! empty( $input['post_type'] ) ? sanitize_key( $input['post_type'] ) : ( post_type_exists( 'product' ) ? 'product' : 'post' );
     $type      = get_post_type_object( $post_type );
     if ( ! $type || ! $type->public || 'attachment' === $post_type ) {
-        return new WP_Error( 'invalid_post_type', 'Post type "' . $post_type . '" cannot be audited.' );
+        return new WP_Error( 'invalid_post_type', sprintf( __( 'Post type "%s" cannot be audited.', 'wsp-mcp-ai-agents-connector' ), $post_type ) );
     }
 
     $status = ! empty( $input['status'] ) ? sanitize_key( $input['status'] ) : 'publish';

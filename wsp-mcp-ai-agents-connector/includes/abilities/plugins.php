@@ -47,7 +47,7 @@ function wsp_plugins_resolve_file( $input ) {
 		return wsp_plugins_fail( 'file is required (e.g. akismet/akismet.php).' );
 	}
 	if ( ! isset( get_plugins()[ $file ] ) ) {
-		return wsp_plugins_fail( 'Plugin not found: ' . $file );
+		return wsp_plugins_fail( sprintf( __( 'Plugin not found: %s', 'wsp-mcp-ai-agents-connector' ), $file ) );
 	}
 	return $file;
 }

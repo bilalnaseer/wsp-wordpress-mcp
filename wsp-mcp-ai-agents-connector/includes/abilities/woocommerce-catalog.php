@@ -182,13 +182,13 @@ function wsp_woo_delete_term_tool( $input, $taxonomy, $label ) {
 	}
 	$id = isset( $input['id'] ) ? intval( $input['id'] ) : 0;
 	$term = $id ? get_term( $id, $taxonomy ) : null;
-	if ( ! $term || is_wp_error( $term ) ) return wsp_woo_fail( ucfirst( $label ) . ' not found.' );
+	if ( ! $term || is_wp_error( $term ) ) return wsp_woo_fail( sprintf( __( '%s not found.', 'wsp-mcp-ai-agents-connector' ), ucfirst( $label ) ) );
 	$tax = get_taxonomy( $taxonomy );
 	if ( ! current_user_can( 'delete_term', $id ) || ! current_user_can( $tax->cap->delete_terms ) ) {
 		return wsp_woo_fail( "You are not allowed to delete this {$label}." );
 	}
 	if ( ! wsp_woo_flag( $input, 'force' ) ) {
-		return wsp_woo_fail( ucfirst( $label ) . 's cannot be moved to the trash. Pass force=true to delete it permanently.' );
+		return wsp_woo_fail( sprintf( __( '%ss cannot be moved to the trash. Pass force=true to delete it permanently.', 'wsp-mcp-ai-agents-connector' ), ucfirst( $label ) ) );
 	}
 	if ( 'product_cat' === $taxonomy && (int) get_option( 'default_product_cat' ) === $id ) {
 		return wsp_woo_fail( 'The default product category cannot be deleted.' );
@@ -196,7 +196,7 @@ function wsp_woo_delete_term_tool( $input, $taxonomy, $label ) {
 	$name = $term->name;
 	$res  = wp_delete_term( $id, $taxonomy );
 	if ( is_wp_error( $res ) ) return wsp_woo_fail( $res->get_error_message() );
-	if ( ! $res ) return wsp_woo_fail( 'Could not delete the ' . $label . '.' );
+	if ( ! $res ) return wsp_woo_fail( sprintf( __( 'Could not delete the %s.', 'wsp-mcp-ai-agents-connector' ), $label ) );
 	return wsp_woo_ok( array( 'id' => $id, 'name' => $name, 'trashed' => false, 'permanent' => true, 'result' => 'permanently_deleted' ) );
 }
 
@@ -597,7 +597,7 @@ function wsp_woo_resolve_brand_ids( $items ) {
 			$term = get_term_by( 'name', $value, 'product_brand' );
 		}
 		if ( ! $term || is_wp_error( $term ) ) {
-			return "Brand '{$value}' not found. Use wsp_woo_get_product_brands to list existing brands.";
+			return sprintf( __( "Brand '%s' not found. Use wsp_woo_get_product_brands to list existing brands.", 'wsp-mcp-ai-agents-connector' ), $value );
 		}
 		$ids[] = (int) $term->term_id;
 	}
@@ -665,7 +665,7 @@ function wsp_woo_build_attributes( $items, $is_variable ) {
 		$tax  = '';
 		if ( ! empty( $a['attribute_id'] ) ) {
 			$tax = wc_attribute_taxonomy_name_by_id( intval( $a['attribute_id'] ) );
-			if ( ! $tax ) return 'Global attribute ID ' . intval( $a['attribute_id'] ) . ' not found.';
+			if ( ! $tax ) 			return sprintf( __( 'Global attribute ID %s not found.', 'wsp-mcp-ai-agents-connector' ), intval( $a['attribute_id'] ) );
 		} elseif ( ! empty( $a['taxonomy'] ) ) {
 			$tax = sanitize_key( $a['taxonomy'] );
 			if ( 0 !== strpos( $tax, 'pa_' ) ) $tax = 'pa_' . $tax;
@@ -678,7 +678,7 @@ function wsp_woo_build_attributes( $items, $is_variable ) {
 				if ( ! $term ) $term = get_term_by( 'name', $opt, $tax );
 				if ( ! $term ) {
 					$new = wp_insert_term( $opt, $tax );
-					if ( is_wp_error( $new ) ) return "Could not create term '{$opt}' in {$tax}: " . $new->get_error_message();
+					if ( is_wp_error( $new ) ) return sprintf( __( "Could not create term '%1$s' in %2$s: %3$s", 'wsp-mcp-ai-agents-connector' ), $opt, $tax, $new->get_error_message() );
 					$term_ids[] = (int) $new['term_id'];
 				} else {
 					$term_ids[] = (int) $term->term_id;
