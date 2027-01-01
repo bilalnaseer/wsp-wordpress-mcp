@@ -134,6 +134,7 @@ https://youtu.be/hxhjs3IUYQE
 * Fixed: WooCommerce create product saved an unknown status as is. It now returns an error.
 * Improved: redesigned review notice that shows how many tasks the AI has completed on your site.
 * New: a card on MCP > Settings to book a free call about ranking in AI Overview, with a holiday offer until January 5, 2027.
+* Fixed: French localization of tool descriptions, parameter descriptions, CF7 messages and interface counters. Tool groups keep their canonical English keys internally, while labels and analytics categories are translated only when displayed; audit categories remain stable across locales.
 
 = 3.0.4 =
 * New: Muse tab on MCP > Connection with a copyable setup prompt.

@@ -65,7 +65,7 @@ msgstr "Met à jour les réglages d’un widget, le déplace dans une autre zone
 
 #: includes/tools/native-tools.php
 msgid "custom | post | page | category."
-msgstr "custom | post | page | category."
+msgstr "Type d’élément : custom (personnalisé), post (article), page (page) ou category (catégorie)."
 
 #: includes/tools/native-tools.php
 msgid "Theme folder name (required with \"files\"): lowercase letters, digits, \"-\" or \"_\". Ignored for zips (the zip's root folder is used)."
@@ -2473,7 +2473,7 @@ msgstr "Liste Elementor widgets."
 
 #: includes/registry.php
 msgid "Lists Flamingo-stored form submissions (requires Flamingo plugin)."
-msgstr "Liste Flamingo-stored formulaire soumissions (requires Flamingo extension)."
+msgstr "Liste les soumissions de formulaires enregistrées par Flamingo (extension Flamingo requise)."
 
 #: includes/registry.php
 msgid "Lists UAE extensions."
@@ -2489,7 +2489,7 @@ msgstr "Liste UAE widgets."
 
 #: includes/registry.php
 msgid "Lists active integration modules and reCAPTCHA configuration status."
-msgstr "Liste actif integration modules et reCAPTCHA configuration état."
+msgstr "Liste les modules d’intégration actifs et indique l’état de la configuration de reCAPTCHA."
 
 #: includes/registry.php
 msgid "Lists all Contact Form 7 forms with ID, title, and shortcode."
@@ -2505,7 +2505,7 @@ msgstr "Liste tous les formulaires WPForms avec leur ID, titre, date, état et n
 
 #: includes/registry.php
 msgid "Lists display rule locations."
-msgstr "Liste display rule locations."
+msgstr "Liste les emplacements auxquels les règles d’affichage s’appliquent."
 
 #: includes/registry.php
 msgid "Lists submission entries for a form (requires WPForms Pro)."
@@ -2513,7 +2513,7 @@ msgstr "Liste les soumissions d’un formulaire (nécessite WPForms Pro)."
 
 #: includes/registry.php
 msgid "Lists submissions/leads for a specific form (paginated)."
-msgstr "Liste soumissions/leads pour a specific formulaire (paginated)."
+msgstr "Liste, avec pagination, les soumissions et les prospects d’un formulaire donné."
 
 #: includes/registry.php
 msgid "MCP Diagnostics"
@@ -2521,11 +2521,11 @@ msgstr "Diagnostics MCP"
 
 #: includes/registry.php
 msgid "Mark a Flamingo submission as spam, unspam, trash, or untrash."
-msgstr "Mark a Flamingo submission as spam, unspam, trash, ou untrash."
+msgstr "Marque une soumission Flamingo comme spam, retire son marquage comme spam, la place dans la corbeille ou la restaure."
 
 #: includes/registry.php
 msgid "Moderate CF7 Entry"
-msgstr "Moderate CF7 entrée"
+msgstr "Modérer une entrée CF7"
 
 #: includes/registry.php
 msgid "Moderate Product Reviews"
@@ -2801,7 +2801,7 @@ msgstr "Récupère complet submission détails par entrée ID."
 
 #: includes/registry.php
 msgid "Retrieves full CF7 form structure (markup, mail config, messages, tags)."
-msgstr "Récupère complet CF7 formulaire structure (markup, mail config, messages, tags)."
+msgstr "Récupère la structure complète d’un formulaire CF7 (balisage, réglages d’e-mail, messages et balises)."
 
 #: includes/registry.php
 msgid "Retrieves full JSON structure of a form (fields, labels, types, choices, rules)."
@@ -3217,7 +3217,7 @@ msgstr "Modifier le titre, le texte alternatif, la légende ou la description d�
 
 #: includes/registry.php
 msgid "Updates an existing CF7 form markup, mail settings, or messages."
-msgstr "Met à jour an existant CF7 formulaire markup, mail réglages, ou messages."
+msgstr "Met à jour le balisage, les réglages d’e-mail ou les messages d’un formulaire CF7 existant."
 
 #: includes/registry.php
 msgid "Updates an existing confirmation (message, redirect URL, default status, etc.)."
@@ -4817,11 +4817,11 @@ msgstr "Valeur par défaut : 50."
 
 #: includes/tools/native-tools.php
 msgid "Default publish."
-msgstr "Valeur par défaut : publish."
+msgstr "Valeur par défaut : publish (publié)."
 
 #: includes/tools/native-tools.php
 msgid "Default: product if it exists, otherwise post."
-msgstr "Par défaut : product s’il existe, sinon post."
+msgstr "Par défaut : product (produit) si ce type existe, sinon post (article)."
 
 #: includes/tools/native-tools.php
 msgid "Defaults to subscriber."
@@ -5345,23 +5345,23 @@ msgstr "`template` (par défaut — index, single, archive, etc.) ou `template_p
 
 #: includes/tools/native-tools.php
 msgid "above | below | inline."
-msgstr "above | below | inline."
+msgstr "Position : above (au-dessus), below (en dessous) ou inline (dans le contenu)."
 
 #: includes/tools/native-tools.php
 msgid "above | below."
-msgstr "above | below."
+msgstr "Position : above (au-dessus) ou below (en dessous)."
 
 #: includes/tools/native-tools.php
 msgid "active | spam | trash | all."
-msgstr "active | spam | trash | all."
+msgstr "État : active (actif), spam (indésirable), trash (corbeille) ou all (tous)."
 
 #: includes/tools/native-tools.php
 msgid "active | spam | trash."
-msgstr "active | spam | trash."
+msgstr "État : active (actif), spam (indésirable) ou trash (corbeille)."
 
 #: includes/tools/native-tools.php
 msgid "agents = AGENTS.md, changelog = CHANGELOG.md."
-msgstr "agents = AGENTS.md, changelog = CHANGELOG.md."
+msgstr "agents désigne AGENTS.md et changelog désigne CHANGELOG.md."
 
 #: includes/tools/native-tools.php
 msgid "all (default) | agents | changelog."
@@ -5369,7 +5369,7 @@ msgstr "all (par défaut) | agents | changelog."
 
 #: includes/tools/native-tools.php
 msgid "any | processing | completed | pending."
-msgstr "any | processing | completed | pending."
+msgstr "État : any (tous), processing (en cours), completed (terminé) ou pending (en attente)."
 
 #: includes/tools/native-tools.php
 msgid "approve | spam | trash | reply"
@@ -5381,7 +5381,7 @@ msgstr "category (par défaut) | product_cat."
 
 #: includes/tools/native-tools.php
 msgid "day | week | month | year | total."
-msgstr "day | week | month | year | total."
+msgstr "Période : day (jour), week (semaine), month (mois), year (année) ou total."
 
 #: includes/tools/native-tools.php
 msgid "e.g. \"core\"."
@@ -5401,11 +5401,11 @@ msgstr "par ex. twentytwentyfive//single."
 
 #: includes/tools/native-tools.php
 msgid "elementor_canvas | elementor_header_footer | default."
-msgstr "elementor_canvas | elementor_header_footer | default."
+msgstr "Modèle : elementor_canvas (toile Elementor), elementor_header_footer (en-tête et pied de page Elementor) ou default (par défaut)."
 
 #: includes/tools/native-tools.php
 msgid "email | field | hidden."
-msgstr "email | field | hidden."
+msgstr "Type de destinataire : email (adresse e-mail), field (champ) ou hidden (masqué)."
 
 #: includes/tools/native-tools.php
 msgid "email | field | hidden. Default: email."
@@ -5413,15 +5413,15 @@ msgstr "email | field | hidden. Valeur par défaut : email."
 
 #: includes/tools/native-tools.php
 msgid "hold | approve | all."
-msgstr "hold | approve | all."
+msgstr "État : hold (en attente), approve (approuvé) ou all (tous)."
 
 #: includes/tools/native-tools.php
 msgid "instock | outofstock."
-msgstr "instock | outofstock."
+msgstr "Disponibilité : instock (en stock) ou outofstock (en rupture de stock)."
 
 #: includes/tools/native-tools.php
 msgid "message | page | redirect."
-msgstr "message | page | redirect."
+msgstr "Type de confirmation : message, page ou redirect (redirection)."
 
 #: includes/tools/native-tools.php
 msgid "message | page | redirect. Default: message."
@@ -5429,7 +5429,7 @@ msgstr "message | page | redirect. Valeur par défaut : message."
 
 #: includes/tools/native-tools.php
 msgid "pending | processing | on-hold | completed | cancelled | refunded."
-msgstr "pending | processing | on-hold | completed | cancelled | refunded."
+msgstr "État : pending (en attente), processing (en cours), on-hold (en attente), completed (terminé), cancelled (annulé) ou refunded (remboursé)."
 
 #: includes/tools/native-tools.php
 msgid "percent | fixed_cart | fixed_product. Default percent."
@@ -5437,7 +5437,7 @@ msgstr "percent | fixed_cart | fixed_product. Valeur par défaut : percent."
 
 #: includes/tools/native-tools.php
 msgid "post | page | user | term | option."
-msgstr "post | page | user | term | option."
+msgstr "Type de cible : post (article), page, user (utilisateur), term (terme) ou option."
 
 #: includes/tools/native-tools.php
 msgid "publish | draft | all. Default publish."
@@ -5449,7 +5449,7 @@ msgstr "publish | draft | pending | private | any. Valeur par défaut : any."
 
 #: includes/tools/native-tools.php
 msgid "publish | draft | pending | private."
-msgstr "publish | draft | pending | private."
+msgstr "État : publish (publié), draft (brouillon), pending (en attente) ou private (privé)."
 
 #: includes/tools/native-tools.php
 msgid "publish | draft | pending | private. Default draft."
@@ -5457,11 +5457,11 @@ msgstr "publish | draft | pending | private. Valeur par défaut : draft."
 
 #: includes/tools/native-tools.php
 msgid "publish | spam | trash | all."
-msgstr "publish | spam | trash | all."
+msgstr "publish (publié) | spam (indésirable) | trash (corbeille) | all (tous)."
 
 #: includes/tools/native-tools.php
 msgid "publish | trash | all."
-msgstr "publish | trash | all."
+msgstr "État : publish (publié), trash (corbeille) ou all (tous)."
 
 #: includes/tools/native-tools.php
 msgid "recent (default) or hits."
@@ -5477,7 +5477,7 @@ msgstr "simple | variable. Valeur par défaut : simple."
 
 #: includes/tools/native-tools.php
 msgid "spam | unspam | trash | untrash."
-msgstr "spam | unspam | trash | untrash."
+msgstr "spam (marquer comme indésirable) | unspam (retirer ce marquage) | trash (corbeille) | untrash (restaurer)."
 
 #: includes/tools/native-tools.php
 msgid "synced (default): edits change every post using the block. unsynced: inserted as an independent copy."
@@ -5485,7 +5485,7 @@ msgstr "synced (par défaut) : les modifications s’appliquent à chaque articl
 
 #: includes/tools/native-tools.php
 msgid "theme-slug//slug."
-msgstr "theme-slug//slug."
+msgstr "Identifiant du modèle au format theme-slug//slug."
 
 #: includes/tools/native-tools.php
 msgid "theme.json \"settings\" fragment."
@@ -5497,7 +5497,7 @@ msgstr "Fragment « styles » de theme.json."
 
 #: includes/tools/native-tools.php
 msgid "top_label | left_label | right_label."
-msgstr "top_label | left_label | right_label."
+msgstr "Position de l’étiquette : top_label (en haut), left_label (à gauche) ou right_label (à droite)."
 
 #: includes/tools/native-tools.php
 msgid "true on the final piece: assemble and install."
@@ -5513,11 +5513,11 @@ msgstr "par ex. twentytwentyfive//single"
 
 #: includes/tools/native-tools.php
 msgid "post | page | user | term | option"
-msgstr "post | page | user | term | option"
+msgstr "Type de cible : post (article), page, user (utilisateur), term (terme) ou option."
 
 #: includes/tools/native-tools.php
 msgid "theme-slug//slug"
-msgstr "theme-slug//slug"
+msgstr "Identifiant du modèle au format theme-slug//slug."
 
 #: includes/abilities/
 msgid "\"binary_files\" must be an object of { \"relative/path\": \"base64 content\" }."
@@ -6797,7 +6797,7 @@ msgstr "Aucun événement planifié pour le hook "
 
 #: includes/server/class-mcp-server.php
 msgid "Hook "
-msgstr "Hook "
+msgstr "Hook (nom du point d’accroche WordPress)"
 
 #: includes/server/class-mcp-server.php
 msgid "Could not parse date "
@@ -7485,3 +7485,539 @@ msgstr ". Transmettez overwrite=true pour les remplacer (des sauvegardes sont co
 #: includes/server/class-mcp-server.php
 msgid ". Delete unused redirects first."
 msgstr ". Supprimez d’abord les redirections inutilisées."
+
+#: includes/tools/admin-tool-defs.php
+msgid "wordpress.org plugin slug, e.g. woocommerce."
+msgstr "Slug de l’extension sur WordPress.org, par ex. woocommerce."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Activate after install. Default false."
+msgstr "Activer après l’installation. Valeur par défaut : false."
+
+#: includes/tools/admin-tool-defs.php
+msgid "https:// URL of the plugin zip."
+msgstr "URL https:// de l’archive ZIP de l’extension."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Folder path relative to the WordPress root. Default \"\" (root)."
+msgstr "Chemin du dossier relatif à la racine de WordPress. Valeur par défaut : \"\" (racine)."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Include sub-folders. Default false."
+msgstr "Inclure les sous-dossiers. Valeur par défaut : false."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Max entries, 1-2000. Default 500."
+msgstr "Nombre maximal d’entrées : de 1 à 2 000. Valeur par défaut : 500."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Path relative to the WordPress root, e.g. wp-content/themes/my-theme/style.css."
+msgstr "Chemin relatif à la racine de WordPress, par ex. wp-content/themes/my-theme/style.css."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Byte offset to start at. Default 0."
+msgstr "Position de départ en octets. Valeur par défaut : 0."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Bytes to read, max 1048576. Default 1048576."
+msgstr "Nombre d’octets à lire, maximum 1 048 576. Valeur par défaut : 1 048 576."
+
+#: includes/tools/admin-tool-defs.php
+msgid "auto (default) | text | base64."
+msgstr "Encodage : auto (par défaut), text (texte) ou base64."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Folder to search in. Default \"\" (whole install)."
+msgstr "Dossier dans lequel effectuer la recherche. Valeur par défaut : \"\" (toute l’installation)."
+
+#: includes/tools/admin-tool-defs.php
+msgid "File-name glob, e.g. *.css or header*.php (case-insensitive)."
+msgstr "Motif glob du nom de fichier, par ex. *.css ou header*.php (sans distinction entre majuscules et minuscules)."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Text to find inside files (case-insensitive; files over 1 MB are skipped)."
+msgstr "Texte à rechercher dans les fichiers (sans distinction entre majuscules et minuscules ; les fichiers de plus de 1 Mo sont ignorés)."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Max results, 1-200. Default 50."
+msgstr "Nombre maximal de résultats : de 1 à 200. Valeur par défaut : 50."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Text content."
+msgstr "Contenu textuel."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Base64 content for binary files (instead of content)."
+msgstr "Contenu encodé en base64 pour les fichiers binaires (à la place de content)."
+
+#: includes/tools/admin-tool-defs.php
+msgid "replace (default) | append."
+msgstr "Mode : replace (remplacer, par défaut) ou append (ajouter à la fin)."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Replace an existing file (the old version is backed up). Default false."
+msgstr "Remplacer un fichier existant (l’ancienne version est sauvegardée). Valeur par défaut : false."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Public http(s) URL to download."
+msgstr "URL http(s) publique du fichier à télécharger."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Destination file path, e.g. wp-content/uploads/2026/12/file.pdf."
+msgstr "Chemin du fichier de destination, par ex. wp-content/uploads/2026/12/file.pdf."
+
+#: includes/tools/admin-tool-defs.php
+msgid "New name only, no slashes."
+msgstr "Nouveau nom uniquement, sans barre oblique."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Path to copy."
+msgstr "Chemin de l’élément à copier."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Full destination path including the new name."
+msgstr "Chemin complet de destination, avec le nouveau nom."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Path to move."
+msgstr "Chemin de l’élément à déplacer."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Full destination path including the name."
+msgstr "Chemin complet de destination, avec le nom."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Delete permanently instead of moving to the trash. Default false."
+msgstr "Supprimer définitivement au lieu de déplacer dans la corbeille. Valeur par défaut : false."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Trash item id returned by wsp_fm_delete. Omit to list the trash."
+msgstr "Identifiant de l’élément supprimé renvoyé par wsp_fm_delete. Omettre ce paramètre pour afficher la corbeille."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Files or folders to include."
+msgstr "Fichiers ou dossiers à inclure."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Path of the .zip to create."
+msgstr "Chemin de l’archive .zip à créer."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Path of the .zip file."
+msgstr "Chemin du fichier .zip."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Folder to extract into (created if missing)."
+msgstr "Dossier dans lequel extraire l’archive (créé s’il n’existe pas)."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Replace existing files (backups are kept). Default false."
+msgstr "Remplacer les fichiers existants (des sauvegardes sont conservées). Valeur par défaut : false."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Item ID."
+msgstr "Identifiant de l’élément."
+
+#: includes/tools/admin-tool-defs.php
+msgid "true = permanent delete. Default false = trash."
+msgstr "true = suppression définitive. Valeur par défaut : false (déplacement dans la corbeille)."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Parent product ID."
+msgstr "Identifiant du produit parent."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Variation ID."
+msgstr "Identifiant de la variation."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Must be true: this item cannot be trashed and is deleted permanently."
+msgstr "Doit être true : cet élément ne peut pas être placé dans la corbeille et sera supprimé définitivement."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Search term."
+msgstr "Terme de recherche."
+
+#: includes/tools/admin-tool-defs.php
+msgid "1-100, default 100."
+msgstr "De 1 à 100. Valeur par défaut : 100."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Page number."
+msgstr "Numéro de page."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Name."
+msgstr "Nom."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Slug (optional)."
+msgstr "Slug (facultatif)."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Description (optional)."
+msgstr "Description (facultative)."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Parent category ID."
+msgstr "Identifiant de la catégorie parente."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Media library attachment ID."
+msgstr "Identifiant de la pièce jointe dans la médiathèque."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Parent category ID (0 = top level)."
+msgstr "Identifiant de la catégorie parente (0 = niveau supérieur)."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Attachment ID (0 removes the image)."
+msgstr "Identifiant de la pièce jointe (0 supprime l’image)."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Product IDs (max 200)."
+msgstr "Identifiants des produits (maximum 200)."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Existing product tag IDs."
+msgstr "Identifiants des étiquettes de produit existantes."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Tag names; missing ones are created."
+msgstr "Noms des étiquettes ; celles qui n’existent pas seront créées."
+
+#: includes/tools/admin-tool-defs.php
+msgid "add (default) | replace | remove."
+msgstr "Action : add (ajouter, par défaut), replace (remplacer) ou remove (supprimer)."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Attribute name."
+msgstr "Nom de l’attribut."
+
+#: includes/tools/admin-tool-defs.php
+msgid "select | text. Default select."
+msgstr "Type : select (liste de choix) ou text (texte). Valeur par défaut : select."
+
+#: includes/tools/admin-tool-defs.php
+msgid "menu_order | name | name_num | id."
+msgstr "Tri : menu_order (ordre du menu), name (nom), name_num (nom numérique) ou id."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Enable archives."
+msgstr "Activer les archives."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Slug."
+msgstr "Slug (identifiant court utilisé dans l’URL)."
+
+#: includes/tools/admin-tool-defs.php
+msgid "select | text."
+msgstr "Type : select (liste de choix) ou text (texte)."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Attribute ID."
+msgstr "Identifiant de l’attribut."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Term name."
+msgstr "Nom du terme."
+
+#: includes/tools/admin-tool-defs.php
+msgid "general | products | tax | shipping | checkout | account | email."
+msgstr "Groupe : general (général), products (produits), tax (taxes), shipping (livraison), checkout (commande), account (compte) ou email."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Return only this setting, e.g. woocommerce_currency or woocommerce_default_country."
+msgstr "Ne renvoyer que ce réglage, par ex. woocommerce_currency ou woocommerce_default_country."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Return only these settings."
+msgstr "Ne renvoyer que ces réglages."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Include the full options list of select/multiselect settings. Default false. Best combined with setting_id; if the response would exceed ~50,000 characters, options are dropped and truncated_options:true is returned."
+msgstr "Inclure la liste complète des choix des réglages de type select/multiselect. Valeur par défaut : false. À utiliser de préférence avec setting_id ; si la réponse dépasse environ 50 000 caractères, les choix sont omis et truncated_options:true est renvoyé."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Option id => value pairs."
+msgstr "Paires identifiant d’option => valeur."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Also return up to 100 tax rates."
+msgstr "Renvoyer également jusqu’à 100 taux de taxe."
+
+#: includes/tools/admin-tool-defs.php
+msgid "2-letter ISO country code, e.g. US. Empty = all."
+msgstr "Code pays ISO à 2 lettres, par ex. US. Vide = tous les pays."
+
+#: includes/tools/admin-tool-defs.php
+msgid "State code, e.g. CA."
+msgstr "Code de région, par ex. CA."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Postcode(s), \";\"-separated, wildcards allowed."
+msgstr "Code(s) postal(aux) séparé(s) par « ; » ; les caractères génériques sont autorisés."
+
+#: includes/tools/admin-tool-defs.php
+msgid "City name(s), \";\"-separated."
+msgstr "Nom(s) de ville séparé(s) par « ; »."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Tax rate percentage 0-100, e.g. \"7.5\"."
+msgstr "Taux de taxe en pourcentage, de 0 à 100, par ex. \"7.5\"."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Rate label shown to customers, e.g. VAT."
+msgstr "Libellé du taux affiché aux clients, par ex. VAT (TVA)."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Priority (>=1)."
+msgstr "Priorité (>=1)."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Compound on top of other taxes."
+msgstr "Appliquer ce taux en plus des autres taxes."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Apply to shipping."
+msgstr "Appliquer à la livraison."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Tax class slug (\"\" = standard)."
+msgstr "Slug de la classe de taxe (\"\" = classe standard)."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Zone name."
+msgstr "Nom de la zone."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Location codes."
+msgstr "Codes des emplacements."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Zone ID."
+msgstr "Identifiant de la zone."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Sort order."
+msgstr "Ordre de tri."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Replacement locations."
+msgstr "Emplacements de remplacement."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Zone ID (not 0)."
+msgstr "Identifiant de la zone (différent de 0)."
+
+#: includes/tools/admin-tool-defs.php
+msgid "flat_rate | free_shipping | local_pickup | ..."
+msgstr "Méthode : flat_rate (tarif fixe), free_shipping (livraison gratuite), local_pickup (retrait local), etc."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Enabled."
+msgstr "Activé."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Method settings key/value, e.g. {\"title\":\"Flat rate\",\"cost\":\"10\"}."
+msgstr "Réglages de la méthode sous forme de paires clé/valeur, par ex. {\"title\":\"Flat rate\",\"cost\":\"10\"}."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Method instance ID."
+msgstr "Identifiant de l’instance de méthode."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Gateway id, e.g. bacs, cheque, cod, stripe."
+msgstr "Identifiant de la passerelle, par ex. bacs, cheque, cod ou stripe."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Checkout title."
+msgstr "Titre affiché lors du paiement."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Checkout description."
+msgstr "Description affichée lors du paiement."
+
+#: includes/tools/admin-tool-defs.php
+msgid "Gateway settings key/value."
+msgstr "Réglages de la passerelle sous forme de paires clé/valeur."
+
+#: includes/abilities/uae.php
+msgid "UAE Tool: widgets activate"
+msgstr "UAE : activer un widget."
+
+#: includes/abilities/uae.php
+msgid "UAE Tool: widgets deactivate"
+msgstr "UAE : désactiver un widget."
+
+#: includes/abilities/uae.php
+msgid "UAE Tool: widgets list"
+msgstr "UAE : lister les widgets."
+
+#: includes/abilities/uae.php
+msgid "UAE Tool: widgets bulk toggle"
+msgstr "UAE : activer ou désactiver plusieurs widgets."
+
+#: includes/abilities/uae.php
+msgid "UAE Tool: widgets deactivate unused"
+msgstr "UAE : désactiver les widgets inutilisés."
+
+#: includes/abilities/uae.php
+msgid "UAE Tool: widgets get usage"
+msgstr "UAE : consulter l’utilisation des widgets."
+
+#: includes/abilities/uae.php
+msgid "UAE Tool: templates list"
+msgstr "UAE : lister les modèles."
+
+#: includes/abilities/uae.php
+msgid "UAE Tool: templates create"
+msgstr "UAE : créer un modèle."
+
+#: includes/abilities/uae.php
+msgid "UAE Tool: templates delete"
+msgstr "UAE : supprimer un modèle."
+
+#: includes/abilities/uae.php
+msgid "UAE Tool: templates duplicate"
+msgstr "UAE : dupliquer un modèle."
+
+#: includes/abilities/uae.php
+msgid "UAE Tool: active get"
+msgstr "UAE : récupérer le modèle actif."
+
+#: includes/abilities/uae.php
+msgid "UAE Tool: templates get"
+msgstr "UAE : récupérer un modèle."
+
+#: includes/abilities/uae.php
+msgid "UAE Tool: templates update"
+msgstr "UAE : mettre à jour un modèle."
+
+#: includes/abilities/uae.php
+msgid "UAE Tool: templates restore"
+msgstr "UAE : restaurer un modèle."
+
+#: includes/abilities/uae.php
+msgid "UAE Tool: shortcode render"
+msgstr "UAE : générer le rendu d’un code court."
+
+#: includes/abilities/uae.php
+msgid "UAE Tool: pages list"
+msgstr "UAE : lister les pages."
+
+#: includes/abilities/uae.php
+msgid "UAE Tool: pages create"
+msgstr "UAE : créer une page."
+
+#: includes/abilities/uae.php
+msgid "UAE Tool: pages delete"
+msgstr "UAE : supprimer une page."
+
+#: includes/abilities/uae.php
+msgid "UAE Tool: pages restore"
+msgstr "UAE : restaurer une page."
+
+#: includes/abilities/uae.php
+msgid "UAE Tool: pages update meta"
+msgstr "UAE : mettre à jour les métadonnées d’une page."
+
+#: includes/abilities/uae.php
+msgid "UAE Tool: pages update status"
+msgstr "UAE : modifier l’état d’une page."
+
+#: includes/abilities/uae.php
+msgid "UAE Tool: builder get structure"
+msgstr "UAE : récupérer la structure de la page dans le constructeur."
+
+#: includes/abilities/uae.php
+msgid "UAE Tool: builder add section"
+msgstr "UAE : ajouter une section dans le constructeur."
+
+#: includes/abilities/uae.php
+msgid "UAE Tool: builder insert widget"
+msgstr "UAE : insérer un widget dans le constructeur."
+
+#: includes/abilities/uae.php
+msgid "UAE Tool: builder update widget"
+msgstr "UAE : mettre à jour un widget dans le constructeur."
+
+#: includes/abilities/uae.php
+msgid "UAE Tool: builder remove element"
+msgstr "UAE : supprimer un élément du constructeur."
+
+#: includes/abilities/uae.php
+msgid "UAE Tool: builder move element"
+msgstr "UAE : déplacer un élément dans le constructeur."
+
+#: includes/abilities/uae.php
+msgid "UAE Tool: builder add column"
+msgstr "UAE : ajouter une colonne dans le constructeur."
+
+#: includes/abilities/uae.php
+msgid "UAE Tool: builder build"
+msgstr "UAE : construire la page."
+
+#: includes/abilities/uae.php
+msgid "UAE Tool: builder regenerate css"
+msgstr "UAE : régénérer les feuilles de style CSS."
+
+#: includes/abilities/uae.php
+msgid "UAE Tool: maintenance clear cache"
+msgstr "UAE : vider le cache."
+
+#: includes/abilities/uae.php
+msgid "UAE Tool: builder undo"
+msgstr "UAE : annuler la dernière action du constructeur."
+
+#: includes/abilities/uae.php
+msgid "UAE Tool: builder get schema"
+msgstr "UAE : récupérer le schéma du constructeur."
+
+#: includes/abilities/uae.php
+msgid "UAE Tool: builder list widget types"
+msgstr "UAE : lister les types de widgets disponibles."
+
+#: includes/abilities/uae.php
+msgid "UAE Tool: settings get"
+msgstr "UAE : récupérer les réglages."
+
+#: includes/abilities/uae.php
+msgid "UAE Tool: settings update"
+msgstr "UAE : mettre à jour les réglages."
+
+#: includes/abilities/uae.php
+msgid "UAE Tool: info get"
+msgstr "UAE : récupérer les informations."
+
+#: includes/abilities/uae.php
+msgid "UAE Tool: pro features"
+msgstr "UAE : lister les fonctionnalités Pro."
+
+#: includes/abilities/uae.php
+msgid "UAE Tool: extensions list"
+msgstr "UAE : lister les extensions."
+
+#: includes/abilities/uae.php
+msgid "UAE Tool: extensions toggle"
+msgstr "UAE : activer ou désactiver une extension."
+
+#: includes/abilities/uae.php
+msgid "UAE Tool: theme get info"
+msgstr "UAE : récupérer les informations du thème."
+
+#: includes/abilities/uae.php
+msgid "UAE Tool: theme set method"
+msgstr "UAE : définir la méthode du thème."
+
+#: includes/abilities/uae.php
+msgid "UAE Tool: design system get tokens"
+msgstr "UAE : récupérer les jetons du système de conception."
+
+#: includes/abilities/uae.php
+msgid "UAE Tool: display rules get locations"
+msgstr "UAE : récupérer les emplacements des règles d’affichage."
+
+#: includes/abilities/uae.php
+msgid "UAE Tool: display rules update"
+msgstr "UAE : mettre à jour les règles d’affichage."
