@@ -78,6 +78,7 @@ require_once WSP_MCP_DIR . 'includes/abilities/blocks.php';
 require_once WSP_MCP_DIR . 'includes/seo/class-redirects.php';
 require_once WSP_MCP_DIR . 'includes/abilities/redirects.php';
 require_once WSP_MCP_DIR . 'includes/abilities/yoast.php';
+require_once WSP_MCP_DIR . 'includes/abilities/rankmath-schema.php';
 require_once WSP_MCP_DIR . 'includes/abilities/rankmath.php';
 require_once WSP_MCP_DIR . 'includes/abilities/elementor.php';
 require_once WSP_MCP_DIR . 'includes/abilities/woocommerce-catalog.php'; // shared Woo helpers + catalog tools (before woocommerce.php)
