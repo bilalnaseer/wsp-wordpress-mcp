@@ -1247,7 +1247,50 @@ function wsp_mcp_register_native_tools() {
 		) );
 	}
 
-	// ---- WooCommerce (only when WooCommerce is active) ----
+		if ( function_exists( 'wsp_rankmath_is_active' ) && wsp_rankmath_is_active() ) {
+		WSP_MCP_Server::register_tool( 'wsp_rankmath_get_schemas', array(
+
+			'description' => 'Read Rank Math schema records attached to one post, page, product, or schema template. Returns complete nested schema data and each record schema_id.',
+			'inputSchema' => array( 'type' => 'object', 'required' => array( 'post_id' ), 'properties' => array(
+				'post_id' => array( 'type' => 'integer', 'description' => 'Post, product, page, or Rank Math schema template ID.' ),
+				'schema_id' => array( 'type' => 'integer', 'description' => 'Optional metadata ID returned by this tool to read one schema record.' ),
+			) ),
+			'callback' => 'wsp_execute_rankmath_get_schemas',
+			'capability' => 'edit_posts',
+			'enable_key' => 'wsp/rankmath-get-schemas',
+		) );
+		WSP_MCP_Server::register_tool( 'wsp_rankmath_create_schema', array(
+			'description' => 'Create a Rank Math schema record on one post, page, product, or schema template. Pass the complete schema JSON object, including @type; nested properties and entity identifiers are retained subject to Rank Math sanitization.',
+			'inputSchema' => array( 'type' => 'object', 'required' => array( 'post_id', 'schema' ), 'properties' => array(
+				'post_id' => array( 'type' => 'integer' ),
+				'schema' => array( 'type' => 'object', 'description' => 'Complete JSON-LD schema object. @type is required.' ),
+			) ),
+			'callback' => 'wsp_execute_rankmath_create_schema',
+			'capability' => 'edit_posts',
+			'enable_key' => 'wsp/rankmath-create-schema',
+		) );
+		WSP_MCP_Server::register_tool( 'wsp_rankmath_update_schema', array(
+			'description' => 'Replace one Rank Math schema record. Supply its schema_id and the complete updated schema object (not a partial patch); read it first to preserve fields and entity identifiers.',
+			'inputSchema' => array( 'type' => 'object', 'required' => array( 'post_id', 'schema_id', 'schema' ), 'properties' => array(
+				'post_id' => array( 'type' => 'integer' ),
+				'schema_id' => array( 'type' => 'integer', 'description' => 'Metadata ID returned by wsp_rankmath_get_schemas.' ),
+				'schema' => array( 'type' => 'object', 'description' => 'Complete replacement JSON-LD schema object. @type is required.' ),
+			) ),
+			'callback' => 'wsp_execute_rankmath_update_schema',
+			'capability' => 'edit_posts',
+			'enable_key' => 'wsp/rankmath-update-schema',
+		) );
+		WSP_MCP_Server::register_tool( 'wsp_rankmath_delete_schema', array(
+			'description' => 'Delete one Rank Math schema record by its schema_id. Does not turn off schema output for the entire post.',
+			'inputSchema' => array( 'type' => 'object', 'required' => array( 'post_id', 'schema_id' ), 'properties' => array(
+				'post_id' => array( 'type' => 'integer' ),
+				'schema_id' => array( 'type' => 'integer', 'description' => 'Metadata ID returned by wsp_rankmath_get_schemas.' ),
+			) ),
+			'callback' => 'wsp_execute_rankmath_delete_schema',
+			'capability' => 'edit_posts',
+			'enable_key' => 'wsp/rankmath-delete-schema',
+		) );
+	}
 	if ( class_exists( 'WooCommerce' ) ) {
 		WSP_MCP_Server::register_tool( 'wsp_woo_get_products', array(
 			'description' => __( 'List products with keyword search, status and missing-image filters and pagination, newest first. Each row shows whether a featured image is set. "total" is the full count of matching products; when "has_more" is true, call again with "next_page" (or "next_offset") to get the rest.', 'wsp-mcp-ai-agents-connector' ),
