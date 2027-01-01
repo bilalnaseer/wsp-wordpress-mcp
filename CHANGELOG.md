@@ -11,6 +11,27 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## [3.0.6] — 2027-01-01
+
+### Security
+- **`wsp_uae_builder_build` / `wsp_uae_builder_undo` had no object-level check** — any user with `edit_posts` (a Contributor) could overwrite or revert another user's page. Both now run `wsp_mcp_guard_edit_post()`.
+
+### Added
+- **WooCommerce product fields** (#91): create, update and create-variation accept weight, dimensions, shipping class, stock management, backorders, low stock amount, sale dates, tax status/class, virtual, downloadable and menu order; products also accept sold individually, purchase note, reviews allowed, upsells and cross-sells. `wsp_woo_get_product` returns all of them plus slug, categories, tags, brands and attributes.
+- **Brand tools** (#91): `wsp_woo_create_product_brand`, `wsp_woo_update_product_brand`, `wsp_woo_delete_product_brand`.
+- **Rank Math `canonical_url` and `robots`** (#91), gated by Rank Math's advanced capability. The SEO score can't be recalculated server-side.
+- French (fr_FR) translation of the admin screens, tool descriptions and tool messages (#93, by @thierry-laval).
+
+### Fixed
+- Removed the catch-all that translated every `message`/`error`/`hint`/… value in tool results: it also translated stored site content (an ACF value "Settings" came back as "Paramètres"). Messages are now translated where they are written.
+- Translation calls use literal strings with translator comments and numbered placeholders (Plugin Check: 195 i18n errors from #93 → 0).
+- Ten error messages showed `%1` instead of their values (format strings in double quotes).
+- Missing and half-English French strings.
+- `wsp_woo_update_product` stored an unknown `stock_status` as `instock`; it is now refused.
+- PHP fatal errors during a tool call report the PHP message again.
+- WPForms tools refused administrators: `wpforms_*` capabilities are now checked with `wpforms_current_user_can()`.
+- `wsp_acf_duplicate_field` failed with "Illegal offset type"; `wsp_acf_create_field` with a parent key left the field outside its group.
+
 ## [3.0.5] — 2026-12-28
 
 ### Added

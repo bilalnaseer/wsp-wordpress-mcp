@@ -51,7 +51,7 @@ function wsp_execute_woo_get_settings( $input ) {
 		return $e;
 	}
 	$group = wsp_woo_settings_group_arg( $input );
-	if ( ! $group ) return wsp_woo_fail( 'group is required. One of: ' . implode( ', ', wsp_woo_settings_groups() ) . '.' );
+	if ( ! $group ) return wsp_woo_fail( sprintf( /* translators: 1: wsp woo settings groups. */ __( 'group is required. One of: %s.', 'wsp-mcp-ai-agents-connector' ), implode( ', ', wsp_woo_settings_groups() ) ) );
 
 	$wanted = array();
 	foreach ( array( 'setting_id', 'setting_ids' ) as $k ) {
@@ -84,7 +84,7 @@ function wsp_execute_woo_get_settings( $input ) {
 		$out[] = $row;
 	}
 	if ( $wanted && ! $out ) {
-		return wsp_woo_fail( "None of the requested setting ids exist in group '{$group}': " . implode( ', ', $wanted ) . '.' );
+		return wsp_woo_fail( sprintf( /* translators: 1: group, 2: wanted. */ __( 'None of the requested setting ids exist in group \'%1$s\': %2$s.', 'wsp-mcp-ai-agents-connector' ), $group, implode( ', ', $wanted ) ) );
 	}
 
 	$data = array( 'group' => $group, 'settings' => $out, 'total' => count( $out ) );
@@ -110,8 +110,8 @@ function wsp_execute_woo_update_settings( $input ) {
 		return $e;
 	}
 	$group = wsp_woo_settings_group_arg( $input );
-	if ( ! $group ) return wsp_woo_fail( 'group is required. One of: ' . implode( ', ', wsp_woo_settings_groups() ) . '.' );
-	if ( empty( $input['settings'] ) || ! is_array( $input['settings'] ) ) return wsp_woo_fail( 'settings must be a non-empty object of option id => value.' );
+	if ( ! $group ) return wsp_woo_fail( sprintf( /* translators: 1: wsp woo settings groups. */ __( 'group is required. One of: %s.', 'wsp-mcp-ai-agents-connector' ), implode( ', ', wsp_woo_settings_groups() ) ) );
+	if ( empty( $input['settings'] ) || ! is_array( $input['settings'] ) ) return wsp_woo_fail( __( 'settings must be a non-empty object of option id => value.', 'wsp-mcp-ai-agents-connector' ) );
 
 	$known = wsp_woo_rest( 'GET', 'settings/' . $group );
 	if ( is_wp_error( $known ) ) return wsp_woo_fail( $known->get_error_message() );
@@ -149,7 +149,7 @@ function wsp_execute_woo_update_settings( $input ) {
 	}
 
 	if ( empty( $updated ) && ! empty( $errors ) ) {
-		return wsp_woo_fail( 'No settings were updated: ' . wp_json_encode( $errors ) );
+		return wsp_woo_fail( sprintf( /* translators: 1: errors. */ __( 'No settings were updated: %s', 'wsp-mcp-ai-agents-connector' ), wp_json_encode( $errors ) ) );
 	}
 	$data = array( 'group' => $group, 'updated' => $updated );
 	if ( $errors ) $data['errors'] = $errors;
@@ -206,7 +206,7 @@ function wsp_execute_woo_create_tax_rate( $input ) {
 	if ( $e ) {
 		return $e;
 	}
-	if ( ! isset( $input['rate'] ) ) return wsp_woo_fail( 'rate is required.' );
+	if ( ! isset( $input['rate'] ) ) return wsp_woo_fail( __( 'rate is required.', 'wsp-mcp-ai-agents-connector' ) );
 	$p = wsp_woo_tax_rate_params( $input );
 	if ( is_string( $p ) ) return wsp_woo_fail( $p );
 	$res = wsp_woo_rest( 'POST', 'taxes', $p );
@@ -220,10 +220,10 @@ function wsp_execute_woo_update_tax_rate( $input ) {
 		return $e;
 	}
 	$id = isset( $input['id'] ) ? intval( $input['id'] ) : 0;
-	if ( ! $id ) return wsp_woo_fail( 'id is required.' );
+	if ( ! $id ) return wsp_woo_fail( __( 'id is required.', 'wsp-mcp-ai-agents-connector' ) );
 	$p = wsp_woo_tax_rate_params( $input );
 	if ( is_string( $p ) ) return wsp_woo_fail( $p );
-	if ( empty( $p ) ) return wsp_woo_fail( 'No fields to update provided.' );
+	if ( empty( $p ) ) return wsp_woo_fail( __( 'No fields to update provided.', 'wsp-mcp-ai-agents-connector' ) );
 	$res = wsp_woo_rest( 'PUT', 'taxes/' . $id, $p );
 	if ( is_wp_error( $res ) ) return wsp_woo_fail( $res->get_error_message() );
 	return wsp_woo_ok( wsp_woo_tax_rate_row( $res ) );
@@ -235,8 +235,8 @@ function wsp_execute_woo_delete_tax_rate( $input ) {
 		return $e;
 	}
 	$id = isset( $input['id'] ) ? intval( $input['id'] ) : 0;
-	if ( ! $id ) return wsp_woo_fail( 'id is required.' );
-	if ( ! wsp_woo_flag( $input, 'force' ) ) return wsp_woo_fail( 'Tax rates cannot be trashed. Pass force=true to delete it permanently.' );
+	if ( ! $id ) return wsp_woo_fail( __( 'id is required.', 'wsp-mcp-ai-agents-connector' ) );
+	if ( ! wsp_woo_flag( $input, 'force' ) ) return wsp_woo_fail( __( 'Tax rates cannot be trashed. Pass force=true to delete it permanently.', 'wsp-mcp-ai-agents-connector' ) );
 	$res = wsp_woo_rest( 'DELETE', 'taxes/' . $id, array( 'force' => true ) );
 	if ( is_wp_error( $res ) ) return wsp_woo_fail( $res->get_error_message() );
 	return wsp_woo_ok( array( 'id' => $id, 'name' => isset( $res['name'] ) ? $res['name'] : '', 'trashed' => false, 'permanent' => true, 'result' => 'permanently_deleted' ) );
@@ -330,7 +330,7 @@ function wsp_execute_woo_create_shipping_zone( $input ) {
 	if ( $e ) {
 		return $e;
 	}
-	if ( empty( $input['name'] ) ) return wsp_woo_fail( 'name is required.' );
+	if ( empty( $input['name'] ) ) return wsp_woo_fail( __( 'name is required.', 'wsp-mcp-ai-agents-connector' ) );
 	$locations = array();
 	if ( ! empty( $input['locations'] ) ) {
 		$locations = wsp_woo_parse_zone_locations( $input['locations'] );
@@ -352,25 +352,25 @@ function wsp_execute_woo_update_shipping_zone( $input ) {
 	if ( $e ) {
 		return $e;
 	}
-	if ( ! isset( $input['id'] ) ) return wsp_woo_fail( 'id is required.' );
+	if ( ! isset( $input['id'] ) ) return wsp_woo_fail( __( 'id is required.', 'wsp-mcp-ai-agents-connector' ) );
 	$id = intval( $input['id'] );
-	if ( 0 === $id ) return wsp_woo_fail( 'Zone 0 ("Locations not covered by your other zones") cannot be edited. Manage its methods with the shipping method tools instead.' );
+	if ( 0 === $id ) return wsp_woo_fail( __( 'Zone 0 ("Locations not covered by your other zones") cannot be edited. Manage its methods with the shipping method tools instead.', 'wsp-mcp-ai-agents-connector' ) );
 	$zone = wsp_woo_rest( 'GET', 'shipping/zones/' . $id );
-	if ( is_wp_error( $zone ) ) return wsp_woo_fail( 'Shipping zone not found.' );
+	if ( is_wp_error( $zone ) ) return wsp_woo_fail( __( 'Shipping zone not found.', 'wsp-mcp-ai-agents-connector' ) );
 
 	$p = array();
 	if ( isset( $input['name'] ) ) {
 		$p['name'] = sanitize_text_field( wp_unslash( $input['name'] ) );
-		if ( '' === $p['name'] ) return wsp_woo_fail( 'name cannot be empty.' );
+		if ( '' === $p['name'] ) return wsp_woo_fail( __( 'name cannot be empty.', 'wsp-mcp-ai-agents-connector' ) );
 	}
 	if ( isset( $input['order'] ) ) $p['order'] = intval( $input['order'] );
 	$locations = null;
 	if ( isset( $input['locations'] ) ) {
-		if ( ! is_array( $input['locations'] ) ) return wsp_woo_fail( 'locations must be an array of {code, type}.' );
+		if ( ! is_array( $input['locations'] ) ) return wsp_woo_fail( __( 'locations must be an array of {code, type}.', 'wsp-mcp-ai-agents-connector' ) );
 		$locations = wsp_woo_parse_zone_locations( $input['locations'] );
 		if ( is_string( $locations ) ) return wsp_woo_fail( $locations );
 	}
-	if ( empty( $p ) && null === $locations ) return wsp_woo_fail( 'No fields to update provided.' );
+	if ( empty( $p ) && null === $locations ) return wsp_woo_fail( __( 'No fields to update provided.', 'wsp-mcp-ai-agents-connector' ) );
 
 	if ( $p ) {
 		$zone = wsp_woo_rest( 'PUT', 'shipping/zones/' . $id, $p );
@@ -394,11 +394,11 @@ function wsp_execute_woo_delete_shipping_zone( $input ) {
 	if ( $e ) {
 		return $e;
 	}
-	if ( ! isset( $input['id'] ) ) return wsp_woo_fail( 'id is required.' );
+	if ( ! isset( $input['id'] ) ) return wsp_woo_fail( __( 'id is required.', 'wsp-mcp-ai-agents-connector' ) );
 	$id = intval( $input['id'] );
-	if ( 0 === $id ) return wsp_woo_fail( 'Zone 0 ("Locations not covered by your other zones") cannot be deleted.' );
+	if ( 0 === $id ) return wsp_woo_fail( __( 'Zone 0 ("Locations not covered by your other zones") cannot be deleted.', 'wsp-mcp-ai-agents-connector' ) );
 	$zone = wsp_woo_rest( 'GET', 'shipping/zones/' . $id );
-	if ( is_wp_error( $zone ) ) return wsp_woo_fail( 'Shipping zone not found.' );
+	if ( is_wp_error( $zone ) ) return wsp_woo_fail( __( 'Shipping zone not found.', 'wsp-mcp-ai-agents-connector' ) );
 	$methods = wsp_woo_rest( 'GET', "shipping/zones/{$id}/methods" );
 	$count   = is_wp_error( $methods ) ? 0 : count( $methods );
 	$res     = wsp_woo_rest( 'DELETE', 'shipping/zones/' . $id, array( 'force' => true ) );
@@ -411,7 +411,7 @@ function wsp_execute_woo_get_shipping_methods( $input ) {
 	if ( $e ) {
 		return $e;
 	}
-	if ( ! isset( $input['zone_id'] ) ) return wsp_woo_fail( 'zone_id is required (0 = "Locations not covered by your other zones").' );
+	if ( ! isset( $input['zone_id'] ) ) return wsp_woo_fail( __( 'zone_id is required (0 = "Locations not covered by your other zones").', 'wsp-mcp-ai-agents-connector' ) );
 	$zid = intval( $input['zone_id'] );
 	$res = wsp_woo_rest( 'GET', "shipping/zones/{$zid}/methods" );
 	if ( is_wp_error( $res ) ) return wsp_woo_fail( $res->get_error_message() );
@@ -433,11 +433,11 @@ function wsp_execute_woo_add_shipping_method( $input ) {
 	if ( $e ) {
 		return $e;
 	}
-	if ( ! isset( $input['zone_id'] ) || empty( $input['method_id'] ) ) return wsp_woo_fail( 'zone_id and method_id are required.' );
+	if ( ! isset( $input['zone_id'] ) || empty( $input['method_id'] ) ) return wsp_woo_fail( __( 'zone_id and method_id are required.', 'wsp-mcp-ai-agents-connector' ) );
 	$zid    = intval( $input['zone_id'] );
 	$method = sanitize_key( $input['method_id'] );
 	$avail  = array_keys( WC()->shipping()->get_shipping_methods() );
-	if ( ! in_array( $method, $avail, true ) ) return wsp_woo_fail( 'Unknown method_id. Available: ' . implode( ', ', $avail ) . '.' );
+	if ( ! in_array( $method, $avail, true ) ) return wsp_woo_fail( sprintf( /* translators: 1: avail. */ __( 'Unknown method_id. Available: %s.', 'wsp-mcp-ai-agents-connector' ), implode( ', ', $avail ) ) );
 	$settings = wsp_woo_method_settings( $input );
 	if ( is_string( $settings ) ) return wsp_woo_fail( $settings );
 
@@ -450,7 +450,7 @@ function wsp_execute_woo_add_shipping_method( $input ) {
 		if ( isset( $input['enabled'] ) ) $p['enabled'] = filter_var( $input['enabled'], FILTER_VALIDATE_BOOLEAN );
 		$updated = wsp_woo_rest( 'PUT', "shipping/zones/{$zid}/methods/{$iid}", $p );
 		if ( is_wp_error( $updated ) ) {
-			return wsp_woo_fail( "Method was added (instance_id {$iid}) but settings failed: " . $updated->get_error_message() );
+			return wsp_woo_fail( sprintf( /* translators: 1: iid, 2: updated get error message. */ __( 'Method was added (instance_id %1$s) but settings failed: %2$s', 'wsp-mcp-ai-agents-connector' ), $iid, $updated->get_error_message() ) );
 		}
 		$created = $updated;
 	}
@@ -462,7 +462,7 @@ function wsp_execute_woo_update_shipping_method( $input ) {
 	if ( $e ) {
 		return $e;
 	}
-	if ( ! isset( $input['zone_id'] ) || empty( $input['instance_id'] ) ) return wsp_woo_fail( 'zone_id and instance_id are required.' );
+	if ( ! isset( $input['zone_id'] ) || empty( $input['instance_id'] ) ) return wsp_woo_fail( __( 'zone_id and instance_id are required.', 'wsp-mcp-ai-agents-connector' ) );
 	$zid = intval( $input['zone_id'] );
 	$iid = intval( $input['instance_id'] );
 	$p   = array();
@@ -471,7 +471,7 @@ function wsp_execute_woo_update_shipping_method( $input ) {
 	if ( $settings ) $p['settings'] = $settings;
 	if ( isset( $input['enabled'] ) ) $p['enabled'] = filter_var( $input['enabled'], FILTER_VALIDATE_BOOLEAN );
 	if ( isset( $input['order'] ) )   $p['order']   = intval( $input['order'] );
-	if ( empty( $p ) ) return wsp_woo_fail( 'No fields to update provided.' );
+	if ( empty( $p ) ) return wsp_woo_fail( __( 'No fields to update provided.', 'wsp-mcp-ai-agents-connector' ) );
 	$res = wsp_woo_rest( 'PUT', "shipping/zones/{$zid}/methods/{$iid}", $p );
 	if ( is_wp_error( $res ) ) return wsp_woo_fail( $res->get_error_message() );
 	return wsp_woo_ok( array( 'zone_id' => $zid, 'method' => wsp_woo_shipping_method_row( $res ) ) );
@@ -482,8 +482,8 @@ function wsp_execute_woo_delete_shipping_method( $input ) {
 	if ( $e ) {
 		return $e;
 	}
-	if ( ! isset( $input['zone_id'] ) || empty( $input['instance_id'] ) ) return wsp_woo_fail( 'zone_id and instance_id are required.' );
-	if ( ! wsp_woo_flag( $input, 'force' ) ) return wsp_woo_fail( 'Shipping methods cannot be trashed. Pass force=true to delete it permanently.' );
+	if ( ! isset( $input['zone_id'] ) || empty( $input['instance_id'] ) ) return wsp_woo_fail( __( 'zone_id and instance_id are required.', 'wsp-mcp-ai-agents-connector' ) );
+	if ( ! wsp_woo_flag( $input, 'force' ) ) return wsp_woo_fail( __( 'Shipping methods cannot be trashed. Pass force=true to delete it permanently.', 'wsp-mcp-ai-agents-connector' ) );
 	$zid = intval( $input['zone_id'] );
 	$iid = intval( $input['instance_id'] );
 	$res = wsp_woo_rest( 'DELETE', "shipping/zones/{$zid}/methods/{$iid}", array( 'force' => true ) );
@@ -531,13 +531,13 @@ function wsp_execute_woo_update_payment_gateway( $input ) {
 		return $e;
 	}
 	$id = isset( $input['id'] ) ? sanitize_key( $input['id'] ) : '';
-	if ( '' === $id ) return wsp_woo_fail( 'id is required (e.g. bacs, cheque, cod, stripe).' );
+	if ( '' === $id ) return wsp_woo_fail( __( 'id is required (e.g. bacs, cheque, cod, stripe).', 'wsp-mcp-ai-agents-connector' ) );
 	$p = array();
 	if ( isset( $input['enabled'] ) )     $p['enabled']     = filter_var( $input['enabled'], FILTER_VALIDATE_BOOLEAN );
 	if ( isset( $input['title'] ) )       $p['title']       = sanitize_text_field( wp_unslash( $input['title'] ) );
 	if ( isset( $input['description'] ) ) $p['description'] = wp_kses_post( wp_unslash( $input['description'] ) );
 	if ( isset( $input['settings'] ) ) {
-		if ( ! is_array( $input['settings'] ) ) return wsp_woo_fail( 'settings must be an object of key => value.' );
+		if ( ! is_array( $input['settings'] ) ) return wsp_woo_fail( __( 'settings must be an object of key => value.', 'wsp-mcp-ai-agents-connector' ) );
 		$settings = array();
 		foreach ( $input['settings'] as $k => $v ) {
 			if ( ! is_scalar( $v ) || WSP_WOO_SECRET_MASK === $v ) continue; // never write a masked placeholder back
@@ -545,7 +545,7 @@ function wsp_execute_woo_update_payment_gateway( $input ) {
 		}
 		if ( $settings ) $p['settings'] = $settings;
 	}
-	if ( empty( $p ) ) return wsp_woo_fail( 'No fields to update provided.' );
+	if ( empty( $p ) ) return wsp_woo_fail( __( 'No fields to update provided.', 'wsp-mcp-ai-agents-connector' ) );
 	$res = wsp_woo_rest( 'PUT', 'payment_gateways/' . $id, $p );
 	if ( is_wp_error( $res ) ) return wsp_woo_fail( $res->get_error_message() );
 	return wsp_woo_ok( wsp_woo_gateway_row( $res ) );

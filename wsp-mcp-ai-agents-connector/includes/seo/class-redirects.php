@@ -174,37 +174,37 @@ class WSP_MCP_Redirects {
 	public static function validate_source( $raw ) {
 		$raw = is_string( $raw ) ? trim( $raw ) : '';
 		if ( '' === $raw ) {
-			return new WP_Error( 'missing_param', 'source is required.' );
+			return new WP_Error( 'missing_param', __( 'source is required.', 'wsp-mcp-ai-agents-connector' ) );
 		}
 		if ( preg_match( '/[\x00-\x1F\x7F]/', $raw ) ) {
-			return new WP_Error( 'invalid_source', 'source contains control characters.' );
+			return new WP_Error( 'invalid_source', __( 'source contains control characters.', 'wsp-mcp-ai-agents-connector' ) );
 		}
 		if ( preg_match( '#^[a-z][a-z0-9+.-]*://#i', $raw ) ) {
 			$p = wp_parse_url( $raw );
 			if ( empty( $p['host'] ) || 0 !== strcasecmp( $p['host'], (string) wp_parse_url( home_url(), PHP_URL_HOST ) ) ) {
-				return new WP_Error( 'invalid_source', 'source must be a path on this site (e.g. /old-page).' );
+				return new WP_Error( 'invalid_source', __( 'source must be a path on this site (e.g. /old-page).', 'wsp-mcp-ai-agents-connector' ) );
 			}
 			$raw = isset( $p['path'] ) ? $p['path'] : '/';
 			if ( ! empty( $p['query'] ) ) {
-				return new WP_Error( 'invalid_source', 'Query strings are not supported in source; redirects match on the path only.' );
+				return new WP_Error( 'invalid_source', __( 'Query strings are not supported in source; redirects match on the path only.', 'wsp-mcp-ai-agents-connector' ) );
 			}
 		} elseif ( 0 !== strpos( $raw, '/' ) ) {
-			return new WP_Error( 'invalid_source', 'source must start with "/" (e.g. /old-page).' );
+			return new WP_Error( 'invalid_source', __( 'source must start with "/" (e.g. /old-page).', 'wsp-mcp-ai-agents-connector' ) );
 		} elseif ( false !== strpos( $raw, '?' ) ) {
-			return new WP_Error( 'invalid_source', 'Query strings are not supported in source; redirects match on the path only.' );
+			return new WP_Error( 'invalid_source', __( 'Query strings are not supported in source; redirects match on the path only.', 'wsp-mcp-ai-agents-connector' ) );
 		}
 		$raw = (string) strtok( $raw, '#' );
 		$path = self::normalize_path( rawurldecode( $raw ) );
 		if ( '/' === $path ) {
-			return new WP_Error( 'invalid_source', 'The home page cannot be a redirect source.' );
+			return new WP_Error( 'invalid_source', __( 'The home page cannot be a redirect source.', 'wsp-mcp-ai-agents-connector' ) );
 		}
 		if ( strlen( $path ) > self::MAX_PATH_CHARS ) {
-			return new WP_Error( 'invalid_source', sprintf( __( 'source is longer than %s characters.', 'wsp-mcp-ai-agents-connector' ), self::MAX_PATH_CHARS ) );
+			return new WP_Error( 'invalid_source', sprintf( /* translators: 1: value. */ __( 'source is longer than %s characters.', 'wsp-mcp-ai-agents-connector' ), self::MAX_PATH_CHARS ) );
 		}
 		$lower = strtolower( $path );
 		foreach ( self::protected_prefixes() as $prefix ) {
 			if ( $lower === $prefix || 0 === strpos( $lower, $prefix . '/' ) ) {
-				return new WP_Error( 'protected_source', sprintf( __( 'Redirects from %s are not allowed (it would break admin login or the API).', 'wsp-mcp-ai-agents-connector' ), esc_html( $prefix ) ) );
+				return new WP_Error( 'protected_source', sprintf( /* translators: 1: value. */ __( 'Redirects from %s are not allowed (it would break admin login or the API).', 'wsp-mcp-ai-agents-connector' ), esc_html( $prefix ) ) );
 			}
 		}
 		return $path;
@@ -220,29 +220,29 @@ class WSP_MCP_Redirects {
 	public static function validate_destination( $raw, $allow_external ) {
 		$raw = is_string( $raw ) ? trim( $raw ) : '';
 		if ( '' === $raw ) {
-			return new WP_Error( 'missing_param', 'destination is required.' );
+			return new WP_Error( 'missing_param', __( 'destination is required.', 'wsp-mcp-ai-agents-connector' ) );
 		}
 		if ( preg_match( '/[\x00-\x1F\x7F\\\\\s]/', $raw ) || strlen( $raw ) > 2000 ) {
-			return new WP_Error( 'invalid_destination', 'destination contains spaces, backslashes or control characters, or is too long (max 2000).' );
+			return new WP_Error( 'invalid_destination', __( 'destination contains spaces, backslashes or control characters, or is too long (max 2000).', 'wsp-mcp-ai-agents-connector' ) );
 		}
 		// Internal path. "//host" and "/\host" are protocol-relative tricks, not paths.
 		if ( 0 === strpos( $raw, '/' ) ) {
 			if ( 0 === strpos( $raw, '//' ) ) {
-				return new WP_Error( 'invalid_destination', 'Protocol-relative destinations (//host) are not allowed. Use a /path or a full http(s) URL.' );
+				return new WP_Error( 'invalid_destination', __( 'Protocol-relative destinations (//host) are not allowed. Use a /path or a full http(s) URL.', 'wsp-mcp-ai-agents-connector' ) );
 			}
 			return array( 'destination' => $raw, 'external' => false );
 		}
 		$p = wp_parse_url( $raw );
 		if ( empty( $p['scheme'] ) || ! in_array( strtolower( $p['scheme'] ), array( 'http', 'https' ), true ) || empty( $p['host'] ) ) {
-			return new WP_Error( 'invalid_destination', 'destination must be a /path on this site or a full http(s) URL.' );
+			return new WP_Error( 'invalid_destination', __( 'destination must be a /path on this site or a full http(s) URL.', 'wsp-mcp-ai-agents-connector' ) );
 		}
 		if ( isset( $p['user'] ) || isset( $p['pass'] ) ) {
-			return new WP_Error( 'invalid_destination', 'destination must not contain credentials.' );
+			return new WP_Error( 'invalid_destination', __( 'destination must not contain credentials.', 'wsp-mcp-ai-agents-connector' ) );
 		}
 		$home_host = strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
 		$external  = ( strtolower( $p['host'] ) !== $home_host );
 		if ( $external && ! $allow_external ) {
-			return new WP_Error( 'external_not_allowed', sprintf( __( 'destination points to another domain (%s). Pass allow_external=true if that is intended.', 'wsp-mcp-ai-agents-connector' ), esc_html( $p['host'] ) ) );
+			return new WP_Error( 'external_not_allowed', sprintf( /* translators: 1: value. */ __( 'destination points to another domain (%s). Pass allow_external=true if that is intended.', 'wsp-mcp-ai-agents-connector' ), esc_html( $p['host'] ) ) );
 		}
 		return array( 'destination' => esc_url_raw( $raw ), 'external' => $external );
 	}

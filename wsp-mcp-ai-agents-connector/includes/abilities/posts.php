@@ -50,8 +50,8 @@ function wsp_execute_get_posts( $input ) {
 function wsp_execute_get_post( $input ) {
     $id   = isset( $input['id'] ) ? intval( $input['id'] ) : 0;
     $post = $id ? get_post( $id ) : null;
-    if ( ! $post || 'post' !== $post->post_type ) return new WP_Error( 'not_found', 'Post not found.' );
-    if ( ! current_user_can( 'read_post', $id ) ) return new WP_Error( 'forbidden', sprintf( __( 'You do not have permission to read object %s.', 'wsp-mcp-ai-agents-connector' ), $id ) );
+    if ( ! $post || 'post' !== $post->post_type ) return new WP_Error( 'not_found', __( 'Post not found.', 'wsp-mcp-ai-agents-connector' ) );
+    if ( ! current_user_can( 'read_post', $id ) ) return new WP_Error( 'forbidden', sprintf( /* translators: 1: value. */ __( 'You do not have permission to read object %s.', 'wsp-mcp-ai-agents-connector' ), $id ) );
     // Wrapped in { success, data } (issue #73): ChatGPT showed an empty {} when the tool text was a
     // JSON object with a top-level "content" key, which collides with the MCP result's own "content".
     $data = array(
@@ -112,6 +112,6 @@ function wsp_execute_delete_post( $input ) {
     if ( is_wp_error( $post ) ) return $post;
     $id = $post->ID;
     return wp_trash_post( $id )
-        ? array( 'success' => true,  'message' => "Post {$id} moved to trash." )
-        : array( 'success' => false, 'error'   => 'Could not trash post.' );
+        ? array( 'success' => true,  'message' => sprintf( /* translators: 1: id. */ __( 'Post %s moved to trash.', 'wsp-mcp-ai-agents-connector' ), $id ) )
+        : array( 'success' => false, 'error'   => __( 'Could not trash post.', 'wsp-mcp-ai-agents-connector' ) );
 }

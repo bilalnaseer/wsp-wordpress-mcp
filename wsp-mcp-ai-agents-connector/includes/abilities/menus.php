@@ -45,9 +45,9 @@ function wsp_menu_item_to_array( $item ) {
 }
 
 function wsp_execute_get_menu_items( $input ) {
-	if ( empty( $input['menu'] ) ) return array( 'success' => false, 'error' => 'menu is required.' );
+	if ( empty( $input['menu'] ) ) return array( 'success' => false, 'error' => __( 'menu is required.', 'wsp-mcp-ai-agents-connector' ) );
 	$menu = wp_get_nav_menu_object( $input['menu'] ); // accepts id, slug, or name
-	if ( ! $menu ) return array( 'success' => false, 'error' => 'Menu not found.' );
+	if ( ! $menu ) return array( 'success' => false, 'error' => __( 'Menu not found.', 'wsp-mcp-ai-agents-connector' ) );
 	$items  = wp_get_nav_menu_items( $menu->term_id );
 	$result = array();
 	foreach ( (array) $items as $item ) $result[] = wsp_menu_item_to_array( $item );
@@ -55,7 +55,7 @@ function wsp_execute_get_menu_items( $input ) {
 }
 
 function wsp_execute_create_menu( $input ) {
-	if ( empty( $input['name'] ) ) return array( 'success' => false, 'error' => 'name is required.' );
+	if ( empty( $input['name'] ) ) return array( 'success' => false, 'error' => __( 'name is required.', 'wsp-mcp-ai-agents-connector' ) );
 	$name = sanitize_text_field( wp_unslash( $input['name'] ) );
 	$id   = wp_create_nav_menu( $name );
 	if ( is_wp_error( $id ) ) return array( 'success' => false, 'error' => $id->get_error_message() );
@@ -63,20 +63,20 @@ function wsp_execute_create_menu( $input ) {
 }
 
 function wsp_execute_delete_menu( $input ) {
-	if ( empty( $input['menu'] ) ) return array( 'success' => false, 'error' => 'menu is required.' );
+	if ( empty( $input['menu'] ) ) return array( 'success' => false, 'error' => __( 'menu is required.', 'wsp-mcp-ai-agents-connector' ) );
 	$menu = wp_get_nav_menu_object( $input['menu'] );
-	if ( ! $menu ) return array( 'success' => false, 'error' => 'Menu not found.' );
+	if ( ! $menu ) return array( 'success' => false, 'error' => __( 'Menu not found.', 'wsp-mcp-ai-agents-connector' ) );
 	$ok = wp_delete_nav_menu( $menu->term_id );
 	if ( is_wp_error( $ok ) || ! $ok ) {
-		return array( 'success' => false, 'error' => is_wp_error( $ok ) ? $ok->get_error_message() : 'Delete failed.' );
+		return array( 'success' => false, 'error' => is_wp_error( $ok ) ? $ok->get_error_message() : __( 'Delete failed.', 'wsp-mcp-ai-agents-connector' ) );
 	}
 	return array( 'success' => true, 'id' => $menu->term_id );
 }
 
 function wsp_execute_add_menu_item( $input ) {
-	if ( empty( $input['menu'] ) ) return array( 'success' => false, 'error' => 'menu is required.' );
+	if ( empty( $input['menu'] ) ) return array( 'success' => false, 'error' => __( 'menu is required.', 'wsp-mcp-ai-agents-connector' ) );
 	$menu = wp_get_nav_menu_object( $input['menu'] );
-	if ( ! $menu ) return array( 'success' => false, 'error' => 'Menu not found.' );
+	if ( ! $menu ) return array( 'success' => false, 'error' => __( 'Menu not found.', 'wsp-mcp-ai-agents-connector' ) );
 
 	$type = isset( $input['type'] ) ? sanitize_key( $input['type'] ) : 'custom';
 	$args = array( 'menu-item-status' => 'publish' );
@@ -85,7 +85,7 @@ function wsp_execute_add_menu_item( $input ) {
 
 	if ( 'custom' === $type ) {
 		if ( empty( $input['url'] ) || empty( $input['title'] ) ) {
-			return array( 'success' => false, 'error' => 'url and title are required for a custom link.' );
+			return array( 'success' => false, 'error' => __( 'url and title are required for a custom link.', 'wsp-mcp-ai-agents-connector' ) );
 		}
 		$args['menu-item-type']  = 'custom';
 		$args['menu-item-title'] = sanitize_text_field( wp_unslash( $input['title'] ) );
@@ -93,7 +93,7 @@ function wsp_execute_add_menu_item( $input ) {
 	} elseif ( in_array( $type, array( 'post', 'page' ), true ) ) {
 		$object_id = ! empty( $input['object_id'] ) ? intval( $input['object_id'] ) : 0;
 		$post      = $object_id ? get_post( $object_id ) : null;
-		if ( ! $post || $post->post_type !== $type ) return array( 'success' => false, 'error' => "object_id: {$type} not found." );
+		if ( ! $post || $post->post_type !== $type ) return array( 'success' => false, 'error' => sprintf( /* translators: 1: type. */ __( 'object_id: %s not found.', 'wsp-mcp-ai-agents-connector' ), $type ) );
 		$args['menu-item-type']      = 'post_type';
 		$args['menu-item-object']    = $post->post_type;
 		$args['menu-item-object-id'] = $post->ID;
@@ -101,13 +101,13 @@ function wsp_execute_add_menu_item( $input ) {
 	} elseif ( 'category' === $type ) {
 		$object_id = ! empty( $input['object_id'] ) ? intval( $input['object_id'] ) : 0;
 		$term      = $object_id ? get_term( $object_id, 'category' ) : null;
-		if ( ! $term || is_wp_error( $term ) ) return array( 'success' => false, 'error' => 'object_id: category not found.' );
+		if ( ! $term || is_wp_error( $term ) ) return array( 'success' => false, 'error' => __( 'object_id: category not found.', 'wsp-mcp-ai-agents-connector' ) );
 		$args['menu-item-type']      = 'taxonomy';
 		$args['menu-item-object']    = 'category';
 		$args['menu-item-object-id'] = $term->term_id;
 		if ( ! empty( $input['title'] ) ) $args['menu-item-title'] = sanitize_text_field( wp_unslash( $input['title'] ) );
 	} else {
-		return array( 'success' => false, 'error' => "type must be 'custom', 'post', 'page', or 'category'." );
+		return array( 'success' => false, 'error' => __( 'type must be \'custom\', \'post\', \'page\', or \'category\'.', 'wsp-mcp-ai-agents-connector' ) );
 	}
 
 	$item_id = wp_update_nav_menu_item( $menu->term_id, 0, $args );
@@ -116,13 +116,13 @@ function wsp_execute_add_menu_item( $input ) {
 }
 
 function wsp_execute_update_menu_item( $input ) {
-	if ( empty( $input['item_id'] ) ) return array( 'success' => false, 'error' => 'item_id is required.' );
+	if ( empty( $input['item_id'] ) ) return array( 'success' => false, 'error' => __( 'item_id is required.', 'wsp-mcp-ai-agents-connector' ) );
 	$item_id = intval( $input['item_id'] );
 	$post    = get_post( $item_id );
-	if ( ! $post || 'nav_menu_item' !== $post->post_type ) return array( 'success' => false, 'error' => 'Menu item not found.' );
+	if ( ! $post || 'nav_menu_item' !== $post->post_type ) return array( 'success' => false, 'error' => __( 'Menu item not found.', 'wsp-mcp-ai-agents-connector' ) );
 
 	$terms = wp_get_object_terms( $item_id, 'nav_menu' );
-	if ( is_wp_error( $terms ) || empty( $terms ) ) return array( 'success' => false, 'error' => 'Could not resolve parent menu.' );
+	if ( is_wp_error( $terms ) || empty( $terms ) ) return array( 'success' => false, 'error' => __( 'Could not resolve parent menu.', 'wsp-mcp-ai-agents-connector' ) );
 	$menu_id = $terms[0]->term_id;
 	$current = wp_setup_nav_menu_item( $post );
 
@@ -142,11 +142,11 @@ function wsp_execute_update_menu_item( $input ) {
 }
 
 function wsp_execute_delete_menu_item( $input ) {
-	if ( empty( $input['item_id'] ) ) return array( 'success' => false, 'error' => 'item_id is required.' );
+	if ( empty( $input['item_id'] ) ) return array( 'success' => false, 'error' => __( 'item_id is required.', 'wsp-mcp-ai-agents-connector' ) );
 	$item_id = intval( $input['item_id'] );
 	$post    = get_post( $item_id );
-	if ( ! $post || 'nav_menu_item' !== $post->post_type ) return array( 'success' => false, 'error' => 'Menu item not found.' );
-	if ( ! wp_delete_post( $item_id, true ) ) return array( 'success' => false, 'error' => 'Delete failed.' );
+	if ( ! $post || 'nav_menu_item' !== $post->post_type ) return array( 'success' => false, 'error' => __( 'Menu item not found.', 'wsp-mcp-ai-agents-connector' ) );
+	if ( ! wp_delete_post( $item_id, true ) ) return array( 'success' => false, 'error' => __( 'Delete failed.', 'wsp-mcp-ai-agents-connector' ) );
 	return array( 'success' => true, 'id' => $item_id );
 }
 
@@ -168,13 +168,13 @@ function wsp_execute_get_menu_locations( $input ) {
 }
 
 function wsp_execute_assign_menu_location( $input ) {
-	if ( empty( $input['location'] ) ) return array( 'success' => false, 'error' => 'location is required.' );
+	if ( empty( $input['location'] ) ) return array( 'success' => false, 'error' => __( 'location is required.', 'wsp-mcp-ai-agents-connector' ) );
 	$location   = sanitize_key( $input['location'] );
 	$registered = get_registered_nav_menus();
-	if ( ! isset( $registered[ $location ] ) ) return array( 'success' => false, 'error' => sprintf( __( 'Unknown theme location: %s', 'wsp-mcp-ai-agents-connector' ), $location ) );
+	if ( ! isset( $registered[ $location ] ) ) return array( 'success' => false, 'error' => sprintf( /* translators: 1: value. */ __( 'Unknown theme location: %s', 'wsp-mcp-ai-agents-connector' ), $location ) );
 
 	$menu_id = isset( $input['menu'] ) ? intval( $input['menu'] ) : 0;
-	if ( $menu_id && ! wp_get_nav_menu_object( $menu_id ) ) return array( 'success' => false, 'error' => 'Menu not found.' );
+	if ( $menu_id && ! wp_get_nav_menu_object( $menu_id ) ) return array( 'success' => false, 'error' => __( 'Menu not found.', 'wsp-mcp-ai-agents-connector' ) );
 
 	$locations = get_theme_mod( 'nav_menu_locations', array() );
 	if ( $menu_id ) {

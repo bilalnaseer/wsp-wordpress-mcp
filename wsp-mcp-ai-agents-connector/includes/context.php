@@ -152,7 +152,7 @@ function wsp_mcp_context_instructions() {
 function wsp_execute_get_site_context( $input ) {
 	$file = isset( $input['file'] ) ? sanitize_key( $input['file'] ) : 'all';
 	if ( ! in_array( $file, array( 'all', 'agents', 'changelog' ), true ) ) {
-		return new WP_Error( 'invalid_file', 'file must be one of: all, agents, changelog.' );
+		return new WP_Error( 'invalid_file', __( 'file must be one of: all, agents, changelog.', 'wsp-mcp-ai-agents-connector' ) );
 	}
 
 	$result = array();
@@ -185,19 +185,19 @@ function wsp_execute_get_site_context( $input ) {
 function wsp_execute_update_site_context( $input ) {
 	$file = isset( $input['file'] ) && is_string( $input['file'] ) ? sanitize_key( $input['file'] ) : '';
 	if ( ! in_array( $file, array( 'agents', 'changelog' ), true ) ) {
-		return new WP_Error( 'invalid_file', 'file must be one of: agents, changelog.' );
+		return new WP_Error( 'invalid_file', __( 'file must be one of: agents, changelog.', 'wsp-mcp-ai-agents-connector' ) );
 	}
 	if ( ! isset( $input['content'] ) || ! is_string( $input['content'] ) ) {
-		return new WP_Error( 'invalid_content', 'content (string) is required.' );
+		return new WP_Error( 'invalid_content', __( 'content (string) is required.', 'wsp-mcp-ai-agents-connector' ) );
 	}
 	$mode = isset( $input['mode'] ) && is_string( $input['mode'] ) ? sanitize_key( $input['mode'] ) : 'replace';
 	if ( ! in_array( $mode, array( 'replace', 'append', 'prepend' ), true ) ) {
-		return new WP_Error( 'invalid_mode', 'mode must be one of: replace, append, prepend.' );
+		return new WP_Error( 'invalid_mode', __( 'mode must be one of: replace, append, prepend.', 'wsp-mcp-ai-agents-connector' ) );
 	}
 
 	// Check the raw length first: the sanitizer would otherwise truncate silently.
 	if ( mb_strlen( $input['content'] ) > WSP_MCP_CONTEXT_MAX_CHARS ) {
-		return new WP_Error( 'too_large', sprintf( __( 'content is too long. The limit per document is %d characters. Nothing was saved.', 'wsp-mcp-ai-agents-connector' ), WSP_MCP_CONTEXT_MAX_CHARS ) );
+		return new WP_Error( 'too_large', sprintf( /* translators: 1: value. */ __( 'content is too long. The limit per document is %d characters. Nothing was saved.', 'wsp-mcp-ai-agents-connector' ), WSP_MCP_CONTEXT_MAX_CHARS ) );
 	}
 
 	// MCP arguments are decoded JSON, never slashed — no wp_unslash() here.
@@ -215,7 +215,7 @@ function wsp_execute_update_site_context( $input ) {
 	if ( $length > WSP_MCP_CONTEXT_MAX_CHARS ) {
 		return new WP_Error(
 			'too_large',
-			sprintf( 'Result would be %d characters. ', $length ) . $too_large
+			sprintf( /* translators: 1: length. */ __( 'Result would be %d characters. ', 'wsp-mcp-ai-agents-connector' ), $length ) . $too_large
 		);
 	}
 
@@ -236,7 +236,7 @@ function wsp_execute_update_site_context( $input ) {
 		'sha256'           => hash( 'sha256', $text ),
 		'context_enabled'  => wsp_mcp_context_is_enabled(),
 		'context_active'   => wsp_mcp_context_is_active(),
-		'note'             => 'wsp_get_site_context returns the new text immediately; the copy pushed on connect updates when agents reconnect.',
+		'note'             => __( 'wsp_get_site_context returns the new text immediately; the copy pushed on connect updates when agents reconnect.', 'wsp-mcp-ai-agents-connector' ),
 	);
 }
 

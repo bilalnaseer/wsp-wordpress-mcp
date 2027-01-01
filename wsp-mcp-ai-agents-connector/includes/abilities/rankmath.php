@@ -10,6 +10,8 @@ function wsp_rankmath_meta_key( $key ) {
         'title'         => 'rank_math_title',
         'description'   => 'rank_math_description',
         'focus_keyword' => 'rank_math_focus_keyword',
+        'canonical_url' => 'rank_math_canonical_url',
+        'robots'        => 'rank_math_robots',
     );
 
     return isset( $map[ $key ] ) ? $map[ $key ] : '';
@@ -33,7 +35,7 @@ function wsp_rankmath_set_meta( $post_id, $key, $value ) {
 
     // Rank Math treats missing meta as "use the global template",
     // so clearing a field should remove the row rather than store ''.
-    if ( '' === $value ) {
+    if ( '' === $value || array() === $value ) {
         delete_post_meta( $post_id, $meta_key );
         return;
     }
@@ -44,11 +46,11 @@ function wsp_rankmath_set_meta( $post_id, $key, $value ) {
 function wsp_rankmath_validate_post( $post_id ) {
     $post = get_post( $post_id );
     if ( ! $post ) {
-        return new WP_Error( 'post_not_found', 'Post not found.' );
+        return new WP_Error( 'post_not_found', __( 'Post not found.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     if ( ! current_user_can( 'edit_post', $post_id ) ) {
-        return new WP_Error( 'forbidden', 'You do not have permission to edit this post.' );
+        return new WP_Error( 'forbidden', __( 'You do not have permission to edit this post.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     return $post;
@@ -56,18 +58,18 @@ function wsp_rankmath_validate_post( $post_id ) {
 
 function wsp_rankmath_validate_term( $term_id, $taxonomy ) {
     if ( ! taxonomy_exists( $taxonomy ) ) {
-        return new WP_Error( 'invalid_taxonomy', sprintf( __( 'Taxonomy "%s" does not exist.', 'wsp-mcp-ai-agents-connector' ), $taxonomy ) );
+        return new WP_Error( 'invalid_taxonomy', sprintf( /* translators: 1: value. */ __( 'Taxonomy "%s" does not exist.', 'wsp-mcp-ai-agents-connector' ), $taxonomy ) );
     }
 
     $term = get_term( $term_id, $taxonomy );
     if ( ! $term || is_wp_error( $term ) ) {
-        return new WP_Error( 'term_not_found', 'Term not found.' );
+        return new WP_Error( 'term_not_found', __( 'Term not found.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $tax_obj = get_taxonomy( $taxonomy );
     $cap     = $tax_obj ? $tax_obj->cap->edit_terms : 'manage_categories';
     if ( ! current_user_can( $cap ) ) {
-        return new WP_Error( 'forbidden', 'You do not have permission to edit terms in this taxonomy.' );
+        return new WP_Error( 'forbidden', __( 'You do not have permission to edit terms in this taxonomy.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     return $term;
@@ -136,6 +138,8 @@ function wsp_rankmath_format_seo_data( $post ) {
         'focus_keyword'    => wsp_rankmath_get_meta( $post_id, 'focus_keyword' ),
         'seo_score'        => '' === $score ? null : intval( $score ),
         'url'              => get_permalink( $post_id ),
+        'canonical_url'    => wsp_rankmath_get_meta( $post_id, 'canonical_url' ),
+        'robots'           => array_values( array_filter( (array) get_post_meta( $post_id, 'rank_math_robots', true ) ) ),
     );
 }
 
@@ -150,7 +154,7 @@ function wsp_rankmath_format_seo_data( $post ) {
 function wsp_rankmath_input_post_id( $input ) {
     $post_id = intval( isset( $input['id'] ) ? $input['id'] : ( isset( $input['post_id'] ) ? $input['post_id'] : 0 ) );
     if ( $post_id < 1 ) {
-        return new WP_Error( 'missing_id', 'Provide "id": the post or product ID.' );
+        return new WP_Error( 'missing_id', __( 'Provide "id": the post or product ID.', 'wsp-mcp-ai-agents-connector' ) );
     }
     return $post_id;
 }
@@ -173,10 +177,10 @@ function wsp_execute_rankmath_bulk_get_seo( $input ) {
     $ids = array_values( array_unique( array_filter( array_map( 'absint', $ids ) ) ) );
 
     if ( ! $ids ) {
-        return new WP_Error( 'missing_ids', 'Provide "ids": an array of post or product IDs.' );
+        return new WP_Error( 'missing_ids', __( 'Provide "ids": an array of post or product IDs.', 'wsp-mcp-ai-agents-connector' ) );
     }
     if ( count( $ids ) > 100 ) {
-        return new WP_Error( 'too_many_ids', 'Send at most 100 IDs per call.' );
+        return new WP_Error( 'too_many_ids', __( 'Send at most 100 IDs per call.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $results = array();
@@ -184,7 +188,7 @@ function wsp_execute_rankmath_bulk_get_seo( $input ) {
     foreach ( $ids as $post_id ) {
         $post = wsp_rankmath_validate_post( $post_id );
         if ( is_wp_error( $post ) ) {
-            $errors[] = array( 'id' => $post_id, 'error' => __( $post->get_error_message(), 'wsp-mcp-ai-agents-connector' ) );
+            $errors[] = array( 'id' => $post_id, 'error' => $post->get_error_message() );
             continue;
         }
         $results[] = wsp_rankmath_format_seo_data( $post );
@@ -223,18 +227,18 @@ function wsp_execute_rankmath_seo_audit( $input ) {
     $post_type = ! empty( $input['post_type'] ) ? sanitize_key( $input['post_type'] ) : ( post_type_exists( 'product' ) ? 'product' : 'post' );
     $type      = get_post_type_object( $post_type );
     if ( ! $type || ! $type->public || 'attachment' === $post_type ) {
-        return new WP_Error( 'invalid_post_type', sprintf( __( 'Post type "%s" cannot be audited.', 'wsp-mcp-ai-agents-connector' ), $post_type ) );
+        return new WP_Error( 'invalid_post_type', sprintf( /* translators: 1: value. */ __( 'Post type "%s" cannot be audited.', 'wsp-mcp-ai-agents-connector' ), $post_type ) );
     }
 
     $status = ! empty( $input['status'] ) ? sanitize_key( $input['status'] ) : 'publish';
     if ( ! in_array( $status, array( 'publish', 'draft', 'pending', 'future', 'private' ), true ) ) {
-        return new WP_Error( 'invalid_status', 'Status must be publish, draft, pending, future or private.' );
+        return new WP_Error( 'invalid_status', __( 'Status must be publish, draft, pending, future or private.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     // A catalog-wide report covers other people's items, so require the matching type capabilities.
     if ( ! current_user_can( $type->cap->edit_others_posts ) || ! current_user_can( $type->cap->edit_published_posts )
         || ( 'private' === $status && ! current_user_can( $type->cap->edit_private_posts ) ) ) {
-        return new WP_Error( 'forbidden', 'You do not have permission to audit all items of this post type.' );
+        return new WP_Error( 'forbidden', __( 'You do not have permission to audit all items of this post type.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $all_fields = array( 'seo_title' => 'title', 'meta_description' => 'description', 'focus_keyword' => 'focus_keyword' );
@@ -312,6 +316,39 @@ function wsp_execute_rankmath_update_seo( $input ) {
 
     $updated = array();
 
+    // canonical_url and robots can remove a page from search results, so they follow Rank Math's
+    // own "advanced" capability and are validated before anything is written.
+    $advanced = array();
+    if ( isset( $input['canonical_url'] ) || isset( $input['robots'] ) ) {
+        if ( ! current_user_can( 'rank_math_onpage_advanced' ) && ! current_user_can( 'manage_options' ) ) {
+            return new WP_Error( 'forbidden', __( 'You do not have permission to change the canonical URL or robots settings.', 'wsp-mcp-ai-agents-connector' ) );
+        }
+    }
+    if ( isset( $input['canonical_url'] ) ) {
+        $raw = trim( (string) $input['canonical_url'] );
+        $url = esc_url_raw( $raw, array( 'http', 'https' ) );
+        if ( '' !== $raw && ( $url !== $raw || ! wp_parse_url( $url, PHP_URL_HOST ) ) ) {
+            return new WP_Error( 'invalid_url', __( 'canonical_url must be a full http(s) URL, or "" to clear it.', 'wsp-mcp-ai-agents-connector' ) );
+        }
+        $advanced['canonical_url'] = $url;
+    }
+    if ( isset( $input['robots'] ) ) {
+        $allowed = array( 'index', 'noindex', 'nofollow', 'noarchive', 'noimageindex', 'nosnippet' );
+        $robots  = is_array( $input['robots'] ) ? array_values( array_unique( array_map( 'sanitize_key', $input['robots'] ) ) ) : null;
+        if ( null === $robots || array_diff( $robots, $allowed ) || ! array_diff( array( 'index', 'noindex' ), $robots ) ) {
+            /* translators: 1: allowed values. */
+            return new WP_Error( 'invalid_robots', sprintf( __( 'robots must be a list of: %s (not both index and noindex). [] restores the default.', 'wsp-mcp-ai-agents-connector' ), implode( ', ', $allowed ) ) );
+        }
+        if ( $robots && ! array_intersect( array( 'index', 'noindex' ), $robots ) ) {
+            array_unshift( $robots, 'index' );
+        }
+        $advanced['robots'] = $robots;
+    }
+    foreach ( $advanced as $key => $value ) {
+        wsp_rankmath_set_meta( $post_id, $key, $value );
+        $updated[ $key ] = $value;
+    }
+
     if ( isset( $input['seo_title'] ) ) {
         $value = sanitize_text_field( wp_unslash( $input['seo_title'] ) );
         wsp_rankmath_set_meta( $post_id, 'title', $value );
@@ -331,7 +368,7 @@ function wsp_execute_rankmath_update_seo( $input ) {
     }
 
     if ( empty( $updated ) ) {
-        return new WP_Error( 'no_fields', 'Provide at least one of: seo_title, meta_description, focus_keyword.' );
+        return new WP_Error( 'no_fields', __( 'Provide at least one of: seo_title, meta_description, focus_keyword, canonical_url, robots.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     return array(
@@ -347,7 +384,7 @@ function wsp_execute_rankmath_get_term_seo( $input ) {
     $taxonomy = isset( $input['taxonomy'] ) ? sanitize_key( $input['taxonomy'] ) : '';
 
     if ( ! $taxonomy ) {
-        return new WP_Error( 'missing_taxonomy', 'Provide a taxonomy (e.g. product_cat, product_tag, product_brand).' );
+        return new WP_Error( 'missing_taxonomy', __( 'Provide a taxonomy (e.g. product_cat, product_tag, product_brand).', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $term = wsp_rankmath_validate_term( $term_id, $taxonomy );
@@ -363,7 +400,7 @@ function wsp_execute_rankmath_update_term_seo( $input ) {
     $taxonomy = isset( $input['taxonomy'] ) ? sanitize_key( $input['taxonomy'] ) : '';
 
     if ( ! $taxonomy ) {
-        return new WP_Error( 'missing_taxonomy', 'Provide a taxonomy (e.g. product_cat, product_tag, product_brand).' );
+        return new WP_Error( 'missing_taxonomy', __( 'Provide a taxonomy (e.g. product_cat, product_tag, product_brand).', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $term = wsp_rankmath_validate_term( $term_id, $taxonomy );
@@ -392,7 +429,7 @@ function wsp_execute_rankmath_update_term_seo( $input ) {
     }
 
     if ( empty( $updated ) ) {
-        return new WP_Error( 'no_fields', 'Provide at least one of: seo_title, meta_description, focus_keyword.' );
+        return new WP_Error( 'no_fields', __( 'Provide at least one of: seo_title, meta_description, focus_keyword.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     return array(

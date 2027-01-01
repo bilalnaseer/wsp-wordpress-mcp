@@ -2,7 +2,7 @@
 /**
  * Plugin Name: WSP MCP - Free MCP Plugin for WordPress: Connect Claude, ChatGPT & AI Agents
  * Description: Connect Claude, ChatGPT, Cursor & any AI agent to WordPress. Manage posts, pages, media, SEO, WooCommerce, Elementor & more by chat — 300+ tools, you choose which are on. Free.
- * Version: 3.0.5
+ * Version: 3.0.6
  * Requires at least: 6.9
  * Requires PHP: 7.4
  * Author: WebSensePro
@@ -20,7 +20,7 @@ load_plugin_textdomain(
     dirname( plugin_basename( __FILE__ ) ) . '/languages'
 );
 
-define( 'WSP_MCP_VERSION', '3.0.5' );
+define( 'WSP_MCP_VERSION', '3.0.6' );
 define( 'WSP_MCP_OPTION', 'wsp_mcp_abilities' );
 define( 'WSP_MCP_DIR', plugin_dir_path( __FILE__ ) );
 

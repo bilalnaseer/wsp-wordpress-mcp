@@ -17,10 +17,10 @@ function wsp_execute_get_themes( $input ) {
 }
 
 function wsp_execute_switch_theme( $input ) {
-    if ( empty( $input['theme'] ) ) return array( 'success' => false, 'error' => 'theme is required.' );
+    if ( empty( $input['theme'] ) ) return array( 'success' => false, 'error' => __( 'theme is required.', 'wsp-mcp-ai-agents-connector' ) );
     $slug   = sanitize_text_field( wp_unslash( $input['theme'] ) );
     $themes = wp_get_themes();
-    if ( ! isset( $themes[ $slug ] ) ) return array( 'success' => false, 'error' => sprintf( __( 'Theme not found: %s', 'wsp-mcp-ai-agents-connector' ), $slug ) );
+    if ( ! isset( $themes[ $slug ] ) ) return array( 'success' => false, 'error' => sprintf( /* translators: 1: value. */ __( 'Theme not found: %s', 'wsp-mcp-ai-agents-connector' ), $slug ) );
     switch_theme( $slug );
     return array( 'success' => true, 'theme' => $slug );
 }

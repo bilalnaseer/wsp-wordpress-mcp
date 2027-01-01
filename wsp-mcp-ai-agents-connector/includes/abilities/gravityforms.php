@@ -13,7 +13,7 @@ function wsp_gravity_is_active() {
 
 function wsp_execute_gravity_list_forms( $input ) {
     if ( ! class_exists( 'GFAPI' ) ) {
-        return array( 'success' => false, 'error' => 'Gravity Forms is not active.' );
+        return array( 'success' => false, 'error' => __( 'Gravity Forms is not active.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $forms = GFAPI::get_forms();
@@ -43,12 +43,12 @@ function wsp_execute_gravity_list_forms( $input ) {
 
 function wsp_execute_gravity_get_form( $input ) {
     if ( ! class_exists( 'GFAPI' ) ) {
-        return array( 'success' => false, 'error' => 'Gravity Forms is not active.' );
+        return array( 'success' => false, 'error' => __( 'Gravity Forms is not active.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $form_id = isset( $input['id'] ) ? intval( $input['id'] ) : 0;
     if ( ! $form_id ) {
-        return array( 'success' => false, 'error' => 'Form ID is required.' );
+        return array( 'success' => false, 'error' => __( 'Form ID is required.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $form = GFAPI::get_form( $form_id );
@@ -56,7 +56,7 @@ function wsp_execute_gravity_get_form( $input ) {
         return array( 'success' => false, 'error' => $form->get_error_message() );
     }
     if ( ! $form ) {
-        return array( 'success' => false, 'error' => 'Form not found.' );
+        return array( 'success' => false, 'error' => __( 'Form not found.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     return array( 'success' => true, 'form' => $form );
@@ -64,12 +64,12 @@ function wsp_execute_gravity_get_form( $input ) {
 
 function wsp_execute_gravity_create_form( $input ) {
     if ( ! class_exists( 'GFAPI' ) ) {
-        return array( 'success' => false, 'error' => 'Gravity Forms is not active.' );
+        return array( 'success' => false, 'error' => __( 'Gravity Forms is not active.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $title = isset( $input['title'] ) ? sanitize_text_field( wp_unslash( $input['title'] ) ) : '';
     if ( ! $title ) {
-        return array( 'success' => false, 'error' => 'Form title is required.' );
+        return array( 'success' => false, 'error' => __( 'Form title is required.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $description = isset( $input['description'] ) ? sanitize_textarea_field( wp_unslash( $input['description'] ) ) : '';
@@ -98,17 +98,17 @@ function wsp_execute_gravity_create_form( $input ) {
 
 function wsp_execute_gravity_update_form( $input ) {
     if ( ! class_exists( 'GFAPI' ) ) {
-        return array( 'success' => false, 'error' => 'Gravity Forms is not active.' );
+        return array( 'success' => false, 'error' => __( 'Gravity Forms is not active.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $form_id = isset( $input['id'] ) ? intval( $input['id'] ) : 0;
     if ( ! $form_id ) {
-        return array( 'success' => false, 'error' => 'Form ID is required.' );
+        return array( 'success' => false, 'error' => __( 'Form ID is required.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $form = GFAPI::get_form( $form_id );
     if ( ! $form || is_wp_error( $form ) ) {
-        return array( 'success' => false, 'error' => 'Form not found.' );
+        return array( 'success' => false, 'error' => __( 'Form not found.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $updated = array();
@@ -137,7 +137,7 @@ function wsp_execute_gravity_update_form( $input ) {
     }
 
     if ( empty( $updated ) ) {
-        return array( 'success' => false, 'error' => 'No fields to update provided.' );
+        return array( 'success' => false, 'error' => __( 'No fields to update provided.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $result = GFAPI::update_form( $form, $form_id );
@@ -154,17 +154,17 @@ function wsp_execute_gravity_update_form( $input ) {
 
 function wsp_execute_gravity_delete_form( $input ) {
     if ( ! class_exists( 'GFAPI' ) ) {
-        return array( 'success' => false, 'error' => 'Gravity Forms is not active.' );
+        return array( 'success' => false, 'error' => __( 'Gravity Forms is not active.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $form_id = isset( $input['id'] ) ? intval( $input['id'] ) : 0;
     if ( ! $form_id ) {
-        return array( 'success' => false, 'error' => 'Form ID is required.' );
+        return array( 'success' => false, 'error' => __( 'Form ID is required.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $form = GFAPI::get_form( $form_id );
     if ( ! $form || is_wp_error( $form ) ) {
-        return array( 'success' => false, 'error' => 'Form not found.' );
+        return array( 'success' => false, 'error' => __( 'Form not found.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $result = GFAPI::delete_form( $form_id );
@@ -174,19 +174,19 @@ function wsp_execute_gravity_delete_form( $input ) {
 
     return array(
         'success' => true,
-        'message' => 'Form deleted successfully.',
+        'message' => __( 'Form deleted successfully.', 'wsp-mcp-ai-agents-connector' ),
         'id'      => $form_id,
     );
 }
 
 function wsp_execute_gravity_list_entries( $input ) {
     if ( ! class_exists( 'GFAPI' ) ) {
-        return array( 'success' => false, 'error' => 'Gravity Forms is not active.' );
+        return array( 'success' => false, 'error' => __( 'Gravity Forms is not active.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $form_id = isset( $input['form_id'] ) ? intval( $input['form_id'] ) : 0;
     if ( ! $form_id ) {
-        return array( 'success' => false, 'error' => 'Form ID is required.' );
+        return array( 'success' => false, 'error' => __( 'Form ID is required.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $per_page = isset( $input['per_page'] ) ? intval( $input['per_page'] ) : 20;
@@ -232,12 +232,12 @@ function wsp_execute_gravity_list_entries( $input ) {
 
 function wsp_execute_gravity_get_entry( $input ) {
     if ( ! class_exists( 'GFAPI' ) ) {
-        return array( 'success' => false, 'error' => 'Gravity Forms is not active.' );
+        return array( 'success' => false, 'error' => __( 'Gravity Forms is not active.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $entry_id = isset( $input['id'] ) ? intval( $input['id'] ) : 0;
     if ( ! $entry_id ) {
-        return array( 'success' => false, 'error' => 'Entry ID is required.' );
+        return array( 'success' => false, 'error' => __( 'Entry ID is required.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $entry = GFAPI::get_entry( $entry_id );
@@ -245,7 +245,7 @@ function wsp_execute_gravity_get_entry( $input ) {
         return array( 'success' => false, 'error' => $entry->get_error_message() );
     }
     if ( ! $entry ) {
-        return array( 'success' => false, 'error' => 'Entry not found.' );
+        return array( 'success' => false, 'error' => __( 'Entry not found.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $form = GFAPI::get_form( $entry['form_id'] );
@@ -285,17 +285,17 @@ function wsp_execute_gravity_get_entry( $input ) {
 
 function wsp_execute_gravity_update_entry( $input ) {
     if ( ! class_exists( 'GFAPI' ) ) {
-        return array( 'success' => false, 'error' => 'Gravity Forms is not active.' );
+        return array( 'success' => false, 'error' => __( 'Gravity Forms is not active.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $entry_id = isset( $input['id'] ) ? intval( $input['id'] ) : 0;
     if ( ! $entry_id ) {
-        return array( 'success' => false, 'error' => 'Entry ID is required.' );
+        return array( 'success' => false, 'error' => __( 'Entry ID is required.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $entry = GFAPI::get_entry( $entry_id );
     if ( is_wp_error( $entry ) || ! $entry ) {
-        return array( 'success' => false, 'error' => 'Entry not found.' );
+        return array( 'success' => false, 'error' => __( 'Entry not found.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $updated = array();
@@ -316,7 +316,7 @@ function wsp_execute_gravity_update_entry( $input ) {
         $allowed = array( 'active', 'spam', 'trash' );
         $value   = sanitize_text_field( wp_unslash( $input['status'] ) );
         if ( ! in_array( $value, $allowed, true ) ) {
-            return array( 'success' => false, 'error' => 'Invalid status. Allowed: active, spam, trash.' );
+            return array( 'success' => false, 'error' => __( 'Invalid status. Allowed: active, spam, trash.', 'wsp-mcp-ai-agents-connector' ) );
         }
         $entry['status'] = $value;
         $updated[] = 'status';
@@ -332,7 +332,7 @@ function wsp_execute_gravity_update_entry( $input ) {
     }
 
     if ( empty( $updated ) ) {
-        return array( 'success' => false, 'error' => 'No fields to update provided.' );
+        return array( 'success' => false, 'error' => __( 'No fields to update provided.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $result = GFAPI::update_entry( $entry, $entry_id );
@@ -349,17 +349,17 @@ function wsp_execute_gravity_update_entry( $input ) {
 
 function wsp_execute_gravity_delete_entry( $input ) {
     if ( ! class_exists( 'GFAPI' ) ) {
-        return array( 'success' => false, 'error' => 'Gravity Forms is not active.' );
+        return array( 'success' => false, 'error' => __( 'Gravity Forms is not active.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $entry_id = isset( $input['id'] ) ? intval( $input['id'] ) : 0;
     if ( ! $entry_id ) {
-        return array( 'success' => false, 'error' => 'Entry ID is required.' );
+        return array( 'success' => false, 'error' => __( 'Entry ID is required.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $entry = GFAPI::get_entry( $entry_id );
     if ( is_wp_error( $entry ) || ! $entry ) {
-        return array( 'success' => false, 'error' => 'Entry not found.' );
+        return array( 'success' => false, 'error' => __( 'Entry not found.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $permanent = isset( $input['permanent'] ) ? (bool) $input['permanent'] : false;
@@ -377,24 +377,24 @@ function wsp_execute_gravity_delete_entry( $input ) {
 
     return array(
         'success'  => true,
-        'message'  => $permanent ? 'Entry permanently deleted.' : 'Entry moved to trash.',
+        'message'  => $permanent ? __( 'Entry permanently deleted.', 'wsp-mcp-ai-agents-connector' ) : __( 'Entry moved to trash.', 'wsp-mcp-ai-agents-connector' ),
         'id'       => $entry_id,
     );
 }
 
 function wsp_execute_gravity_get_notifications( $input ) {
     if ( ! class_exists( 'GFAPI' ) ) {
-        return array( 'success' => false, 'error' => 'Gravity Forms is not active.' );
+        return array( 'success' => false, 'error' => __( 'Gravity Forms is not active.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $form_id = isset( $input['form_id'] ) ? intval( $input['form_id'] ) : 0;
     if ( ! $form_id ) {
-        return array( 'success' => false, 'error' => 'Form ID is required.' );
+        return array( 'success' => false, 'error' => __( 'Form ID is required.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $form = GFAPI::get_form( $form_id );
     if ( ! $form || is_wp_error( $form ) ) {
-        return array( 'success' => false, 'error' => 'Form not found.' );
+        return array( 'success' => false, 'error' => __( 'Form not found.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $notifications = isset( $form['notifications'] ) ? $form['notifications'] : array();
@@ -421,17 +421,17 @@ function wsp_execute_gravity_get_notifications( $input ) {
 
 function wsp_execute_gravity_get_confirmations( $input ) {
     if ( ! class_exists( 'GFAPI' ) ) {
-        return array( 'success' => false, 'error' => 'Gravity Forms is not active.' );
+        return array( 'success' => false, 'error' => __( 'Gravity Forms is not active.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $form_id = isset( $input['form_id'] ) ? intval( $input['form_id'] ) : 0;
     if ( ! $form_id ) {
-        return array( 'success' => false, 'error' => 'Form ID is required.' );
+        return array( 'success' => false, 'error' => __( 'Form ID is required.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $form = GFAPI::get_form( $form_id );
     if ( ! $form || is_wp_error( $form ) ) {
-        return array( 'success' => false, 'error' => 'Form not found.' );
+        return array( 'success' => false, 'error' => __( 'Form not found.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $confirmations = isset( $form['confirmations'] ) ? $form['confirmations'] : array();
@@ -459,17 +459,17 @@ function wsp_execute_gravity_get_confirmations( $input ) {
 
 function wsp_execute_gravity_create_notification( $input ) {
     if ( ! class_exists( 'GFAPI' ) ) {
-        return array( 'success' => false, 'error' => 'Gravity Forms is not active.' );
+        return array( 'success' => false, 'error' => __( 'Gravity Forms is not active.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $form_id = isset( $input['form_id'] ) ? intval( $input['form_id'] ) : 0;
     if ( ! $form_id ) {
-        return array( 'success' => false, 'error' => 'Form ID is required.' );
+        return array( 'success' => false, 'error' => __( 'Form ID is required.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $form = GFAPI::get_form( $form_id );
     if ( ! $form || is_wp_error( $form ) ) {
-        return array( 'success' => false, 'error' => 'Form not found.' );
+        return array( 'success' => false, 'error' => __( 'Form not found.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $notif_id    = uniqid();
@@ -525,21 +525,21 @@ function wsp_execute_gravity_create_notification( $input ) {
 
 function wsp_execute_gravity_update_notification( $input ) {
     if ( ! class_exists( 'GFAPI' ) ) {
-        return array( 'success' => false, 'error' => 'Gravity Forms is not active.' );
+        return array( 'success' => false, 'error' => __( 'Gravity Forms is not active.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $form_id = isset( $input['form_id'] ) ? intval( $input['form_id'] ) : 0;
     $notif_id = isset( $input['notification_id'] ) ? sanitize_text_field( wp_unslash( $input['notification_id'] ) ) : '';
     if ( ! $form_id || '' === $notif_id ) {
-        return array( 'success' => false, 'error' => 'Form ID and Notification ID are required.' );
+        return array( 'success' => false, 'error' => __( 'Form ID and Notification ID are required.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $form = GFAPI::get_form( $form_id );
     if ( ! $form || is_wp_error( $form ) ) {
-        return array( 'success' => false, 'error' => 'Form not found.' );
+        return array( 'success' => false, 'error' => __( 'Form not found.', 'wsp-mcp-ai-agents-connector' ) );
     }
     if ( ! isset( $form['notifications'][ $notif_id ] ) ) {
-        return array( 'success' => false, 'error' => 'Notification not found.' );
+        return array( 'success' => false, 'error' => __( 'Notification not found.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $updatable = array( 'name', 'to', 'toType', 'subject', 'message', 'from', 'fromName', 'replyTo', 'bcc', 'event' );
@@ -572,21 +572,21 @@ function wsp_execute_gravity_update_notification( $input ) {
 
 function wsp_execute_gravity_delete_notification( $input ) {
     if ( ! class_exists( 'GFAPI' ) ) {
-        return array( 'success' => false, 'error' => 'Gravity Forms is not active.' );
+        return array( 'success' => false, 'error' => __( 'Gravity Forms is not active.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $form_id = isset( $input['form_id'] ) ? intval( $input['form_id'] ) : 0;
     $notif_id = isset( $input['notification_id'] ) ? sanitize_text_field( wp_unslash( $input['notification_id'] ) ) : '';
     if ( ! $form_id || '' === $notif_id ) {
-        return array( 'success' => false, 'error' => 'Form ID and Notification ID are required.' );
+        return array( 'success' => false, 'error' => __( 'Form ID and Notification ID are required.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $form = GFAPI::get_form( $form_id );
     if ( ! $form || is_wp_error( $form ) ) {
-        return array( 'success' => false, 'error' => 'Form not found.' );
+        return array( 'success' => false, 'error' => __( 'Form not found.', 'wsp-mcp-ai-agents-connector' ) );
     }
     if ( ! isset( $form['notifications'][ $notif_id ] ) ) {
-        return array( 'success' => false, 'error' => 'Notification not found.' );
+        return array( 'success' => false, 'error' => __( 'Notification not found.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     unset( $form['notifications'][ $notif_id ] );
@@ -600,23 +600,23 @@ function wsp_execute_gravity_delete_notification( $input ) {
         'success'         => true,
         'form_id'         => $form_id,
         'notification_id' => $notif_id,
-        'message'         => 'Notification deleted successfully.',
+        'message'         => __( 'Notification deleted successfully.', 'wsp-mcp-ai-agents-connector' ),
     );
 }
 
 function wsp_execute_gravity_create_confirmation( $input ) {
     if ( ! class_exists( 'GFAPI' ) ) {
-        return array( 'success' => false, 'error' => 'Gravity Forms is not active.' );
+        return array( 'success' => false, 'error' => __( 'Gravity Forms is not active.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $form_id = isset( $input['form_id'] ) ? intval( $input['form_id'] ) : 0;
     if ( ! $form_id ) {
-        return array( 'success' => false, 'error' => 'Form ID is required.' );
+        return array( 'success' => false, 'error' => __( 'Form ID is required.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $form = GFAPI::get_form( $form_id );
     if ( ! $form || is_wp_error( $form ) ) {
-        return array( 'success' => false, 'error' => 'Form not found.' );
+        return array( 'success' => false, 'error' => __( 'Form not found.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $conf_id   = uniqid();
@@ -628,7 +628,7 @@ function wsp_execute_gravity_create_confirmation( $input ) {
         'name'      => $temp_name,
         'isDefault' => isset( $input['is_default'] ) ? (bool) $input['is_default'] : false,
         'type'      => isset( $input['type'] ) ? sanitize_text_field( wp_unslash( $input['type'] ) ) : 'message',
-        'message'   => isset( $input['message'] ) ? wp_kses_post( wp_unslash( $input['message'] ) ) : 'Thanks for contacting us!',
+        'message'   => isset( $input['message'] ) ? wp_kses_post( wp_unslash( $input['message'] ) ) : __( 'Thanks for contacting us!', 'wsp-mcp-ai-agents-connector' ),
         'url'       => isset( $input['url'] ) ? esc_url_raw( wp_unslash( $input['url'] ) ) : '',
         'pageId'    => isset( $input['page_id'] ) ? intval( $input['page_id'] ) : '',
         'queryString'=> isset( $input['query_string'] ) ? sanitize_text_field( wp_unslash( $input['query_string'] ) ) : '',
@@ -668,21 +668,21 @@ function wsp_execute_gravity_create_confirmation( $input ) {
 
 function wsp_execute_gravity_update_confirmation( $input ) {
     if ( ! class_exists( 'GFAPI' ) ) {
-        return array( 'success' => false, 'error' => 'Gravity Forms is not active.' );
+        return array( 'success' => false, 'error' => __( 'Gravity Forms is not active.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $form_id = isset( $input['form_id'] ) ? intval( $input['form_id'] ) : 0;
     $conf_id = isset( $input['confirmation_id'] ) ? sanitize_text_field( wp_unslash( $input['confirmation_id'] ) ) : '';
     if ( ! $form_id || '' === $conf_id ) {
-        return array( 'success' => false, 'error' => 'Form ID and Confirmation ID are required.' );
+        return array( 'success' => false, 'error' => __( 'Form ID and Confirmation ID are required.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $form = GFAPI::get_form( $form_id );
     if ( ! $form || is_wp_error( $form ) ) {
-        return array( 'success' => false, 'error' => 'Form not found.' );
+        return array( 'success' => false, 'error' => __( 'Form not found.', 'wsp-mcp-ai-agents-connector' ) );
     }
     if ( ! isset( $form['confirmations'][ $conf_id ] ) ) {
-        return array( 'success' => false, 'error' => 'Confirmation not found.' );
+        return array( 'success' => false, 'error' => __( 'Confirmation not found.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $updatable = array( 'name', 'type', 'message', 'url', 'pageId', 'queryString' );
@@ -722,21 +722,21 @@ function wsp_execute_gravity_update_confirmation( $input ) {
 
 function wsp_execute_gravity_delete_confirmation( $input ) {
     if ( ! class_exists( 'GFAPI' ) ) {
-        return array( 'success' => false, 'error' => 'Gravity Forms is not active.' );
+        return array( 'success' => false, 'error' => __( 'Gravity Forms is not active.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $form_id = isset( $input['form_id'] ) ? intval( $input['form_id'] ) : 0;
     $conf_id = isset( $input['confirmation_id'] ) ? sanitize_text_field( wp_unslash( $input['confirmation_id'] ) ) : '';
     if ( ! $form_id || '' === $conf_id ) {
-        return array( 'success' => false, 'error' => 'Form ID and Confirmation ID are required.' );
+        return array( 'success' => false, 'error' => __( 'Form ID and Confirmation ID are required.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $form = GFAPI::get_form( $form_id );
     if ( ! $form || is_wp_error( $form ) ) {
-        return array( 'success' => false, 'error' => 'Form not found.' );
+        return array( 'success' => false, 'error' => __( 'Form not found.', 'wsp-mcp-ai-agents-connector' ) );
     }
     if ( ! isset( $form['confirmations'][ $conf_id ] ) ) {
-        return array( 'success' => false, 'error' => 'Confirmation not found.' );
+        return array( 'success' => false, 'error' => __( 'Confirmation not found.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     unset( $form['confirmations'][ $conf_id ] );
@@ -750,23 +750,23 @@ function wsp_execute_gravity_delete_confirmation( $input ) {
         'success'         => true,
         'form_id'         => $form_id,
         'confirmation_id' => $conf_id,
-        'message'         => 'Confirmation deleted successfully.',
+        'message'         => __( 'Confirmation deleted successfully.', 'wsp-mcp-ai-agents-connector' ),
     );
 }
 
 function wsp_execute_gravity_update_form_settings( $input ) {
     if ( ! class_exists( 'GFAPI' ) ) {
-        return array( 'success' => false, 'error' => 'Gravity Forms is not active.' );
+        return array( 'success' => false, 'error' => __( 'Gravity Forms is not active.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $form_id = isset( $input['id'] ) ? intval( $input['id'] ) : 0;
     if ( ! $form_id ) {
-        return array( 'success' => false, 'error' => 'Form ID is required.' );
+        return array( 'success' => false, 'error' => __( 'Form ID is required.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $form = GFAPI::get_form( $form_id );
     if ( ! $form || is_wp_error( $form ) ) {
-        return array( 'success' => false, 'error' => 'Form not found.' );
+        return array( 'success' => false, 'error' => __( 'Form not found.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $updated = array();
@@ -810,7 +810,7 @@ function wsp_execute_gravity_update_form_settings( $input ) {
     }
 
     if ( empty( $updated ) ) {
-        return array( 'success' => false, 'error' => 'No settings provided to update.' );
+        return array( 'success' => false, 'error' => __( 'No settings provided to update.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $result = GFAPI::update_form( $form, $form_id );

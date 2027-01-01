@@ -321,14 +321,14 @@ class WSP_MCP_OAuth_Server {
 		if ( WSP_MCP_OAuth_Store::count_clients() >= WSP_MCP_OAuth_Store::MAX_CLIENTS ) {
 			self::send_json( array(
 				'error'             => 'invalid_client_metadata',
-				'error_description' => 'This server is not accepting new client registrations right now.',
+				'error_description' => __( 'This server is not accepting new client registrations right now.', 'wsp-mcp-ai-agents-connector' ),
 			), 429 );
 		}
 
 		$raw  = file_get_contents( 'php://input' );
 		$body = json_decode( (string) $raw, true );
 		if ( ! is_array( $body ) ) {
-			self::send_json( array( 'error' => 'invalid_client_metadata', 'error_description' => 'Body must be JSON.' ), 400 );
+			self::send_json( array( 'error' => 'invalid_client_metadata', 'error_description' => __( 'Body must be JSON.', 'wsp-mcp-ai-agents-connector' ) ), 400 );
 		}
 
 		$redirect_uris = isset( $body['redirect_uris'] ) && is_array( $body['redirect_uris'] ) ? $body['redirect_uris'] : array();
@@ -336,7 +336,7 @@ class WSP_MCP_OAuth_Server {
 		$redirect_uris = array_values( array_filter( array_map( 'esc_url_raw', $redirect_uris ) ) );
 
 		if ( empty( $redirect_uris ) || count( $redirect_uris ) > 10 ) {
-			self::send_json( array( 'error' => 'invalid_redirect_uri', 'error_description' => 'At least one, at most ten, valid redirect_uris are required.' ), 400 );
+			self::send_json( array( 'error' => 'invalid_redirect_uri', 'error_description' => __( 'At least one, at most ten, valid redirect_uris are required.', 'wsp-mcp-ai-agents-connector' ) ), 400 );
 		}
 		// Canonicalize now (see canonicalize_redirect_uri()) and store the
 		// canonical form, so every later exact-match comparison — at the
@@ -349,11 +349,11 @@ class WSP_MCP_OAuth_Server {
 			$is_https = 'https' === $scheme;
 			$is_loopback = in_array( $scheme, array( 'http' ), true ) && in_array( $host, array( 'localhost', '127.0.0.1' ), true );
 			if ( ! $is_https && ! $is_loopback ) {
-				self::send_json( array( 'error' => 'invalid_redirect_uri', 'error_description' => 'redirect_uris must be HTTPS (loopback http://localhost is also accepted).' ), 400 );
+				self::send_json( array( 'error' => 'invalid_redirect_uri', 'error_description' => __( 'redirect_uris must be HTTPS (loopback http://localhost is also accepted).', 'wsp-mcp-ai-agents-connector' ) ), 400 );
 			}
 			$canonical = self::canonicalize_redirect_uri( $uri );
 			if ( null === $canonical ) {
-				self::send_json( array( 'error' => 'invalid_redirect_uri', 'error_description' => 'redirect_uris must not contain userinfo (user:pass@) or a fragment.' ), 400 );
+				self::send_json( array( 'error' => 'invalid_redirect_uri', 'error_description' => __( 'redirect_uris must not contain userinfo (user:pass@) or a fragment.', 'wsp-mcp-ai-agents-connector' ) ), 400 );
 			}
 			$canonical_uris[] = $canonical;
 		}
@@ -403,7 +403,7 @@ class WSP_MCP_OAuth_Server {
 		// classic OAuth open-redirect vulnerability, so failures here render a
 		// plain error page instead of bouncing the browser anywhere.
 		if ( ! $client || null === $redirect_uri_canonical || ! in_array( $redirect_uri_canonical, $registered_canonical, true ) ) {
-			self::render_error_page( 'This connector is not registered, or its redirect address does not match what was registered.' );
+			self::render_error_page( __( 'This connector is not registered, or its redirect address does not match what was registered.', 'wsp-mcp-ai-agents-connector' ) );
 		}
 		// From here on, use the canonical form exclusively — it's the value
 		// that was actually matched against the registered allowlist.
@@ -418,7 +418,7 @@ class WSP_MCP_OAuth_Server {
 		// required to also send state for CSRF protection. Cap the length
 		// only to stop an absurdly long value being reflected back verbatim.
 		if ( mb_strlen( $state ) > 512 ) {
-			self::redirect_with_error( $redirect_uri, $state, 'invalid_request', 'state is too long.' );
+			self::redirect_with_error( $redirect_uri, $state, 'invalid_request', __( 'state is too long.', 'wsp-mcp-ai-agents-connector' ) );
 		}
 		// RFC 7636 §4.2: code_challenge is 43-128 characters of base64url
 		// (unpadded). A standard S256-of-SHA256 digest is always exactly 43,
@@ -426,7 +426,7 @@ class WSP_MCP_OAuth_Server {
 		// than a narrower assumption that would reject an otherwise-valid
 		// value from a conformant client.
 		if ( '' === $challenge || 'S256' !== $challenge_m || ! preg_match( '/^[A-Za-z0-9\-_]{43,128}$/', $challenge ) ) {
-			self::redirect_with_error( $redirect_uri, $state, 'invalid_request', 'PKCE code_challenge must be a 43-128 character S256 (base64url) value.' );
+			self::redirect_with_error( $redirect_uri, $state, 'invalid_request', __( 'PKCE code_challenge must be a 43-128 character S256 (base64url) value.', 'wsp-mcp-ai-agents-connector' ) );
 		}
 		// Narrow the requested scope to what this server actually advertises
 		// (see authorization_server_metadata()) rather than granting an
@@ -656,7 +656,6 @@ class WSP_MCP_OAuth_Server {
 	}
 
 	private static function render_error_page( $message ) {
-		$message = __( $message, 'wsp-mcp-ai-agents-connector' );
 		nocache_headers();
 		self::send_frame_protection_headers();
 		status_header( 400 );
@@ -673,7 +672,6 @@ class WSP_MCP_OAuth_Server {
 	 * block a redirect back to the client's own (different-host) callback.
 	 */
 	private static function redirect_with_error( $redirect_uri, $state, $error, $description = '' ) {
-		$description = __( $description, 'wsp-mcp-ai-agents-connector' );
 		if ( '' === $redirect_uri ) {
 			self::render_error_page( $description ? $description : __( 'The authorization request could not be completed.', 'wsp-mcp-ai-agents-connector' ) );
 		}
@@ -721,7 +719,7 @@ class WSP_MCP_OAuth_Server {
 		// the store, rather than letting them fall through to a generic PKCE
 		// mismatch.
 		if ( ! preg_match( '/^[A-Za-z0-9\-._~]{43,128}$/', $code_verifier ) ) {
-			self::send_json( array( 'error' => 'invalid_request', 'error_description' => 'code_verifier must be 43-128 characters from the unreserved character set.' ), 400 );
+			self::send_json( array( 'error' => 'invalid_request', 'error_description' => __( 'code_verifier must be 43-128 characters from the unreserved character set.', 'wsp-mcp-ai-agents-connector' ) ), 400 );
 		}
 
 		// The code was stored against the canonical redirect_uri (see
@@ -735,7 +733,7 @@ class WSP_MCP_OAuth_Server {
 			self::send_json( array( 'error' => 'invalid_grant' ), 400 );
 		}
 		if ( ! self::pkce_matches( $code_verifier, $row['code_challenge'] ) ) {
-			self::send_json( array( 'error' => 'invalid_grant', 'error_description' => 'PKCE verification failed.' ), 400 );
+			self::send_json( array( 'error' => 'invalid_grant', 'error_description' => __( 'PKCE verification failed.', 'wsp-mcp-ai-agents-connector' ) ), 400 );
 		}
 
 		$tokens = WSP_MCP_OAuth_Store::issue_tokens( $client_id, (int) $row['user_id'], $row['scope'] );
@@ -800,7 +798,7 @@ class WSP_MCP_OAuth_Server {
 		if ( $count >= $max ) {
 			nocache_headers();
 			header( 'Retry-After: ' . (int) $window );
-			self::send_json( array( 'error' => 'slow_down', 'error_description' => 'Too many requests. Please retry later.' ), 429 );
+			self::send_json( array( 'error' => 'slow_down', 'error_description' => __( 'Too many requests. Please retry later.', 'wsp-mcp-ai-agents-connector' ) ), 429 );
 		}
 		// First hit in the window sets the TTL; later hits just increment,
 		// so the window doesn't keep sliding forward on every request.
@@ -840,9 +838,6 @@ class WSP_MCP_OAuth_Server {
 	/* ---------- Response helper ---------- */
 
 	private static function send_json( array $data, $status = 200 ) {
-		if ( isset( $data['error_description'] ) && is_string( $data['error_description'] ) ) {
-			$data['error_description'] = __( $data['error_description'], 'wsp-mcp-ai-agents-connector' );
-		}
 		// Discards any stray output another active plugin/theme printed
 		// earlier on this request (see includes/response-guard.php) so it
 		// can never precede the JSON body below, and so the header() calls

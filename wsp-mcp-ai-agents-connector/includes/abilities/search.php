@@ -18,7 +18,7 @@ function wsp_execute_search( $input ) {
         $post_type = sanitize_key( $input['post_type'] );
         $type      = get_post_type_object( $post_type );
         if ( ! $type || ! $type->public || $type->exclude_from_search || 'attachment' === $post_type ) {
-            return new WP_Error( 'invalid_post_type', sprintf( __( 'Post type "%s" is not searchable.', 'wsp-mcp-ai-agents-connector' ), $post_type ) );
+            return new WP_Error( 'invalid_post_type', sprintf( /* translators: 1: value. */ __( 'Post type "%s" is not searchable.', 'wsp-mcp-ai-agents-connector' ), $post_type ) );
         }
         $args['post_type'] = $post_type;
     }

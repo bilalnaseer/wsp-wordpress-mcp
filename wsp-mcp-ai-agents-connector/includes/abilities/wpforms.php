@@ -81,7 +81,7 @@ function wsp_wpforms_field_types() {
 
 function wsp_execute_wpforms_list_forms( $input ) {
     if ( ! function_exists( 'wpforms' ) ) {
-        return array( 'success' => false, 'error' => 'WPForms is not active.' );
+        return array( 'success' => false, 'error' => __( 'WPForms is not active.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $forms = get_posts( array(
@@ -110,17 +110,17 @@ function wsp_execute_wpforms_list_forms( $input ) {
 
 function wsp_execute_wpforms_get_form( $input ) {
     if ( ! function_exists( 'wpforms' ) ) {
-        return array( 'success' => false, 'error' => 'WPForms is not active.' );
+        return array( 'success' => false, 'error' => __( 'WPForms is not active.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $form_id = isset( $input['id'] ) ? intval( $input['id'] ) : 0;
     if ( ! $form_id ) {
-        return array( 'success' => false, 'error' => 'Form ID is required.' );
+        return array( 'success' => false, 'error' => __( 'Form ID is required.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $form = get_post( $form_id );
     if ( ! $form || 'wpforms' !== $form->post_type ) {
-        return array( 'success' => false, 'error' => 'Form not found.' );
+        return array( 'success' => false, 'error' => __( 'Form not found.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $data = json_decode( $form->post_content, true );
@@ -144,7 +144,7 @@ function wsp_execute_wpforms_get_form( $input ) {
 
 function wsp_execute_wpforms_describe_schema( $input ) {
     if ( ! function_exists( 'wpforms' ) ) {
-        return array( 'success' => false, 'error' => 'WPForms is not active.' );
+        return array( 'success' => false, 'error' => __( 'WPForms is not active.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $types = wsp_wpforms_field_types();
@@ -188,7 +188,7 @@ function wsp_execute_wpforms_describe_schema( $input ) {
 
 function wsp_execute_wpforms_get_form_stats( $input ) {
     if ( ! function_exists( 'wpforms' ) ) {
-        return array( 'success' => false, 'error' => 'WPForms is not active.' );
+        return array( 'success' => false, 'error' => __( 'WPForms is not active.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $form_id = isset( $input['id'] ) ? intval( $input['id'] ) : 0;
@@ -260,12 +260,12 @@ function wsp_execute_wpforms_get_form_stats( $input ) {
 
 function wsp_execute_wpforms_create_form( $input ) {
     if ( ! function_exists( 'wpforms' ) ) {
-        return array( 'success' => false, 'error' => 'WPForms is not active.' );
+        return array( 'success' => false, 'error' => __( 'WPForms is not active.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $title = isset( $input['title'] ) ? sanitize_text_field( wp_unslash( $input['title'] ) ) : '';
     if ( ! $title ) {
-        return array( 'success' => false, 'error' => 'Form title is required.' );
+        return array( 'success' => false, 'error' => __( 'Form title is required.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $desc        = isset( $input['description'] ) ? sanitize_textarea_field( wp_unslash( $input['description'] ) ) : '';
@@ -298,7 +298,7 @@ function wsp_execute_wpforms_create_form( $input ) {
             'confirmations' => array(
                 '1' => array(
                     'type'    => 'message',
-                    'message' => '<p>Thanks for contacting us! We will be in touch with you shortly.</p>',
+                    'message' => '<p>' . __( 'Thanks for contacting us! We will be in touch with you shortly.', 'wsp-mcp-ai-agents-connector' ) . '</p>',
                 ),
             ),
         ),
@@ -363,17 +363,17 @@ function wsp_execute_wpforms_create_form( $input ) {
 
 function wsp_execute_wpforms_update_form_settings( $input ) {
     if ( ! function_exists( 'wpforms' ) ) {
-        return array( 'success' => false, 'error' => 'WPForms is not active.' );
+        return array( 'success' => false, 'error' => __( 'WPForms is not active.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $form_id = isset( $input['id'] ) ? intval( $input['id'] ) : 0;
     if ( ! $form_id ) {
-        return array( 'success' => false, 'error' => 'Form ID is required.' );
+        return array( 'success' => false, 'error' => __( 'Form ID is required.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $form = get_post( $form_id );
     if ( ! $form || 'wpforms' !== $form->post_type ) {
-        return array( 'success' => false, 'error' => 'Form not found.' );
+        return array( 'success' => false, 'error' => __( 'Form not found.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $data = json_decode( $form->post_content, true );
@@ -415,7 +415,7 @@ function wsp_execute_wpforms_update_form_settings( $input ) {
     }
 
     if ( empty( $updated ) ) {
-        return array( 'success' => false, 'error' => 'No settings provided to update.' );
+        return array( 'success' => false, 'error' => __( 'No settings provided to update.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $result = wsp_wpforms_save_form_data( $form_id, $data );
@@ -432,28 +432,28 @@ function wsp_execute_wpforms_update_form_settings( $input ) {
 
 function wsp_execute_wpforms_add_field( $input ) {
     if ( ! function_exists( 'wpforms' ) ) {
-        return array( 'success' => false, 'error' => 'WPForms is not active.' );
+        return array( 'success' => false, 'error' => __( 'WPForms is not active.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $form_id = isset( $input['id'] ) ? intval( $input['id'] ) : 0;
     if ( ! $form_id ) {
-        return array( 'success' => false, 'error' => 'Form ID is required.' );
+        return array( 'success' => false, 'error' => __( 'Form ID is required.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $data = wsp_wpforms_get_form_data( $form_id );
     if ( ! $data ) {
-        return array( 'success' => false, 'error' => 'Form not found.' );
+        return array( 'success' => false, 'error' => __( 'Form not found.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $field_type = isset( $input['type'] ) ? sanitize_text_field( wp_unslash( $input['type'] ) ) : 'text';
     $types = wsp_wpforms_field_types();
     if ( ! isset( $types[ $field_type ] ) ) {
-        return array( 'success' => false, 'error' => 'Invalid field type. Use wpforms-describe-schema to see available types.' );
+        return array( 'success' => false, 'error' => __( 'Invalid field type. Use wpforms-describe-schema to see available types.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $label = isset( $input['label'] ) ? sanitize_text_field( wp_unslash( $input['label'] ) ) : '';
     if ( ! $label ) {
-        return array( 'success' => false, 'error' => 'Field label is required.' );
+        return array( 'success' => false, 'error' => __( 'Field label is required.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     if ( ! isset( $data['fields'] ) ) {
@@ -507,22 +507,22 @@ function wsp_execute_wpforms_add_field( $input ) {
 
 function wsp_execute_wpforms_update_field( $input ) {
     if ( ! function_exists( 'wpforms' ) ) {
-        return array( 'success' => false, 'error' => 'WPForms is not active.' );
+        return array( 'success' => false, 'error' => __( 'WPForms is not active.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $form_id  = isset( $input['id'] ) ? intval( $input['id'] ) : 0;
     $field_id = isset( $input['field_id'] ) ? sanitize_text_field( wp_unslash( $input['field_id'] ) ) : '';
     if ( ! $form_id || '' === $field_id ) {
-        return array( 'success' => false, 'error' => 'Form ID and Field ID are required.' );
+        return array( 'success' => false, 'error' => __( 'Form ID and Field ID are required.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $data = wsp_wpforms_get_form_data( $form_id );
     if ( ! $data ) {
-        return array( 'success' => false, 'error' => 'Form not found.' );
+        return array( 'success' => false, 'error' => __( 'Form not found.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     if ( ! isset( $data['fields'][ $field_id ] ) ) {
-        return array( 'success' => false, 'error' => 'Field not found.' );
+        return array( 'success' => false, 'error' => __( 'Field not found.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $field = &$data['fields'][ $field_id ];
@@ -557,7 +557,7 @@ function wsp_execute_wpforms_update_field( $input ) {
     }
 
     if ( empty( $updated ) ) {
-        return array( 'success' => false, 'error' => 'No fields to update provided.' );
+        return array( 'success' => false, 'error' => __( 'No fields to update provided.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $result = wsp_wpforms_save_form_data( $form_id, $data );
@@ -575,17 +575,17 @@ function wsp_execute_wpforms_update_field( $input ) {
 
 function wsp_execute_wpforms_delete_form( $input ) {
     if ( ! function_exists( 'wpforms' ) ) {
-        return array( 'success' => false, 'error' => 'WPForms is not active.' );
+        return array( 'success' => false, 'error' => __( 'WPForms is not active.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $form_id = isset( $input['id'] ) ? intval( $input['id'] ) : 0;
     if ( ! $form_id ) {
-        return array( 'success' => false, 'error' => 'Form ID is required.' );
+        return array( 'success' => false, 'error' => __( 'Form ID is required.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $form = get_post( $form_id );
     if ( ! $form || 'wpforms' !== $form->post_type ) {
-        return array( 'success' => false, 'error' => 'Form not found.' );
+        return array( 'success' => false, 'error' => __( 'Form not found.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $permanent = isset( $input['permanent'] ) ? (bool) $input['permanent'] : false;
@@ -593,34 +593,34 @@ function wsp_execute_wpforms_delete_form( $input ) {
     if ( $permanent ) {
         $result = wp_delete_post( $form_id, true );
         if ( ! $result ) {
-            return array( 'success' => false, 'error' => 'Failed to permanently delete form.' );
+            return array( 'success' => false, 'error' => __( 'Failed to permanently delete form.', 'wsp-mcp-ai-agents-connector' ) );
         }
     } else {
         $result = wp_trash_post( $form_id );
         if ( ! $result ) {
-            return array( 'success' => false, 'error' => 'Failed to move form to trash.' );
+            return array( 'success' => false, 'error' => __( 'Failed to move form to trash.', 'wsp-mcp-ai-agents-connector' ) );
         }
     }
 
     return array(
         'success' => true,
-        'message' => $permanent ? 'Form permanently deleted.' : 'Form moved to trash.',
+        'message' => $permanent ? __( 'Form permanently deleted.', 'wsp-mcp-ai-agents-connector' ) : __( 'Form moved to trash.', 'wsp-mcp-ai-agents-connector' ),
         'id'      => $form_id,
     );
 }
 
 function wsp_execute_wpforms_list_entries( $input ) {
     if ( ! function_exists( 'wpforms' ) ) {
-        return array( 'success' => false, 'error' => 'WPForms is not active.' );
+        return array( 'success' => false, 'error' => __( 'WPForms is not active.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     if ( ! wsp_wpforms_pro_is_active() ) {
-        return array( 'success' => false, 'error' => 'WPForms Pro is required for entry storage. Please upgrade to WPForms Pro.' );
+        return array( 'success' => false, 'error' => __( 'WPForms Pro is required for entry storage. Please upgrade to WPForms Pro.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $entry_handler = wpforms()->get( 'entry' );
     if ( ! $entry_handler ) {
-        return array( 'success' => false, 'error' => 'Entry system is not available.' );
+        return array( 'success' => false, 'error' => __( 'Entry system is not available.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $form_id  = isset( $input['id'] ) ? intval( $input['id'] ) : 0;
@@ -669,26 +669,26 @@ function wsp_execute_wpforms_list_entries( $input ) {
 
 function wsp_execute_wpforms_get_entry( $input ) {
     if ( ! function_exists( 'wpforms' ) ) {
-        return array( 'success' => false, 'error' => 'WPForms is not active.' );
+        return array( 'success' => false, 'error' => __( 'WPForms is not active.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     if ( ! wsp_wpforms_pro_is_active() ) {
-        return array( 'success' => false, 'error' => 'WPForms Pro is required for entry storage. Please upgrade to WPForms Pro.' );
+        return array( 'success' => false, 'error' => __( 'WPForms Pro is required for entry storage. Please upgrade to WPForms Pro.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $entry_handler = wpforms()->get( 'entry' );
     if ( ! $entry_handler ) {
-        return array( 'success' => false, 'error' => 'Entry system is not available.' );
+        return array( 'success' => false, 'error' => __( 'Entry system is not available.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $entry_id = isset( $input['id'] ) ? intval( $input['id'] ) : 0;
     if ( ! $entry_id ) {
-        return array( 'success' => false, 'error' => 'Entry ID is required.' );
+        return array( 'success' => false, 'error' => __( 'Entry ID is required.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $entry = $entry_handler->get( $entry_id );
     if ( ! $entry ) {
-        return array( 'success' => false, 'error' => 'Entry not found.' );
+        return array( 'success' => false, 'error' => __( 'Entry not found.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $fields = array();
@@ -734,26 +734,26 @@ function wsp_execute_wpforms_get_entry( $input ) {
 
 function wsp_execute_wpforms_delete_entry( $input ) {
     if ( ! function_exists( 'wpforms' ) ) {
-        return array( 'success' => false, 'error' => 'WPForms is not active.' );
+        return array( 'success' => false, 'error' => __( 'WPForms is not active.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     if ( ! wsp_wpforms_pro_is_active() ) {
-        return array( 'success' => false, 'error' => 'WPForms Pro is required for entry storage. Please upgrade to WPForms Pro.' );
+        return array( 'success' => false, 'error' => __( 'WPForms Pro is required for entry storage. Please upgrade to WPForms Pro.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $entry_handler = wpforms()->get( 'entry' );
     if ( ! $entry_handler ) {
-        return array( 'success' => false, 'error' => 'Entry system is not available.' );
+        return array( 'success' => false, 'error' => __( 'Entry system is not available.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $entry_id = isset( $input['id'] ) ? intval( $input['id'] ) : 0;
     if ( ! $entry_id ) {
-        return array( 'success' => false, 'error' => 'Entry ID is required.' );
+        return array( 'success' => false, 'error' => __( 'Entry ID is required.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $entry = $entry_handler->get( $entry_id );
     if ( ! $entry ) {
-        return array( 'success' => false, 'error' => 'Entry not found.' );
+        return array( 'success' => false, 'error' => __( 'Entry not found.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $permanent = isset( $input['permanent'] ) ? (bool) $input['permanent'] : false;
@@ -763,12 +763,12 @@ function wsp_execute_wpforms_delete_entry( $input ) {
     } elseif ( method_exists( $entry_handler, 'update_status' ) ) {
         $entry_handler->update_status( $entry_id, 'trash' );
     } else {
-        return array( 'success' => false, 'error' => 'Entry deletion is not supported in this version of WPForms.' );
+        return array( 'success' => false, 'error' => __( 'Entry deletion is not supported in this version of WPForms.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     return array(
         'success'  => true,
-        'message'  => $permanent ? 'Entry permanently deleted.' : 'Entry moved to trash.',
+        'message'  => $permanent ? __( 'Entry permanently deleted.', 'wsp-mcp-ai-agents-connector' ) : __( 'Entry moved to trash.', 'wsp-mcp-ai-agents-connector' ),
         'entry_id' => $entry_id,
     );
 }

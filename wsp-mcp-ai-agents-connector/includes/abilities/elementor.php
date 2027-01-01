@@ -14,7 +14,7 @@ function wsp_elementor_get_data( $post_id ) {
     $guard = wsp_mcp_guard_edit_post( $post_id );
     if ( is_wp_error( $guard ) ) return $guard;
     if ( 'builder' !== get_post_meta( $post_id, '_elementor_edit_mode', true ) ) {
-        return new WP_Error( 'not_elementor_page', 'This post was not built with Elementor.' );
+        return new WP_Error( 'not_elementor_page', __( 'This post was not built with Elementor.', 'wsp-mcp-ai-agents-connector' ) );
     }
     $raw  = get_post_meta( $post_id, '_elementor_data', true );
     $data = $raw ? json_decode( $raw, true ) : array();
@@ -249,7 +249,7 @@ function wsp_execute_elementor_get_element( $input ) {
     if ( is_wp_error( $data ) ) return array( 'success' => false, 'error' => $data->get_error_message() );
 
     $element = wsp_elementor_find_by_id( $data, $element_id );
-    if ( ! $element ) return array( 'success' => false, 'error' => 'Element not found.' );
+    if ( ! $element ) return array( 'success' => false, 'error' => __( 'Element not found.', 'wsp-mcp-ai-agents-connector' ) );
 
     return array(
         'id'          => $element['id'],
@@ -310,7 +310,7 @@ function wsp_execute_elementor_update_element( $input ) {
     if ( is_wp_error( $data ) ) return array( 'success' => false, 'error' => $data->get_error_message() );
 
     if ( ! wsp_elementor_update_by_id( $data, $element_id, $settings ) ) {
-        return array( 'success' => false, 'error' => 'Element not found.' );
+        return array( 'success' => false, 'error' => __( 'Element not found.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     wsp_elementor_save_data( $post_id, $data );
@@ -325,7 +325,7 @@ function wsp_execute_elementor_add_widget( $input ) {
     $position     = isset( $input['position'] ) ? intval( $input['position'] ) : null;
 
     if ( wsp_elementor_is_blocked_widget( $widget_type ) ) {
-        return array( 'success' => false, 'error' => sprintf( 'Widget type "%s" is not allowed because it can embed raw HTML, JavaScript, or CSS. Use structured widgets (heading, text-editor, image, button, etc.) instead.', $widget_type ) );
+        return array( 'success' => false, 'error' => sprintf( /* translators: 1: widget type. */ __( 'Widget type "%s" is not allowed because it can embed raw HTML, JavaScript, or CSS. Use structured widgets (heading, text-editor, image, button, etc.) instead.', 'wsp-mcp-ai-agents-connector' ), $widget_type ) );
     }
     $settings = wsp_elementor_sanitize_settings( $settings );
 
@@ -342,23 +342,23 @@ function wsp_execute_elementor_add_widget( $input ) {
 
     if ( $container_id ) {
         $target = wsp_elementor_find_by_id( $data, $container_id );
-        if ( ! $target ) return array( 'success' => false, 'error' => 'Container not found.' );
+        if ( ! $target ) return array( 'success' => false, 'error' => __( 'Container not found.', 'wsp-mcp-ai-agents-connector' ) );
 
         // Widgets cannot go directly inside a legacy section — they need a column.
         if ( isset( $target['elType'] ) && 'section' === $target['elType'] ) {
-            return array( 'success' => false, 'error' => 'Target is a section (legacy layout). Please target a column inside the section instead.' );
+            return array( 'success' => false, 'error' => __( 'Target is a section (legacy layout). Please target a column inside the section instead.', 'wsp-mcp-ai-agents-connector' ) );
         }
 
         if ( ! wsp_elementor_insert_into( $data, $container_id, $new_widget, $position ) ) {
-            return array( 'success' => false, 'error' => 'Failed to insert widget.' );
+            return array( 'success' => false, 'error' => __( 'Failed to insert widget.', 'wsp-mcp-ai-agents-connector' ) );
         }
     } else {
         $auto_parent = wsp_elementor_first_insertable( $data );
         if ( ! $auto_parent ) {
-            return array( 'success' => false, 'error' => 'No container or column found. Create one first or provide container_id.' );
+            return array( 'success' => false, 'error' => __( 'No container or column found. Create one first or provide container_id.', 'wsp-mcp-ai-agents-connector' ) );
         }
         if ( ! wsp_elementor_insert_into( $data, $auto_parent, $new_widget, null ) ) {
-            return array( 'success' => false, 'error' => 'Failed to insert widget.' );
+            return array( 'success' => false, 'error' => __( 'Failed to insert widget.', 'wsp-mcp-ai-agents-connector' ) );
         }
     }
 
@@ -392,7 +392,7 @@ function wsp_execute_elementor_add_container( $input ) {
 
     if ( $parent_id ) {
         if ( ! wsp_elementor_insert_into( $data, $parent_id, $new_element, $position ) ) {
-            return array( 'success' => false, 'error' => 'Parent element not found.' );
+            return array( 'success' => false, 'error' => __( 'Parent element not found.', 'wsp-mcp-ai-agents-connector' ) );
         }
     } else {
         if ( null !== $position ) {
@@ -414,11 +414,11 @@ function wsp_execute_elementor_remove_element( $input ) {
     if ( is_wp_error( $data ) ) return array( 'success' => false, 'error' => $data->get_error_message() );
 
     if ( ! wsp_elementor_remove_by_id( $data, $element_id ) ) {
-        return array( 'success' => false, 'error' => 'Element not found.' );
+        return array( 'success' => false, 'error' => __( 'Element not found.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     wsp_elementor_save_data( $post_id, $data );
-    return array( 'success' => true, 'message' => "Element {$element_id} removed." );
+    return array( 'success' => true, 'message' => sprintf( /* translators: 1: element id. */ __( 'Element %s removed.', 'wsp-mcp-ai-agents-connector' ), $element_id ) );
 }
 // ─────────────────────────────────────────────
 // ADVANCED DESIGN TOOLS (v2.6.5)
@@ -426,12 +426,12 @@ function wsp_execute_elementor_remove_element( $input ) {
 
 function wsp_execute_elementor_get_active_kit( $input ) {
     if ( ! wsp_elementor_is_active() ) {
-        return array( 'success' => false, 'error' => 'Elementor is not active.' );
+        return array( 'success' => false, 'error' => __( 'Elementor is not active.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $kit_id = get_option( 'elementor_active_kit' );
     if ( ! $kit_id ) {
-        return array( 'success' => false, 'error' => 'No active Elementor kit found.' );
+        return array( 'success' => false, 'error' => __( 'No active Elementor kit found.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $settings = get_post_meta( $kit_id, '_elementor_page_settings', true );
@@ -486,12 +486,12 @@ function wsp_execute_elementor_get_active_kit( $input ) {
 
 function wsp_execute_elementor_update_active_kit( $input ) {
     if ( ! wsp_elementor_is_active() ) {
-        return array( 'success' => false, 'error' => 'Elementor is not active.' );
+        return array( 'success' => false, 'error' => __( 'Elementor is not active.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $kit_id = get_option( 'elementor_active_kit' );
     if ( ! $kit_id ) {
-        return array( 'success' => false, 'error' => 'No active Elementor kit found.' );
+        return array( 'success' => false, 'error' => __( 'No active Elementor kit found.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $settings = get_post_meta( $kit_id, '_elementor_page_settings', true );
@@ -525,7 +525,7 @@ function wsp_execute_elementor_update_active_kit( $input ) {
     }
 
     if ( empty( $updated ) ) {
-        return array( 'success' => false, 'error' => 'No settings provided to update.' );
+        return array( 'success' => false, 'error' => __( 'No settings provided to update.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     update_post_meta( $kit_id, '_elementor_page_settings', $settings );
@@ -543,7 +543,7 @@ function wsp_execute_elementor_update_active_kit( $input ) {
 
 function wsp_execute_elementor_regenerate_css( $input ) {
     if ( ! wsp_elementor_is_active() ) {
-        return array( 'success' => false, 'error' => 'Elementor is not active.' );
+        return array( 'success' => false, 'error' => __( 'Elementor is not active.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     try {
@@ -567,7 +567,7 @@ function wsp_execute_elementor_regenerate_css( $input ) {
 
         return array(
             'success' => true,
-            'message' => 'Elementor CSS cache cleared and regenerated.',
+            'message' => __( 'Elementor CSS cache cleared and regenerated.', 'wsp-mcp-ai-agents-connector' ),
         );
     } catch ( Exception $e ) {
         return array( 'success' => false, 'error' => $e->getMessage() );
@@ -576,24 +576,24 @@ function wsp_execute_elementor_regenerate_css( $input ) {
 
 function wsp_execute_elementor_get_widget_schema( $input ) {
     if ( ! wsp_elementor_is_active() ) {
-        return array( 'success' => false, 'error' => 'Elementor is not active.' );
+        return array( 'success' => false, 'error' => __( 'Elementor is not active.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $widget_type = isset( $input['widget_type'] ) ? sanitize_text_field( wp_unslash( $input['widget_type'] ) ) : '';
 
     if ( ! $widget_type ) {
-        return array( 'success' => false, 'error' => 'widget_type is required.' );
+        return array( 'success' => false, 'error' => __( 'widget_type is required.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     if ( wsp_elementor_is_blocked_widget( $widget_type ) ) {
-        return array( 'success' => false, 'error' => 'Schema not available for blocked widget types.' );
+        return array( 'success' => false, 'error' => __( 'Schema not available for blocked widget types.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $manager = \Elementor\Plugin::$instance->widgets_manager;
     $widget  = $manager->get_widget_types( $widget_type );
 
     if ( ! $widget ) {
-        return array( 'success' => false, 'error' => 'Widget type not found.' );
+        return array( 'success' => false, 'error' => __( 'Widget type not found.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $controls = $widget->get_controls();
@@ -683,13 +683,13 @@ function wsp_execute_elementor_duplicate_element( $input ) {
     if ( is_wp_error( $data ) ) return array( 'success' => false, 'error' => $data->get_error_message() );
 
     $source = wsp_elementor_find_by_id( $data, $element_id );
-    if ( ! $source ) return array( 'success' => false, 'error' => 'Source element not found.' );
+    if ( ! $source ) return array( 'success' => false, 'error' => __( 'Source element not found.', 'wsp-mcp-ai-agents-connector' ) );
 
     $clone = wsp_elementor_clone_and_reid( $source );
 
     if ( $parent_id ) {
         if ( ! wsp_elementor_insert_into( $data, $parent_id, $clone, $position ) ) {
-            return array( 'success' => false, 'error' => 'Parent element not found.' );
+            return array( 'success' => false, 'error' => __( 'Parent element not found.', 'wsp-mcp-ai-agents-connector' ) );
         }
     } else {
         $parent_id = wsp_elementor_find_by_id( $data, $element_id );
@@ -724,16 +724,16 @@ function wsp_execute_elementor_move_element( $input ) {
     if ( is_wp_error( $data ) ) return array( 'success' => false, 'error' => $data->get_error_message() );
 
     $element = wsp_elementor_find_by_id( $data, $element_id );
-    if ( ! $element ) return array( 'success' => false, 'error' => 'Element not found.' );
+    if ( ! $element ) return array( 'success' => false, 'error' => __( 'Element not found.', 'wsp-mcp-ai-agents-connector' ) );
 
     if ( ! wsp_elementor_remove_by_id( $data, $element_id ) ) {
-        return array( 'success' => false, 'error' => 'Failed to remove element from old position.' );
+        return array( 'success' => false, 'error' => __( 'Failed to remove element from old position.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     if ( $new_parent_id ) {
         if ( ! wsp_elementor_insert_into( $data, $new_parent_id, $element, $new_position ) ) {
             $data[] = $element;
-            return array( 'success' => false, 'error' => 'Target parent not found. Element placed at root level.' );
+            return array( 'success' => false, 'error' => __( 'Target parent not found. Element placed at root level.', 'wsp-mcp-ai-agents-connector' ) );
         }
     } else {
         if ( null !== $new_position ) {
@@ -744,7 +744,7 @@ function wsp_execute_elementor_move_element( $input ) {
     }
 
     wsp_elementor_save_data( $post_id, $data );
-    return array( 'success' => true, 'element_id' => $element_id, 'message' => 'Element moved successfully.' );
+    return array( 'success' => true, 'element_id' => $element_id, 'message' => __( 'Element moved successfully.', 'wsp-mcp-ai-agents-connector' ) );
 }
 
 function wsp_execute_elementor_convert_css( $input ) {
@@ -868,7 +868,7 @@ function wsp_execute_elementor_convert_css( $input ) {
 function wsp_execute_elementor_get_page_settings( $input ) {
     $post_id = isset( $input['post_id'] ) ? intval( $input['post_id'] ) : 0;
     if ( ! $post_id ) {
-        return array( 'success' => false, 'error' => 'post_id is required.' );
+        return array( 'success' => false, 'error' => __( 'post_id is required.', 'wsp-mcp-ai-agents-connector' ) );
     }
     $guard = wsp_mcp_guard_edit_post( $post_id );
     if ( is_wp_error( $guard ) ) return array( 'success' => false, 'error' => $guard->get_error_message() );
@@ -891,7 +891,7 @@ function wsp_execute_elementor_get_page_settings( $input ) {
 function wsp_execute_elementor_update_page_settings( $input ) {
     $post_id = isset( $input['post_id'] ) ? intval( $input['post_id'] ) : 0;
     if ( ! $post_id ) {
-        return array( 'success' => false, 'error' => 'post_id is required.' );
+        return array( 'success' => false, 'error' => __( 'post_id is required.', 'wsp-mcp-ai-agents-connector' ) );
     }
     $guard = wsp_mcp_guard_edit_post( $post_id );
     if ( is_wp_error( $guard ) ) return array( 'success' => false, 'error' => $guard->get_error_message() );
@@ -940,7 +940,7 @@ function wsp_execute_elementor_update_page_settings( $input ) {
     }
 
     if ( empty( $updated ) ) {
-        return array( 'success' => false, 'error' => 'No settings provided to update.' );
+        return array( 'success' => false, 'error' => __( 'No settings provided to update.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     update_post_meta( $post_id, '_elementor_page_settings', $settings );
@@ -962,10 +962,10 @@ function wsp_execute_elementor_copy_styles( $input ) {
     if ( is_wp_error( $data ) ) return array( 'success' => false, 'error' => $data->get_error_message() );
 
     $source = wsp_elementor_find_by_id( $data, $source_id );
-    if ( ! $source ) return array( 'success' => false, 'error' => 'Source element not found.' );
+    if ( ! $source ) return array( 'success' => false, 'error' => __( 'Source element not found.', 'wsp-mcp-ai-agents-connector' ) );
 
     $dest = wsp_elementor_find_by_id( $data, $destination_id );
-    if ( ! $dest ) return array( 'success' => false, 'error' => 'Destination element not found.' );
+    if ( ! $dest ) return array( 'success' => false, 'error' => __( 'Destination element not found.', 'wsp-mcp-ai-agents-connector' ) );
 
     $source_settings = isset( $source['settings'] ) ? $source['settings'] : array();
     // Strip disallowed keys (custom_css, custom_attributes, __dynamic__, etc.) before
@@ -992,7 +992,7 @@ function wsp_execute_elementor_copy_styles( $input ) {
 
 function wsp_execute_elementor_get_breakpoints( $input ) {
     if ( ! wsp_elementor_is_active() ) {
-        return array( 'success' => false, 'error' => 'Elementor is not active.' );
+        return array( 'success' => false, 'error' => __( 'Elementor is not active.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $kit_id = get_option( 'elementor_active_kit' );

@@ -30,7 +30,7 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 /** WP_Error unless the active theme is a block theme (Global Styles only exist there). */
 function wsp_site_editor_require_block_theme() {
 	if ( ! function_exists( 'wp_is_block_theme' ) || ! wp_is_block_theme() || ! class_exists( 'WP_Theme_JSON_Resolver' ) ) {
-		return new WP_Error( 'not_block_theme', 'The active theme is not a block theme. Global Styles require a block (Full Site Editing) theme.' );
+		return new WP_Error( 'not_block_theme', __( 'The active theme is not a block theme. Global Styles require a block (Full Site Editing) theme.', 'wsp-mcp-ai-agents-connector' ) );
 	}
 	return true;
 }
@@ -38,11 +38,11 @@ function wsp_site_editor_require_block_theme() {
 /** WP_Error unless the active theme supports block templates (block themes, or classic themes opting in). */
 function wsp_site_editor_require_templates() {
 	if ( ! function_exists( 'get_block_templates' ) ) {
-		return new WP_Error( 'unsupported', 'Block templates require WordPress 5.9 or newer.' );
+		return new WP_Error( 'unsupported', __( 'Block templates require WordPress 5.9 or newer.', 'wsp-mcp-ai-agents-connector' ) );
 	}
 	$block_theme = function_exists( 'wp_is_block_theme' ) && wp_is_block_theme();
 	if ( ! $block_theme && ! current_theme_supports( 'block-templates' ) ) {
-		return new WP_Error( 'not_block_theme', 'The active theme does not support block templates. Activate a block (Full Site Editing) theme.' );
+		return new WP_Error( 'not_block_theme', __( 'The active theme does not support block templates. Activate a block (Full Site Editing) theme.', 'wsp-mcp-ai-agents-connector' ) );
 	}
 	return true;
 }
@@ -152,7 +152,7 @@ function wsp_site_editor_template_post_type( $input ) {
 	$type = isset( $input['type'] ) ? sanitize_key( $input['type'] ) : 'template';
 	if ( 'template' === $type || 'wp_template' === $type )           return 'wp_template';
 	if ( 'template_part' === $type || 'wp_template_part' === $type ) return 'wp_template_part';
-	return new WP_Error( 'invalid_type', "type must be 'template' or 'template_part'." );
+	return new WP_Error( 'invalid_type', __( 'type must be \'template\' or \'template_part\'.', 'wsp-mcp-ai-agents-connector' ) );
 }
 
 /** Valid template-part areas (header, footer, uncategorized, plus any registered via filter). */
@@ -185,7 +185,7 @@ function wsp_site_editor_resolve_area( $input, $default_area ) {
 	if ( ! isset( $input['area'] ) || '' === $input['area'] ) return $default_area;
 	$area = sanitize_key( $input['area'] );
 	if ( ! in_array( $area, wsp_site_editor_template_part_areas(), true ) ) {
-		return new WP_Error( 'invalid_area', sprintf( __( 'area must be one of: %s.', 'wsp-mcp-ai-agents-connector' ), implode( ', ', wsp_site_editor_template_part_areas() ) ) );
+		return new WP_Error( 'invalid_area', sprintf( /* translators: 1: value. */ __( 'area must be one of: %s.', 'wsp-mcp-ai-agents-connector' ), implode( ', ', wsp_site_editor_template_part_areas() ) ) );
 	}
 	return $area;
 }
@@ -258,11 +258,11 @@ function wsp_execute_update_global_styles( $input ) {
 	$has_styles    = isset( $input['styles'] ) && is_array( $input['styles'] );
 	$has_variation = ! empty( $input['variation_slug'] );
 	if ( ! $has_settings && ! $has_styles && ! $has_variation ) {
-		return new WP_Error( 'missing_input', 'Provide at least one of: settings, styles, variation_slug.' );
+		return new WP_Error( 'missing_input', __( 'Provide at least one of: settings, styles, variation_slug.', 'wsp-mcp-ai-agents-connector' ) );
 	}
 
 	$post_id = wsp_site_editor_global_styles_post_id();
-	if ( ! $post_id ) return new WP_Error( 'not_found', 'Could not locate or create the global styles record for the active theme.' );
+	if ( ! $post_id ) return new WP_Error( 'not_found', __( 'Could not locate or create the global styles record for the active theme.', 'wsp-mcp-ai-agents-connector' ) );
 
 	$user     = wsp_site_editor_read_user_config( $post_id );
 	$settings = $user['settings'];
@@ -277,7 +277,7 @@ function wsp_execute_update_global_styles( $input ) {
 		foreach ( wsp_site_editor_style_variations() as $v ) {
 			if ( $v['slug'] === $slug ) { $applied = $v; break; }
 		}
-		if ( ! $applied ) return new WP_Error( 'not_found', sprintf( __( "Style variation '%s' not found. Call wsp_get_global_styles with include_variations=true to list them.", 'wsp-mcp-ai-agents-connector' ), $slug ) );
+		if ( ! $applied ) return new WP_Error( 'not_found', sprintf( /* translators: 1: value. */ __( "Style variation '%s' not found. Call wsp_get_global_styles with include_variations=true to list them.", 'wsp-mcp-ai-agents-connector' ), $slug ) );
 		if ( 'full' === $applied['scope'] ) {
 			$settings = $applied['settings'];
 			$styles   = $applied['styles'];
@@ -294,7 +294,7 @@ function wsp_execute_update_global_styles( $input ) {
 		$patch = wsp_site_editor_strip_custom_css( $input['styles'] );
 		if ( $patch !== $input['styles'] ) {
 			// Refuse loudly instead of "succeeding" while silently dropping the CSS.
-			return new WP_Error( 'custom_css_not_allowed', 'Custom CSS ("css" keys in styles) cannot be set through MCP and nothing was saved. Remove the "css" key, or add the CSS in Appearance > Editor > Styles > Additional CSS, or in the theme\'s style.css via wsp_upload_theme.' );
+			return new WP_Error( 'custom_css_not_allowed', __( 'Custom CSS ("css" keys in styles) cannot be set through MCP and nothing was saved. Remove the "css" key, or add the CSS in Appearance > Editor > Styles > Additional CSS, or in the theme\'s style.css via wsp_upload_theme.', 'wsp-mcp-ai-agents-connector' ) );
 		}
 		$styles = $replace ? $patch : wsp_site_editor_merge( $styles, $patch );
 	}
@@ -379,28 +379,28 @@ function wsp_execute_get_templates( $input ) {
 function wsp_execute_get_template( $input ) {
 	$ok = wsp_site_editor_require_templates();
 	if ( is_wp_error( $ok ) ) return $ok;
-	if ( empty( $input['template_id'] ) ) return new WP_Error( 'missing_input', 'template_id is required (format: theme-slug//template-slug).' );
+	if ( empty( $input['template_id'] ) ) return new WP_Error( 'missing_input', __( 'template_id is required (format: theme-slug//template-slug).', 'wsp-mcp-ai-agents-connector' ) );
 	$post_type = wsp_site_editor_template_post_type( $input );
 	if ( is_wp_error( $post_type ) ) return $post_type;
 
 	$tpl = get_block_template( sanitize_text_field( wp_unslash( $input['template_id'] ) ), $post_type );
-	if ( ! $tpl ) return new WP_Error( 'not_found', 'Template not found. IDs look like theme-slug//template-slug; check type (template vs template_part).' );
+	if ( ! $tpl ) return new WP_Error( 'not_found', __( 'Template not found. IDs look like theme-slug//template-slug; check type (template vs template_part).', 'wsp-mcp-ai-agents-connector' ) );
 	return wsp_site_editor_template_to_array( $tpl, true );
 }
 
 function wsp_execute_create_template( $input ) {
 	$ok = wsp_site_editor_require_templates();
 	if ( is_wp_error( $ok ) ) return $ok;
-	if ( empty( $input['slug'] ) ) return new WP_Error( 'missing_input', 'slug is required.' );
+	if ( empty( $input['slug'] ) ) return new WP_Error( 'missing_input', __( 'slug is required.', 'wsp-mcp-ai-agents-connector' ) );
 	$post_type = wsp_site_editor_template_post_type( $input );
 	if ( is_wp_error( $post_type ) ) return $post_type;
 
 	$slug  = sanitize_title( $input['slug'] );
 	$theme = get_stylesheet();
 	$id    = $theme . '//' . $slug;
-	if ( '' === $slug ) return new WP_Error( 'invalid_slug', 'slug is empty after sanitization.' );
+	if ( '' === $slug ) return new WP_Error( 'invalid_slug', __( 'slug is empty after sanitization.', 'wsp-mcp-ai-agents-connector' ) );
 	if ( get_block_template( $id, $post_type ) ) {
-		return new WP_Error( 'exists', sprintf( __( "'%s' already exists. Use wsp_update_template to modify it.", 'wsp-mcp-ai-agents-connector' ), $id ) );
+		return new WP_Error( 'exists', sprintf( /* translators: 1: value. */ __( "'%s' already exists. Use wsp_update_template to modify it.", 'wsp-mcp-ai-agents-connector' ), $id ) );
 	}
 
 	$area = 'wp_template_part' === $post_type ? wsp_site_editor_resolve_area( $input, 'uncategorized' ) : '';
@@ -424,18 +424,18 @@ function wsp_execute_create_template( $input ) {
 function wsp_execute_update_template( $input ) {
 	$ok = wsp_site_editor_require_templates();
 	if ( is_wp_error( $ok ) ) return $ok;
-	if ( empty( $input['template_id'] ) ) return new WP_Error( 'missing_input', 'template_id is required (format: theme-slug//template-slug).' );
+	if ( empty( $input['template_id'] ) ) return new WP_Error( 'missing_input', __( 'template_id is required (format: theme-slug//template-slug).', 'wsp-mcp-ai-agents-connector' ) );
 	$post_type = wsp_site_editor_template_post_type( $input );
 	if ( is_wp_error( $post_type ) ) return $post_type;
 
 	$fields = array( 'title', 'content', 'description', 'area' );
 	if ( ! array_intersect( $fields, array_keys( $input ) ) ) {
-		return new WP_Error( 'missing_input', 'Provide at least one of: title, content, description, area.' );
+		return new WP_Error( 'missing_input', __( 'Provide at least one of: title, content, description, area.', 'wsp-mcp-ai-agents-connector' ) );
 	}
 
 	$id  = sanitize_text_field( wp_unslash( $input['template_id'] ) );
 	$tpl = get_block_template( $id, $post_type );
-	if ( ! $tpl ) return new WP_Error( 'not_found', 'Template not found. IDs look like theme-slug//template-slug; check type (template vs template_part).' );
+	if ( ! $tpl ) return new WP_Error( 'not_found', __( 'Template not found. IDs look like theme-slug//template-slug; check type (template vs template_part).', 'wsp-mcp-ai-agents-connector' ) );
 
 	$title       = isset( $input['title'] ) ? sanitize_text_field( wp_unslash( $input['title'] ) ) : null;
 	$content     = isset( $input['content'] ) ? wp_kses_post( $input['content'] ) : null;

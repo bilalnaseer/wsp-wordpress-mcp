@@ -82,7 +82,7 @@ function wsp_execute_get_media( $input ) {
     $id   = isset( $input['id'] ) ? intval( $input['id'] ) : 0;
     $data = wsp_media_item_data( $id );
     if ( null === $data ) {
-        return array( 'success' => false, 'error' => 'Media item not found.' );
+        return array( 'success' => false, 'error' => __( 'Media item not found.', 'wsp-mcp-ai-agents-connector' ) );
     }
     return array( 'success' => true, 'media' => $data );
 }
@@ -135,8 +135,8 @@ function wsp_execute_delete_media( $input ) {
     $id = $guard->ID;
     $deleted = wp_delete_attachment( $id, true );
     return $deleted
-        ? array( 'success' => true,  'message' => "Media {$id} permanently deleted." )
-        : array( 'success' => false, 'error'   => 'Could not delete media item.' );
+        ? array( 'success' => true,  'message' => sprintf( /* translators: 1: id. */ __( 'Media %s permanently deleted.', 'wsp-mcp-ai-agents-connector' ), $id ) )
+        : array( 'success' => false, 'error'   => __( 'Could not delete media item.', 'wsp-mcp-ai-agents-connector' ) );
 }
 
 /**
@@ -183,7 +183,7 @@ function wsp_media_download_with_retry( $url, &$attempts ) {
 function wsp_execute_upload_media_from_url( $input ) {
     $url = isset( $input['url'] ) ? esc_url_raw( trim( (string) $input['url'] ) ) : '';
     if ( empty( $url ) ) {
-        return array( 'success' => false, 'error' => 'A valid "url" is required.' );
+        return array( 'success' => false, 'error' => __( 'A valid "url" is required.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     require_once ABSPATH . 'wp-admin/includes/file.php';
@@ -211,7 +211,7 @@ function wsp_execute_upload_media_from_url( $input ) {
         if ( preg_match( '/\.(jpg|jpeg|jpe|png|gif|webp)$/i', basename( $url ) ) ) {
             $name .= substr( basename( $url ), strrpos( basename( $url ), '.' ) );
         } else {
-            return array( 'success' => false, 'error' => 'Only image files (jpg, png, gif, webp) are supported.' );
+            return array( 'success' => false, 'error' => __( 'Only image files (jpg, png, gif, webp) are supported.', 'wsp-mcp-ai-agents-connector' ) );
         }
     }
 
@@ -286,7 +286,7 @@ function wsp_execute_upload_media_from_data( $input ) {
     // Undo any slashing a transport/client may have added (e.g. `image\/png`, `\/` in the payload).
     $raw = isset( $input['data'] ) ? trim( wp_unslash( (string) $input['data'] ) ) : '';
     if ( '' === $raw ) {
-        return array( 'success' => false, 'error' => 'Base64 "data" is required.' );
+        return array( 'success' => false, 'error' => __( 'Base64 "data" is required.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     // Pull the MIME type out of a data URI prefix if one is present.
@@ -304,7 +304,7 @@ function wsp_execute_upload_media_from_data( $input ) {
     $raw     = preg_replace( '#[^A-Za-z0-9+/=]#', '', (string) $raw );
     $decoded = base64_decode( $raw, true );
     if ( false === $decoded || '' === $decoded ) {
-        return array( 'success' => false, 'error' => 'The "data" value is not valid base64 (it may have been truncated or altered in transit — try a smaller image, or use "url" instead).' );
+        return array( 'success' => false, 'error' => __( 'The "data" value is not valid base64 (it may have been truncated or altered in transit — try a smaller image, or use "url" instead).', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     // Map allowed MIME types to extensions.
@@ -324,7 +324,7 @@ function wsp_execute_upload_media_from_data( $input ) {
     if ( '' === $name ) {
         $ext  = isset( $mime_to_ext[ $mime ] ) ? $mime_to_ext[ $mime ] : '';
         if ( '' === $ext ) {
-            return array( 'success' => false, 'error' => 'Could not determine the file type. Provide a "filename" with a .jpg/.png/.gif/.webp extension or a "mime_type".' );
+            return array( 'success' => false, 'error' => __( 'Could not determine the file type. Provide a "filename" with a .jpg/.png/.gif/.webp extension or a "mime_type".', 'wsp-mcp-ai-agents-connector' ) );
         }
         $name = 'upload-' . time() . '.' . $ext;
     }
@@ -336,11 +336,11 @@ function wsp_execute_upload_media_from_data( $input ) {
     // Write the decoded bytes to a temp file for media_handle_sideload().
     $tmp = wp_tempnam( $name );
     if ( ! $tmp ) {
-        return array( 'success' => false, 'error' => 'Could not create a temporary file for the upload.' );
+        return array( 'success' => false, 'error' => __( 'Could not create a temporary file for the upload.', 'wsp-mcp-ai-agents-connector' ) );
     }
     if ( false === file_put_contents( $tmp, $decoded ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
         wp_delete_file( $tmp );
-        return array( 'success' => false, 'error' => 'Could not write the decoded file to disk.' );
+        return array( 'success' => false, 'error' => __( 'Could not write the decoded file to disk.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $file_array = array( 'name' => $name, 'tmp_name' => $tmp );
@@ -417,30 +417,30 @@ function wsp_execute_set_featured_image( $input ) {
     $attachment_id = isset( $input['attachment_id'] ) ? intval( $input['attachment_id'] ) : 0;
 
     if ( ! $post_id ) {
-        return array( 'success' => false, 'error' => 'post_id is required.' );
+        return array( 'success' => false, 'error' => __( 'post_id is required.', 'wsp-mcp-ai-agents-connector' ) );
     }
     if ( ! $attachment_id ) {
-        return array( 'success' => false, 'error' => 'attachment_id is required.' );
+        return array( 'success' => false, 'error' => __( 'attachment_id is required.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $guard = wsp_mcp_guard_edit_post( $post_id );
     if ( is_wp_error( $guard ) ) return $guard;
     if ( 'attachment' !== get_post_type( $attachment_id ) ) {
-        return array( 'success' => false, 'error' => "Attachment {$attachment_id} not found or not an image." );
+        return array( 'success' => false, 'error' => sprintf( /* translators: 1: attachment id. */ __( 'Attachment %s not found or not an image.', 'wsp-mcp-ai-agents-connector' ), $attachment_id ) );
     }
 
     if ( ! wp_attachment_is_image( $attachment_id ) ) {
-        return array( 'success' => false, 'error' => 'Attachment must be an image.' );
+        return array( 'success' => false, 'error' => __( 'Attachment must be an image.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     if ( ! set_post_thumbnail( $post_id, $attachment_id ) ) {
-        return array( 'success' => false, 'error' => 'Failed to set featured image.' );
+        return array( 'success' => false, 'error' => __( 'Failed to set featured image.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     return array(
         'success'           => true,
         'post_id'           => $post_id,
         'featured_image_id' => $attachment_id,
-        'message'           => "Featured image set successfully for post {$post_id}."
+        'message'           => sprintf( /* translators: 1: post id. */ __( 'Featured image set successfully for post %s.', 'wsp-mcp-ai-agents-connector' ), $post_id )
     );
 }

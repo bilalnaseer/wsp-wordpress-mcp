@@ -177,7 +177,7 @@ function wsp_execute_woo_get_products( $input ) {
 function wsp_execute_woo_get_product( $input ) {
     $id = intval( $input['id'] );
     $p  = wc_get_product( $id );
-    if ( ! $p ) return array( 'success' => false, 'error' => 'Product not found.' );
+    if ( ! $p ) return array( 'success' => false, 'error' => __( 'Product not found.', 'wsp-mcp-ai-agents-connector' ) );
 
     $image_id = (int) $p->get_image_id();
     $gallery  = array_map( 'intval', $p->get_gallery_image_ids() );
@@ -195,7 +195,7 @@ function wsp_execute_woo_get_product( $input ) {
         'regular_price' => $p->get_regular_price(),
         'sku'           => $p->get_sku(),
         'status'        => $p->get_status(),
-    );
+    ) + wsp_woo_product_details( $p );
 }
 
 /**
@@ -208,7 +208,7 @@ function wsp_woo_validate_product_status( $value ) {
     $allowed = array( 'publish', 'draft', 'pending', 'private' );
     $status  = is_string( $value ) ? strtolower( trim( $value ) ) : '';
     if ( ! in_array( $status, $allowed, true ) ) {
-        return new WP_Error( 'invalid_status', sprintf( __( 'Invalid status. Allowed values: %s.', 'wsp-mcp-ai-agents-connector' ), implode( ', ', $allowed ) ) );
+        return new WP_Error( 'invalid_status', sprintf( /* translators: 1: value. */ __( 'Invalid status. Allowed values: %s.', 'wsp-mcp-ai-agents-connector' ), implode( ', ', $allowed ) ) );
     }
     return $status;
 }
@@ -222,7 +222,7 @@ function wsp_woo_validate_product_status( $value ) {
 function wsp_woo_validate_product_slug( $value ) {
     $slug = is_scalar( $value ) ? sanitize_title( wp_unslash( (string) $value ) ) : '';
     if ( '' === $slug ) {
-        return new WP_Error( 'invalid_slug', 'Invalid slug. Use letters, numbers and hyphens, e.g. "blue-cotton-shirt".' );
+        return new WP_Error( 'invalid_slug', __( 'Invalid slug. Use letters, numbers and hyphens, e.g. "blue-cotton-shirt".', 'wsp-mcp-ai-agents-connector' ) );
     }
     return $slug;
 }
@@ -264,11 +264,15 @@ function wsp_execute_woo_create_product( $input ) {
         if ( ! empty( $input['sale_price'] ) ) {
             $p->set_sale_price( sanitize_text_field( wp_unslash( $input['sale_price'] ) ) );
         }
-        if ( isset( $input['stock_qty'] ) ) {
-            $p->set_manage_stock( true );
-            $p->set_stock_quantity( intval( $input['stock_qty'] ) );
-        }
     }
+    if ( isset( $input['stock_qty'] ) ) {
+        $p->set_manage_stock( true );
+        $p->set_stock_quantity( intval( $input['stock_qty'] ) );
+    }
+
+    $fields = wsp_woo_prepare_product_fields( $input, $p );
+    if ( is_string( $fields ) ) return array( 'success' => false, 'error' => $fields );
+    wsp_woo_set_product_fields( $p, $fields );
 
     if ( ! empty( $input['attributes'] ) ) {
         $attrs = wsp_woo_build_attributes( $input['attributes'], 'variable' === $type );
@@ -297,13 +301,13 @@ function wsp_execute_woo_create_product( $input ) {
     }
 
     $product_id = $p->save();
-    if ( ! $product_id ) return array( 'success' => false, 'error' => 'Could not save product.' );
+    if ( ! $product_id ) return array( 'success' => false, 'error' => __( 'Could not save product.', 'wsp-mcp-ai-agents-connector' ) );
 
     if ( null !== $brand_ids ) {
         // WC_Product has no brand setter; brands are plain terms on the product post.
         $set = wp_set_object_terms( $product_id, $brand_ids, 'product_brand' );
         if ( is_wp_error( $set ) ) {
-            return array( 'success' => false, 'error' => sprintf( __( 'Product %1$s was created but the brand could not be set: %2$s', 'wsp-mcp-ai-agents-connector' ), $product_id, $set->get_error_message() ), 'id' => $product_id );
+            return array( 'success' => false, 'error' => sprintf( /* translators: 1: value, 2: value. */ __( 'Product %1$s was created but the brand could not be set: %2$s', 'wsp-mcp-ai-agents-connector' ), $product_id, $set->get_error_message() ), 'id' => $product_id );
         }
     }
 
@@ -338,7 +342,7 @@ function wsp_execute_woo_create_variation( $input ) {
     $parent_id = intval( $input['parent_id'] );
     $parent    = wc_get_product( $parent_id );
     if ( ! $parent || ! $parent->is_type( 'variable' ) ) {
-        return array( 'success' => false, 'error' => 'Parent product must be a variable product.' );
+        return array( 'success' => false, 'error' => __( 'Parent product must be a variable product.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $variation = new WC_Product_Variation();
@@ -363,9 +367,16 @@ function wsp_execute_woo_create_variation( $input ) {
     if ( ! empty( $input['sku'] ) ) {
         $variation->set_sku( sanitize_text_field( wp_unslash( $input['sku'] ) ) );
     }
+    if ( isset( $input['stock_qty'] ) ) {
+        $variation->set_manage_stock( true );
+        $variation->set_stock_quantity( intval( $input['stock_qty'] ) );
+    }
+    $fields = wsp_woo_prepare_product_fields( $input, $variation );
+    if ( is_string( $fields ) ) return array( 'success' => false, 'error' => $fields );
+    wsp_woo_set_product_fields( $variation, $fields );
 
     $variation_id = $variation->save();
-    if ( ! $variation_id ) return array( 'success' => false, 'error' => 'Could not save variation.' );
+    if ( ! $variation_id ) return array( 'success' => false, 'error' => __( 'Could not save variation.', 'wsp-mcp-ai-agents-connector' ) );
 
     if ( ! empty( $input['image_url'] ) ) {
         $img_id = wsp_woo_sideload_image_by_url( $input['image_url'], $variation_id );
@@ -387,7 +398,7 @@ function wsp_execute_woo_update_product( $input ) {
     $id = intval( $input['id'] );
     $p  = wc_get_product( $id );
     if ( ! $p ) {
-        return array( 'success' => false, 'error' => 'Product not found.' );
+        return array( 'success' => false, 'error' => __( 'Product not found.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     // Validate status and slug first so a bad value fails before anything is changed.
@@ -396,14 +407,14 @@ function wsp_execute_woo_update_product( $input ) {
         $status = wsp_woo_validate_product_status( $input['status'] );
         if ( is_wp_error( $status ) ) return array( 'success' => false, 'error' => $status->get_error_message() );
         if ( $p->is_type( 'variation' ) && ! in_array( $status, array( 'publish', 'private' ), true ) ) {
-            return array( 'success' => false, 'error' => 'A variation can only be publish (enabled) or private (disabled).' );
+            return array( 'success' => false, 'error' => __( 'A variation can only be publish (enabled) or private (disabled).', 'wsp-mcp-ai-agents-connector' ) );
         }
     }
 
     $slug = null;
     if ( isset( $input['slug'] ) ) {
         if ( $p->is_type( 'variation' ) ) {
-            return array( 'success' => false, 'error' => 'A variation has no URL slug of its own. Change the slug of its parent product.' );
+            return array( 'success' => false, 'error' => __( 'A variation has no URL slug of its own. Change the slug of its parent product.', 'wsp-mcp-ai-agents-connector' ) );
         }
         $slug = wsp_woo_validate_product_slug( $input['slug'] );
         if ( is_wp_error( $slug ) ) return array( 'success' => false, 'error' => $slug->get_error_message() );
@@ -420,6 +431,9 @@ function wsp_execute_woo_update_product( $input ) {
         $gallery = wsp_woo_validate_gallery_ids( $input['gallery_image_ids'] );
         if ( is_string( $gallery ) ) return array( 'success' => false, 'error' => $gallery );
     }
+
+    $fields = wsp_woo_prepare_product_fields( $input, $p );
+    if ( is_string( $fields ) ) return array( 'success' => false, 'error' => $fields );
 
     $updated = array();
 
@@ -484,11 +498,8 @@ function wsp_execute_woo_update_product( $input ) {
         $updated['stock_qty'] = intval( $input['stock_qty'] );
     }
 
-    if ( isset( $input['stock_status'] ) ) {
-        $value = sanitize_text_field( wp_unslash( $input['stock_status'] ) );
-        $p->set_stock_status( $value );
-        $updated['stock_status'] = $value;
-    }
+    wsp_woo_set_product_fields( $p, $fields );
+    $updated += $fields;
 
     if ( ! empty( $input['image_url'] ) ) {
         $img_id = wsp_woo_sideload_image_by_url( $input['image_url'], $id );
@@ -513,10 +524,15 @@ function wsp_execute_woo_update_product( $input ) {
     }
 
     if ( empty( $updated ) && null === $brand_ids ) {
-        return array( 'success' => false, 'error' => 'No fields to update provided.' );
+        return array( 'success' => false, 'error' => __( 'No fields to update provided.', 'wsp-mcp-ai-agents-connector' ) );
     }
     // Always save, even for a brands-only update, so WooCommerce clears its product caches.
     $p->save();
+
+    // With stock management on, WooCommerce derives the stock status from the quantity.
+    if ( isset( $updated['stock_status'] ) ) {
+        $updated['stock_status'] = $p->get_stock_status();
+    }
 
     if ( null !== $status ) {
         // Report what was stored: WordPress turns publish into future when the product date is ahead.
@@ -531,7 +547,7 @@ function wsp_execute_woo_update_product( $input ) {
     if ( null !== $brand_ids ) {
         $set = wp_set_object_terms( $id, $brand_ids, 'product_brand' );
         if ( is_wp_error( $set ) ) {
-            return array( 'success' => false, 'error' => sprintf( __( 'Could not set brands: %s', 'wsp-mcp-ai-agents-connector' ), $set->get_error_message() ), 'updated' => $updated );
+            return array( 'success' => false, 'error' => sprintf( /* translators: 1: value. */ __( 'Could not set brands: %s', 'wsp-mcp-ai-agents-connector' ), $set->get_error_message() ), 'updated' => $updated );
         }
         $updated['brands'] = wsp_woo_product_brands( $id );
     }
@@ -551,7 +567,7 @@ function wsp_execute_woo_create_coupon( $input ) {
     // Fixed: Added validation for discount_type
     $allowed_types = array( 'percent', 'fixed_cart', 'fixed_product' );
     if ( ! in_array( $type, $allowed_types, true ) ) {
-        return array( 'success' => false, 'error' => 'Invalid discount_type. Allowed values: percent, fixed_cart, fixed_product' );
+        return array( 'success' => false, 'error' => __( 'Invalid discount_type. Allowed values: percent, fixed_cart, fixed_product', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $coupon = new WC_Coupon();
@@ -564,7 +580,7 @@ function wsp_execute_woo_create_coupon( $input ) {
     }
 
     $coupon_id = $coupon->save();
-    if ( ! $coupon_id ) return array( 'success' => false, 'error' => 'Could not save coupon.' );
+    if ( ! $coupon_id ) return array( 'success' => false, 'error' => __( 'Could not save coupon.', 'wsp-mcp-ai-agents-connector' ) );
 
     return array(
         'success' => true,
@@ -605,10 +621,10 @@ function wsp_execute_woo_create_order_note( $input ) {
     $is_public = ! empty( $input['is_public'] ) ? 1 : 0;
 
     $order = wc_get_order( $id );
-    if ( ! $order ) return array( 'success' => false, 'error' => 'Order not found.' );
+    if ( ! $order ) return array( 'success' => false, 'error' => __( 'Order not found.', 'wsp-mcp-ai-agents-connector' ) );
 
     $comment_id = $order->add_order_note( $note, $is_public, true );
-    if ( ! $comment_id ) return array( 'success' => false, 'error' => 'Could not add order note.' );
+    if ( ! $comment_id ) return array( 'success' => false, 'error' => __( 'Could not add order note.', 'wsp-mcp-ai-agents-connector' ) );
 
     return array(
         'success'   => true,
@@ -726,17 +742,17 @@ function wsp_execute_woo_moderate_review( $input ) {
     // Fixed: Added validation for action
     $allowed_actions = array( 'approve', 'spam', 'trash', 'reply' );
     if ( ! in_array( $action, $allowed_actions, true ) ) {
-        return array( 'success' => false, 'error' => 'Invalid action. Allowed values: approve, spam, trash, reply' );
+        return array( 'success' => false, 'error' => __( 'Invalid action. Allowed values: approve, spam, trash, reply', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $review = get_comment( $review_id );
     if ( ! $review ) {
-        return array( 'success' => false, 'error' => 'Review not found.' );
+        return array( 'success' => false, 'error' => __( 'Review not found.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     if ( 'reply' === $action ) {
         if ( empty( $input['reply_text'] ) ) {
-            return array( 'success' => false, 'error' => 'Reply text is required for reply action.' );
+            return array( 'success' => false, 'error' => __( 'Reply text is required for reply action.', 'wsp-mcp-ai-agents-connector' ) );
         }
         
         $user = wp_get_current_user();
@@ -750,7 +766,7 @@ function wsp_execute_woo_moderate_review( $input ) {
             'comment_approved' => 1,
         ) );
         
-        return array( 'success' => true, 'message' => 'Reply added successfully.', 'reply_id' => $comment_id );
+        return array( 'success' => true, 'message' => __( 'Reply added successfully.', 'wsp-mcp-ai-agents-connector' ), 'reply_id' => $comment_id );
     }
 
     $status = 'approve';
@@ -762,7 +778,7 @@ function wsp_execute_woo_moderate_review( $input ) {
         return array( 'success' => false, 'error' => $result->get_error_message() );
     }
 
-    return array( 'success' => true, 'message' => sprintf( __( 'Review status updated to: %s', 'wsp-mcp-ai-agents-connector' ), $status ) );
+    return array( 'success' => true, 'message' => sprintf( /* translators: 1: value. */ __( 'Review status updated to: %s', 'wsp-mcp-ai-agents-connector' ), $status ) );
 }
 
 function wsp_execute_woo_list_orders( $input ) {
@@ -789,11 +805,11 @@ function wsp_execute_woo_update_order_status( $input ) {
     // Fixed: Added validation for order status
     $allowed = array( 'pending', 'processing', 'on-hold', 'completed', 'cancelled', 'refunded', 'failed' );
     if ( ! in_array( str_replace('wc-', '', $status), $allowed, true ) ) {
-        return array( 'success' => false, 'error' => sprintf( __( 'Invalid status. Allowed values: %s', 'wsp-mcp-ai-agents-connector' ), implode( ', ', $allowed ) ) );
+        return array( 'success' => false, 'error' => sprintf( /* translators: 1: value. */ __( 'Invalid status. Allowed values: %s', 'wsp-mcp-ai-agents-connector' ), implode( ', ', $allowed ) ) );
     }
 
     $o = wc_get_order( $id );
-    if ( ! $o ) return array( 'success' => false, 'error' => 'Order not found.' );
+    if ( ! $o ) return array( 'success' => false, 'error' => __( 'Order not found.', 'wsp-mcp-ai-agents-connector' ) );
 
     $o->update_status( $status, 'Updated via AI Agent (MCP).' );
     $o->save();
@@ -808,11 +824,11 @@ function wsp_execute_woo_refund_order( $input ) {
 
     $order = wc_get_order( $order_id );
     if ( ! $order ) {
-        return array( 'success' => false, 'error' => 'Order not found.' );
+        return array( 'success' => false, 'error' => __( 'Order not found.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     if ( $amount <= 0 ) {
-        return array( 'success' => false, 'error' => 'Refund amount must be greater than 0.' );
+        return array( 'success' => false, 'error' => __( 'Refund amount must be greater than 0.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $refund = wc_create_refund( array(

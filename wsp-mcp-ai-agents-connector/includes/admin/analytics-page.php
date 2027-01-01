@@ -219,7 +219,7 @@ function wsp_mcp_analytics_page() {
 						<?php foreach ( $breakdown as $row ) : ?>
 							<div class="wsp-bar-row">
 								<div class="wsp-bar-top">
-									<span class="wsp-bar-name"><?php echo esc_html( __( $row['category'], 'wsp-mcp-ai-agents-connector' ) ); ?></span>
+									<span class="wsp-bar-name"><?php echo esc_html( wsp_mcp_group_label( $row['category'] ) ); ?></span>
 									<span class="wsp-bar-meta">
 										<?php
 										printf(
@@ -296,7 +296,7 @@ function wsp_mcp_analytics_page() {
 						<tr>
 							<td><?php echo esc_html( $row->created_at ); ?></td>
 							<td><code><?php echo esc_html( $row->tool_name ); ?></code></td>
-							<td><?php echo esc_html( $row->category ? __( $row->category, 'wsp-mcp-ai-agents-connector' ) : '—' ); ?></td>
+							<td><?php echo esc_html( $row->category ? wsp_mcp_group_label( $row->category ) : '—' ); ?></td>
 							<td><?php wsp_mcp_analytics_status_badge( $row->status ); ?></td>
 							<td><?php wsp_mcp_analytics_duration_cell( $row->duration_ms ); ?></td>
 							<td>

@@ -10,7 +10,7 @@ if ( ! function_exists( 'wsp_uae_is_active' ) ) {
             || class_exists( 'UAEL_Loader' );
     }
 }
-function wsp_uae_cap($cap = 'edit_posts') { return !current_user_can($cap) ? new WP_Error('forbidden', "Need $cap cap.") : true; }
+function wsp_uae_cap($cap = 'edit_posts') { return !current_user_can($cap) ? new WP_Error('forbidden', sprintf( /* translators: 1: cap. */ __( 'Need %s cap.', 'wsp-mcp-ai-agents-connector' ), $cap )) : true; }
 function wsp_uae_get_opts($key, $default_value = array()) { return get_option($key, $default_value); }
 function wsp_uae_set_opts($key, $val) { update_option($key, $val); return array('success'=>true, 'updated'=>$key); }
 
@@ -86,7 +86,7 @@ function wsp_execute_uae_widgets_deactivate_unused($input) {
         }
     }
     wsp_uae_set_opts('uae_widgets', $stored);
-    return array('success'=>true, 'deactivated'=>$deactivated, 'message'=>"$deactivated unused widgets deactivated.");
+    return array('success'=>true, 'deactivated'=>$deactivated, 'message'=>sprintf( /* translators: 1: deactivated. */ __( '%s unused widgets deactivated.', 'wsp-mcp-ai-agents-connector' ), $deactivated ));
 }
 
 function wsp_execute_uae_widgets_get_usage($input) {
@@ -166,7 +166,7 @@ function wsp_execute_uae_pages_update_meta($input) {
     $c = wsp_uae_cap('edit_posts'); if (is_wp_error($c)) return $c;
     $g = wsp_mcp_guard_edit_post($input['id'] ?? 0); if (is_wp_error($g)) return $g;
     $mk = sanitize_text_field($input['meta_key']);
-    if (is_protected_meta($mk, 'post') || !current_user_can('edit_post_meta', $g->ID, $mk)) return new WP_Error('forbidden', 'This meta key cannot be modified.');
+    if (is_protected_meta($mk, 'post') || !current_user_can('edit_post_meta', $g->ID, $mk)) return new WP_Error('forbidden', __( 'This meta key cannot be modified.', 'wsp-mcp-ai-agents-connector' ));
     update_post_meta($g->ID, $mk, sanitize_text_field($input['meta_value'])); return array('success'=>true);
 }
 function wsp_execute_uae_pages_update_status($input) {
@@ -188,12 +188,12 @@ function wsp_execute_uae_builder_move_element($input) {
     $post_id    = intval($input['post_id']);
     $element_id = sanitize_text_field(wp_unslash($input['element_id']));
     $position   = isset($input['position']) ? intval($input['position']) : null;
-    if ( ! function_exists('wsp_elementor_get_data') ) return array('error'=>'Elementor helpers not available.');
+    if ( ! function_exists('wsp_elementor_get_data') ) return array('error'=>__( 'Elementor helpers not available.', 'wsp-mcp-ai-agents-connector' ));
     $data = wsp_elementor_get_data($post_id);
     if ( is_wp_error($data) ) return $data;
-    if ( ! is_array($data) ) return array('error'=>'Invalid page data structure.');
+    if ( ! is_array($data) ) return array('error'=>__( 'Invalid page data structure.', 'wsp-mcp-ai-agents-connector' ));
     $found = function_exists('wsp_elementor_find_by_id') ? wsp_elementor_find_by_id($data, $element_id) : null;
-    if ( null === $found || ! is_array($found) ) return array('error'=>"Element $element_id not found.");
+    if ( null === $found || ! is_array($found) ) return array('error'=>sprintf( /* translators: 1: element id. */ __( 'Element %s not found.', 'wsp-mcp-ai-agents-connector' ), $element_id ));
     if ( function_exists('wsp_elementor_remove_by_id') ) {
         wsp_elementor_remove_by_id($data, $element_id);
     }
@@ -207,7 +207,7 @@ function wsp_execute_uae_builder_move_element($input) {
         $data[] = $found;
     }
     if ( function_exists('wsp_elementor_save_data') ) wsp_elementor_save_data($post_id, $data);
-    return array('success'=>true, 'message'=>'Element moved.', 'element_id'=>$element_id);
+    return array('success'=>true, 'message'=>__( 'Element moved.', 'wsp-mcp-ai-agents-connector' ), 'element_id'=>$element_id);
 }
 function wsp_execute_uae_builder_add_column($input) { $input['type']='column'; return function_exists('wsp_execute_elementor_add_container') ? wsp_execute_elementor_add_container($input) : array(); }
 function wsp_uae_sanitize_element_tree($tree) {
@@ -247,11 +247,13 @@ function wsp_uae_recursive_sanitize($data) {
 
 function wsp_execute_uae_builder_build($input) {
     $c = wsp_uae_cap('edit_posts'); if (is_wp_error($c)) return $c;
+    // Object-level check: edit_posts alone would let a Contributor overwrite anyone's page.
+    $g = wsp_mcp_guard_edit_post($input['post_id'] ?? 0); if (is_wp_error($g)) return $g;
     $tree = json_decode(wp_unslash($input['json_tree']), true);
-    if (json_last_error() !== JSON_ERROR_NONE) return array('error'=>'Invalid JSON in json_tree');
+    if (json_last_error() !== JSON_ERROR_NONE) return array('error'=>__( 'Invalid JSON in json_tree', 'wsp-mcp-ai-agents-connector' ));
     $tree = wsp_uae_sanitize_element_tree($tree);
     if (function_exists('wsp_elementor_save_data')) {
-        wsp_elementor_save_data(intval($input['post_id']), $tree);
+        wsp_elementor_save_data($g->ID, $tree);
     }
     return array('success'=>true);
 }
@@ -263,7 +265,8 @@ function wsp_execute_uae_maintenance_clear_cache($input) { return wsp_execute_ua
 
 function wsp_execute_uae_builder_undo($input) {
     $c = wsp_uae_cap('edit_posts'); if (is_wp_error($c)) return $c;
-    $post_id = intval($input['post_id'] ?? 0);
+    $g = wsp_mcp_guard_edit_post($input['post_id'] ?? 0); if (is_wp_error($g)) return $g;
+    $post_id = $g->ID;
     if ( $post_id > 0 && function_exists('wp_get_post_revisions') ) {
         $revs = wp_get_post_revisions($post_id, array('numberposts'=>1));
         if ( ! empty($revs) ) {
@@ -276,12 +279,12 @@ function wsp_execute_uae_builder_undo($input) {
                 }
                 if ( function_exists('wsp_elementor_save_data') ) {
                     wsp_elementor_save_data($post_id, $tree);
-                    return array('success'=>true, 'message'=>'Reverted to previous revision.');
+                    return array('success'=>true, 'message'=>__( 'Reverted to previous revision.', 'wsp-mcp-ai-agents-connector' ));
                 }
             }
         }
     }
-    return array('success'=>true, 'message'=>'Undo executed (no revision data found).');
+    return array('success'=>true, 'message'=>__( 'Undo executed (no revision data found).', 'wsp-mcp-ai-agents-connector' ));
 }
 
 function wsp_execute_uae_builder_get_schema($input) {
@@ -327,7 +330,7 @@ function wsp_execute_uae_settings_get($input) { $c = wsp_uae_cap('manage_options
 function wsp_execute_uae_settings_update($input) {
     $c = wsp_uae_cap('manage_options'); if (is_wp_error($c)) return $c;
     $settings = json_decode(wp_unslash($input['settings']), true);
-    if (json_last_error() !== JSON_ERROR_NONE) return array('error'=>'Invalid JSON in settings');
+    if (json_last_error() !== JSON_ERROR_NONE) return array('error'=>__( 'Invalid JSON in settings', 'wsp-mcp-ai-agents-connector' ));
     $settings = wsp_uae_recursive_sanitize($settings);
     return wsp_uae_set_opts('uae_general_settings', $settings);
 }
@@ -357,7 +360,7 @@ function wsp_execute_uae_theme_set_method($input) { $c = wsp_uae_cap('manage_opt
 function wsp_execute_uae_design_system_get_tokens($input) {
     $kit_id = get_option('elementor_active_kit');
     $tokens = $kit_id ? get_post_meta($kit_id, '_elementor_page_settings', true) : array();
-    if (empty($tokens)) $tokens = array('message'=>'No Elementor kit found or kit has no custom tokens.');
+    if (empty($tokens)) $tokens = array('message'=>__( 'No Elementor kit found or kit has no custom tokens.', 'wsp-mcp-ai-agents-connector' ));
     return array('tokens'=>$tokens);
 }
 function wsp_execute_uae_display_rules_get_locations($input) { return array('locations'=>array('entire_site', 'singular', 'archive')); }

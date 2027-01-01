@@ -15,7 +15,7 @@ if ( ! function_exists( 'wsp_acf_is_active' ) ) {
  */
 function wsp_acf_check_cap( $cap = 'edit_posts' ) {
     if ( ! current_user_can( $cap ) ) {
-        return new WP_Error( 'forbidden', sprintf( 'You do not have the "%s" capability.', $cap ) );
+        return new WP_Error( 'forbidden', sprintf( /* translators: 1: cap. */ __( 'You do not have the "%s" capability.', 'wsp-mcp-ai-agents-connector' ), $cap ) );
     }
     return true;
 }
@@ -25,7 +25,7 @@ function wsp_acf_check_cap( $cap = 'edit_posts' ) {
  */
 function wsp_acf_validate_target( $target_id, $target_type = 'post', $is_write = false ) {
     if ( ! wsp_acf_is_active() ) {
-        return new WP_Error( 'acf_inactive', 'ACF is not active.' );
+        return new WP_Error( 'acf_inactive', __( 'ACF is not active.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     // Standardize options page target (Require manage_options for any read/write on Options)
@@ -54,45 +54,45 @@ function wsp_acf_validate_target( $target_id, $target_type = 'post', $is_write =
         if ( 'post' === $target_type || 'page' === $target_type ) {
             $post = get_post( $id );
             if ( ! $post ) {
-                return new WP_Error( 'post_not_found', 'Target post/page not found.' );
+                return new WP_Error( 'post_not_found', __( 'Target post/page not found.', 'wsp-mcp-ai-agents-connector' ) );
             }
             
             // Check specific edit_post permission for the target post (Issue 4)
             if ( ! current_user_can( 'edit_post', $id ) ) {
-                return new WP_Error( 'forbidden', 'You do not have permission to view or edit this content.' );
+                return new WP_Error( 'forbidden', __( 'You do not have permission to view or edit this content.', 'wsp-mcp-ai-agents-connector' ) );
             }
             return $id;
         } elseif ( 'user' === $target_type ) {
             $user = get_userdata( $id );
             if ( ! $user ) {
-                return new WP_Error( 'user_not_found', 'Target user not found.' );
+                return new WP_Error( 'user_not_found', __( 'Target user not found.', 'wsp-mcp-ai-agents-connector' ) );
             }
             
             if ( $is_write ) {
                 // Editing user meta requires edit_user capability for that specific user ID (Issue 4)
                 if ( ! current_user_can( 'edit_user', $id ) ) {
-                    return new WP_Error( 'forbidden', 'You do not have permission to edit this user metadata.' );
+                    return new WP_Error( 'forbidden', __( 'You do not have permission to edit this user metadata.', 'wsp-mcp-ai-agents-connector' ) );
                 }
             } elseif ( ! current_user_can( 'list_users' ) && get_current_user_id() !== $id ) {
                 // Reading user meta requires list_users capability (or if reading self) (Issue 3).
-                return new WP_Error( 'forbidden', 'You do not have permission to view this user metadata.' );
+                return new WP_Error( 'forbidden', __( 'You do not have permission to view this user metadata.', 'wsp-mcp-ai-agents-connector' ) );
             }
             return 'user_' . $id;
         } elseif ( 'term' === $target_type ) {
             $term = get_term( $id );
             if ( is_wp_error( $term ) || ! $term ) {
-                return new WP_Error( 'term_not_found', 'Target term not found.' );
+                return new WP_Error( 'term_not_found', __( 'Target term not found.', 'wsp-mcp-ai-agents-connector' ) );
             }
             
             // Editing or reading custom taxonomy term meta is restricted to users who manage taxonomies (Issue 3 & 4)
             if ( ! current_user_can( 'manage_categories' ) ) {
-                return new WP_Error( 'forbidden', 'You do not have permission to manage terms.' );
+                return new WP_Error( 'forbidden', __( 'You do not have permission to manage terms.', 'wsp-mcp-ai-agents-connector' ) );
             }
             return 'term_' . $id;
         }
     }
 
-    return new WP_Error( 'invalid_target', 'Invalid target configuration.' );
+    return new WP_Error( 'invalid_target', __( 'Invalid target configuration.', 'wsp-mcp-ai-agents-connector' ) );
 }
 
 /**
@@ -176,7 +176,7 @@ function wsp_execute_acf_get_field_group( $input ) {
     $key = sanitize_text_field( $input['key'] );
     $group = acf_get_field_group( $key );
     if ( ! $group ) {
-        return new WP_Error( 'group_not_found', 'Field group not found.' );
+        return new WP_Error( 'group_not_found', __( 'Field group not found.', 'wsp-mcp-ai-agents-connector' ) );
     }
     return array( 'success' => true, 'group' => $group );
 }
@@ -204,7 +204,7 @@ function wsp_execute_acf_update_field_group( $input ) {
     $key = sanitize_text_field( $input['key'] );
     $existing = acf_get_field_group( $key );
     if ( ! $existing ) {
-        return new WP_Error( 'group_not_found', 'Field group not found.' );
+        return new WP_Error( 'group_not_found', __( 'Field group not found.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     if ( isset( $input['title'] ) ) $existing['title'] = sanitize_text_field( $input['title'] );
@@ -221,9 +221,9 @@ function wsp_execute_acf_delete_field_group( $input ) {
 
     $key = sanitize_text_field( $input['key'] );
     if ( acf_delete_field_group( $key ) ) {
-        return array( 'success' => true, 'message' => 'Field group deleted.' );
+        return array( 'success' => true, 'message' => __( 'Field group deleted.', 'wsp-mcp-ai-agents-connector' ) );
     }
-    return new WP_Error( 'delete_failed', 'Failed to delete field group.' );
+    return new WP_Error( 'delete_failed', __( 'Failed to delete field group.', 'wsp-mcp-ai-agents-connector' ) );
 }
 
 function wsp_execute_acf_import_field_groups( $input ) {
@@ -233,7 +233,7 @@ function wsp_execute_acf_import_field_groups( $input ) {
     $json = $input['json_data'];
     $data = json_decode( $json, true );
     if ( ! is_array( $data ) ) {
-        return new WP_Error( 'invalid_json', 'Invalid JSON payload.' );
+        return new WP_Error( 'invalid_json', __( 'Invalid JSON payload.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $imported = array();
@@ -268,7 +268,7 @@ function wsp_execute_acf_get_field( $input ) {
     $field_key = sanitize_text_field( $input['field_key'] );
     $field = acf_get_field( $field_key );
     if ( ! $field ) {
-        return new WP_Error( 'field_not_found', 'Field not found.' );
+        return new WP_Error( 'field_not_found', __( 'Field not found.', 'wsp-mcp-ai-agents-connector' ) );
     }
     return array( 'success' => true, 'field' => $field );
 }
@@ -279,7 +279,18 @@ function wsp_execute_acf_create_field( $input ) {
 
     $field = $input['field_config'];
     if ( ! isset( $field['parent'] ) || ! isset( $field['name'] ) || ! isset( $field['type'] ) ) {
-        return new WP_Error( 'missing_params', 'Field config must contain parent, name, and type.' );
+        return new WP_Error( 'missing_params', __( 'Field config must contain parent, name, and type.', 'wsp-mcp-ai-agents-connector' ) );
+    }
+
+    // A parent given as a group or field key must become its post ID: acf_update_field() stores
+    // a key as parent 0, leaving the field outside its group.
+    if ( ! is_numeric( $field['parent'] ) ) {
+        $key    = sanitize_text_field( $field['parent'] );
+        $parent = 0 === strpos( $key, 'group_' ) ? acf_get_field_group( $key ) : acf_get_field( $key );
+        if ( empty( $parent['ID'] ) ) {
+            return new WP_Error( 'parent_not_found', __( 'Parent field group or field not found.', 'wsp-mcp-ai-agents-connector' ) );
+        }
+        $field['parent'] = $parent['ID'];
     }
 
     $saved = acf_update_field( $field );
@@ -298,7 +309,7 @@ function wsp_execute_acf_update_field_config( $input ) {
 
     $field = acf_get_field( $field_key );
     if ( ! $field ) {
-        return new WP_Error( 'field_not_found', 'Field configuration not found.' );
+        return new WP_Error( 'field_not_found', __( 'Field configuration not found.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $merged = array_merge( $field, $config );
@@ -312,9 +323,9 @@ function wsp_execute_acf_delete_field( $input ) {
 
     $field_key = sanitize_text_field( $input['field_key'] );
     if ( acf_delete_field( $field_key ) ) {
-        return array( 'success' => true, 'message' => 'Field deleted.' );
+        return array( 'success' => true, 'message' => __( 'Field deleted.', 'wsp-mcp-ai-agents-connector' ) );
     }
-    return new WP_Error( 'delete_failed', 'Failed to delete field.' );
+    return new WP_Error( 'delete_failed', __( 'Failed to delete field.', 'wsp-mcp-ai-agents-connector' ) );
 }
 
 function wsp_execute_acf_duplicate_field( $input ) {
@@ -326,10 +337,23 @@ function wsp_execute_acf_duplicate_field( $input ) {
 
     $field = acf_get_field( $field_key );
     if ( ! $field ) {
-        return new WP_Error( 'field_not_found', 'Field not found to duplicate.' );
+        return new WP_Error( 'field_not_found', __( 'Field not found to duplicate.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
-    $duplicate = acf_duplicate_field( $field, $parent_id );
+    // acf_duplicate_field() takes the field's ID and the parent's post ID, not the field array
+    // or a parent key. 0 keeps the current parent.
+    if ( '' !== $parent_id && ! is_numeric( $parent_id ) ) {
+        $parent = 0 === strpos( $parent_id, 'group_' ) ? acf_get_field_group( $parent_id ) : acf_get_field( $parent_id );
+        if ( empty( $parent['ID'] ) ) {
+            return new WP_Error( 'parent_not_found', __( 'Parent field group or field not found.', 'wsp-mcp-ai-agents-connector' ) );
+        }
+        $parent_id = $parent['ID'];
+    }
+    if ( empty( $field['ID'] ) ) {
+        return new WP_Error( 'unsupported', __( 'This field is registered in code or JSON and cannot be duplicated.', 'wsp-mcp-ai-agents-connector' ) );
+    }
+
+    $duplicate = acf_duplicate_field( $field['ID'], (int) $parent_id );
     return array( 'success' => true, 'duplicated_field' => $duplicate );
 }
 
@@ -338,11 +362,11 @@ function wsp_execute_acf_sync_fields( $input ) {
     if ( is_wp_error( $cap_check ) ) return $cap_check;
 
     if ( ! function_exists( 'acf_get_instance' ) ) {
-        return new WP_Error( 'unsupported', 'ACF framework functions are unavailable.' );
+        return new WP_Error( 'unsupported', __( 'ACF framework functions are unavailable.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     do_action( 'acf/include_fields' );
-    return array( 'success' => true, 'message' => 'ACF fields synchronization triggered.' );
+    return array( 'success' => true, 'message' => __( 'ACF fields synchronization triggered.', 'wsp-mcp-ai-agents-connector' ) );
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -399,7 +423,7 @@ function wsp_execute_acf_delete_value( $input ) {
     $field_name = sanitize_text_field( $input['field_name'] );
     delete_field( $field_name, $selector );
 
-    return array( 'success' => true, 'message' => sprintf( 'Field value "%s" deleted.', $field_name ) );
+    return array( 'success' => true, 'message' => sprintf( /* translators: 1: field name. */ __( 'Field value "%s" deleted.', 'wsp-mcp-ai-agents-connector' ), $field_name ) );
 }
 
 function wsp_execute_acf_get_all_values( $input ) {
@@ -418,7 +442,7 @@ function wsp_execute_acf_bulk_update_values( $input ) {
 
     $fields = $input['fields'];
     if ( ! is_array( $fields ) ) {
-        return new WP_Error( 'invalid_fields', 'Fields payload must be a key-value list.' );
+        return new WP_Error( 'invalid_fields', __( 'Fields payload must be a key-value list.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $updated = array();
@@ -440,7 +464,7 @@ function wsp_execute_acf_get_field_object( $input ) {
     $obj = get_field_object( $field_selector, $selector );
 
     if ( ! $obj ) {
-        return new WP_Error( 'not_found', 'Field object configuration not found.' );
+        return new WP_Error( 'not_found', __( 'Field object configuration not found.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     return array( 'success' => true, 'field_object' => $obj );
@@ -486,10 +510,10 @@ function wsp_execute_acf_create_post_type( $input ) {
             'public'        => true,
         );
         acf_update_post_type( $config );
-        return array( 'success' => true, 'message' => sprintf( __( 'CPT "%s" created successfully.', 'wsp-mcp-ai-agents-connector' ), $post_type_slug ), 'config' => $config );
+        return array( 'success' => true, 'message' => sprintf( /* translators: 1: value. */ __( 'CPT "%s" created successfully.', 'wsp-mcp-ai-agents-connector' ), $post_type_slug ), 'config' => $config );
     }
 
-    return new WP_Error( 'unsupported', 'Programmatic ACF post type creation requires ACF 6.1+.' );
+    return new WP_Error( 'unsupported', __( 'Programmatic ACF post type creation requires ACF 6.1+.', 'wsp-mcp-ai-agents-connector' ) );
 }
 
 function wsp_execute_acf_list_taxonomies( $input ) {
@@ -530,10 +554,10 @@ function wsp_execute_acf_create_taxonomy( $input ) {
             'public'        => true,
         );
         acf_update_taxonomy( $config );
-        return array( 'success' => true, 'message' => sprintf( __( 'Taxonomy "%s" registered.', 'wsp-mcp-ai-agents-connector' ), $taxonomy_slug ), 'config' => $config );
+        return array( 'success' => true, 'message' => sprintf( /* translators: 1: value. */ __( 'Taxonomy "%s" registered.', 'wsp-mcp-ai-agents-connector' ), $taxonomy_slug ), 'config' => $config );
     }
 
-    return new WP_Error( 'unsupported', 'Programmatic ACF taxonomy registration requires ACF 6.1+.' );
+    return new WP_Error( 'unsupported', __( 'Programmatic ACF taxonomy registration requires ACF 6.1+.', 'wsp-mcp-ai-agents-connector' ) );
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -557,7 +581,7 @@ function wsp_execute_acf_create_options_page( $input ) {
     if ( is_wp_error( $cap_check ) ) return $cap_check;
 
     if ( ! function_exists( 'acf_add_options_page' ) ) {
-        return new WP_Error( 'unsupported', 'ACF Options Page requires ACF Pro.' );
+        return new WP_Error( 'unsupported', __( 'ACF Options Page requires ACF Pro.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $args = array(
@@ -594,7 +618,7 @@ function wsp_execute_acf_update_option_value( $input ) {
     if ( ! defined( 'ACF_PRO' ) && function_exists( 'get_field_object' ) ) {
         $obj = get_field_object( $field_name, 'options', false );
         if ( is_array( $obj ) && isset( $obj['type'] ) && in_array( $obj['type'], array( 'repeater', 'flexible_content', 'gallery', 'clone' ), true ) ) {
-            return new WP_Error( 'unsupported', sprintf( __( 'Field "%1$s" is a %2$s field, which requires ACF Pro. Free ACF supports flat fields only.', 'wsp-mcp-ai-agents-connector' ), $field_name, $obj['type'] ) );
+            return new WP_Error( 'unsupported', sprintf( /* translators: 1: value, 2: value. */ __( 'Field "%1$s" is a %2$s field, which requires ACF Pro. Free ACF supports flat fields only.', 'wsp-mcp-ai-agents-connector' ), $field_name, $obj['type'] ) );
         }
     }
 

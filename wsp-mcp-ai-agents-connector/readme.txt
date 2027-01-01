@@ -4,7 +4,7 @@ Tags: mcp, ai, claude, chatgpt, ai agent
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.0.5
+Stable tag: 3.0.6
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -127,6 +127,16 @@ Watch the step-by-step video tutorial:
 https://youtu.be/hxhjs3IUYQE
 
 == Changelog ==
+
+= 3.0.6 =
+* Security: the Ultimate Addons for Elementor build and undo tools now check that you are allowed to edit the page. Please update.
+* New: WooCommerce product tools can set and read shipping weight, dimensions and class, stock options, sale dates, tax, upsells, cross-sells and more.
+* New: tools to create, update and delete WooCommerce product brands.
+* New: Rank Math canonical URL and robots settings.
+* New: French translation, thanks to Thierry Laval.
+* Fixed: WPForms tools refused administrators.
+* Fixed: ACF duplicate field failed, and creating a field with a group key saved it outside the group.
+* Fixed: WooCommerce update product saved an unknown stock status as "in stock". It now returns an error.
 
 = 3.0.5 =
 * New: WooCommerce update product can set the status (publish, draft, pending or private) and the URL slug.
@@ -321,6 +331,9 @@ https://youtu.be/hxhjs3IUYQE
 * Elementor abilities, modular architecture, auto config generator.
 
 == Upgrade Notice ==
+
+= 3.0.6 =
+Security fix for the Ultimate Addons for Elementor tools, plus more WooCommerce product fields, brand tools and a French translation.
 
 = 3.0.5 =
 WooCommerce AI tools can now set a product's status (publish, draft, pending, private) and URL slug.

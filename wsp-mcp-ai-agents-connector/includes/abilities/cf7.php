@@ -19,7 +19,7 @@ function wsp_cf7_flamingo_is_active() {
 
 function wsp_execute_cf7_list_forms( $input ) {
     if ( ! class_exists( 'WPCF7_ContactForm' ) ) {
-        return array( 'success' => false, 'error' => 'Contact Form 7 is not active.' );
+        return array( 'success' => false, 'error' => __( 'Contact Form 7 is not active.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $forms = WPCF7_ContactForm::find();
@@ -41,17 +41,17 @@ function wsp_execute_cf7_list_forms( $input ) {
 
 function wsp_execute_cf7_get_form( $input ) {
     if ( ! class_exists( 'WPCF7_ContactForm' ) ) {
-        return array( 'success' => false, 'error' => 'Contact Form 7 is not active.' );
+        return array( 'success' => false, 'error' => __( 'Contact Form 7 is not active.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $form_id = isset( $input['id'] ) ? intval( $input['id'] ) : 0;
     if ( ! $form_id ) {
-        return array( 'success' => false, 'error' => 'Form ID is required.' );
+        return array( 'success' => false, 'error' => __( 'Form ID is required.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $form = WPCF7_ContactForm::get_instance( $form_id );
     if ( ! $form ) {
-        return array( 'success' => false, 'error' => 'Form not found.' );
+        return array( 'success' => false, 'error' => __( 'Form not found.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $tags = array();
@@ -86,12 +86,12 @@ function wsp_execute_cf7_get_form( $input ) {
 
 function wsp_execute_cf7_create_form( $input ) {
     if ( ! class_exists( 'WPCF7_ContactForm' ) ) {
-        return array( 'success' => false, 'error' => 'Contact Form 7 is not active.' );
+        return array( 'success' => false, 'error' => __( 'Contact Form 7 is not active.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $title = isset( $input['title'] ) ? sanitize_text_field( wp_unslash( $input['title'] ) ) : '';
     if ( ! $title ) {
-        return array( 'success' => false, 'error' => 'Form title is required.' );
+        return array( 'success' => false, 'error' => __( 'Form title is required.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $template = WPCF7_ContactForm::get_template();
@@ -130,7 +130,7 @@ function wsp_execute_cf7_create_form( $input ) {
     $form_id = $template->save();
 
     if ( ! $form_id ) {
-        return array( 'success' => false, 'error' => 'Failed to create form.' );
+        return array( 'success' => false, 'error' => __( 'Failed to create form.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     return array(
@@ -143,17 +143,17 @@ function wsp_execute_cf7_create_form( $input ) {
 
 function wsp_execute_cf7_update_form( $input ) {
     if ( ! class_exists( 'WPCF7_ContactForm' ) ) {
-        return array( 'success' => false, 'error' => 'Contact Form 7 is not active.' );
+        return array( 'success' => false, 'error' => __( 'Contact Form 7 is not active.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $form_id = isset( $input['id'] ) ? intval( $input['id'] ) : 0;
     if ( ! $form_id ) {
-        return array( 'success' => false, 'error' => 'Form ID is required.' );
+        return array( 'success' => false, 'error' => __( 'Form ID is required.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $form = WPCF7_ContactForm::get_instance( $form_id );
     if ( ! $form ) {
-        return array( 'success' => false, 'error' => 'Form not found.' );
+        return array( 'success' => false, 'error' => __( 'Form not found.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $updated = array();
@@ -208,14 +208,14 @@ function wsp_execute_cf7_update_form( $input ) {
     }
 
     if ( empty( $updated ) ) {
-        return array( 'success' => false, 'error' => 'No fields to update provided.' );
+        return array( 'success' => false, 'error' => __( 'No fields to update provided.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $form->set_properties( $props );
     $result = $form->save();
 
     if ( ! $result ) {
-        return array( 'success' => false, 'error' => 'Failed to update form.' );
+        return array( 'success' => false, 'error' => __( 'Failed to update form.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     return array(
@@ -227,17 +227,17 @@ function wsp_execute_cf7_update_form( $input ) {
 
 function wsp_execute_cf7_delete_form( $input ) {
     if ( ! class_exists( 'WPCF7_ContactForm' ) ) {
-        return array( 'success' => false, 'error' => 'Contact Form 7 is not active.' );
+        return array( 'success' => false, 'error' => __( 'Contact Form 7 is not active.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $form_id = isset( $input['id'] ) ? intval( $input['id'] ) : 0;
     if ( ! $form_id ) {
-        return array( 'success' => false, 'error' => 'Form ID is required.' );
+        return array( 'success' => false, 'error' => __( 'Form ID is required.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $form = WPCF7_ContactForm::get_instance( $form_id );
     if ( ! $form ) {
-        return array( 'success' => false, 'error' => 'Form not found.' );
+        return array( 'success' => false, 'error' => __( 'Form not found.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $permanent = isset( $input['permanent'] ) ? (bool) $input['permanent'] : false;
@@ -245,29 +245,29 @@ function wsp_execute_cf7_delete_form( $input ) {
     if ( $permanent ) {
         $result = wp_delete_post( $form_id, true );
         if ( ! $result ) {
-            return array( 'success' => false, 'error' => 'Failed to permanently delete form.' );
+            return array( 'success' => false, 'error' => __( 'Failed to permanently delete form.', 'wsp-mcp-ai-agents-connector' ) );
         }
     } else {
         $result = wp_trash_post( $form_id );
         if ( ! $result ) {
-            return array( 'success' => false, 'error' => 'Failed to move form to trash.' );
+            return array( 'success' => false, 'error' => __( 'Failed to move form to trash.', 'wsp-mcp-ai-agents-connector' ) );
         }
     }
 
     return array(
         'success'  => true,
-        'message'  => $permanent ? 'Form permanently deleted.' : 'Form moved to trash.',
+        'message'  => $permanent ? __( 'Form permanently deleted.', 'wsp-mcp-ai-agents-connector' ) : __( 'Form moved to trash.', 'wsp-mcp-ai-agents-connector' ),
         'id'       => $form_id,
     );
 }
 
 function wsp_execute_cf7_list_entries( $input ) {
     if ( ! class_exists( 'WPCF7_ContactForm' ) ) {
-        return array( 'success' => false, 'error' => 'Contact Form 7 is not active.' );
+        return array( 'success' => false, 'error' => __( 'Contact Form 7 is not active.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     if ( ! class_exists( 'Flamingo_Inbound_Message' ) ) {
-        return array( 'success' => false, 'error' => 'Flamingo plugin is required for entry storage. Please install and activate Flamingo.' );
+        return array( 'success' => false, 'error' => __( 'Flamingo plugin is required for entry storage. Please install and activate Flamingo.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $form_id = isset( $input['form_id'] ) ? intval( $input['form_id'] ) : 0;
@@ -325,21 +325,21 @@ function wsp_execute_cf7_list_entries( $input ) {
 
 function wsp_execute_cf7_get_entry( $input ) {
     if ( ! class_exists( 'WPCF7_ContactForm' ) ) {
-        return array( 'success' => false, 'error' => 'Contact Form 7 is not active.' );
+        return array( 'success' => false, 'error' => __( 'Contact Form 7 is not active.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     if ( ! class_exists( 'Flamingo_Inbound_Message' ) ) {
-        return array( 'success' => false, 'error' => 'Flamingo plugin is required for entry storage. Please install and activate Flamingo.' );
+        return array( 'success' => false, 'error' => __( 'Flamingo plugin is required for entry storage. Please install and activate Flamingo.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $entry_id = isset( $input['id'] ) ? intval( $input['id'] ) : 0;
     if ( ! $entry_id ) {
-        return array( 'success' => false, 'error' => 'Entry ID is required.' );
+        return array( 'success' => false, 'error' => __( 'Entry ID is required.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $entry = new Flamingo_Inbound_Message( $entry_id );
     if ( ! $entry || ! $entry->id() ) {
-        return array( 'success' => false, 'error' => 'Entry not found.' );
+        return array( 'success' => false, 'error' => __( 'Entry not found.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $channel_title = '';
@@ -372,17 +372,17 @@ function wsp_execute_cf7_get_entry( $input ) {
 
 function wsp_execute_cf7_validate_form( $input ) {
     if ( ! class_exists( 'WPCF7_ContactForm' ) ) {
-        return array( 'success' => false, 'error' => 'Contact Form 7 is not active.' );
+        return array( 'success' => false, 'error' => __( 'Contact Form 7 is not active.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $form_id = isset( $input['id'] ) ? intval( $input['id'] ) : 0;
     if ( ! $form_id ) {
-        return array( 'success' => false, 'error' => 'Form ID is required.' );
+        return array( 'success' => false, 'error' => __( 'Form ID is required.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $form = WPCF7_ContactForm::get_instance( $form_id );
     if ( ! $form ) {
-        return array( 'success' => false, 'error' => 'Form not found.' );
+        return array( 'success' => false, 'error' => __( 'Form not found.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $errors = array();
@@ -493,7 +493,7 @@ function wsp_execute_cf7_validate_form( $input ) {
 
 function wsp_execute_cf7_get_integrations( $input ) {
     if ( ! class_exists( 'WPCF7_ContactForm' ) ) {
-        return array( 'success' => false, 'error' => 'Contact Form 7 is not active.' );
+        return array( 'success' => false, 'error' => __( 'Contact Form 7 is not active.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $integrations = array();
@@ -534,28 +534,28 @@ function wsp_execute_cf7_get_integrations( $input ) {
 
 function wsp_execute_cf7_moderate_entry( $input ) {
     if ( ! class_exists( 'WPCF7_ContactForm' ) ) {
-        return array( 'success' => false, 'error' => 'Contact Form 7 is not active.' );
+        return array( 'success' => false, 'error' => __( 'Contact Form 7 is not active.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     if ( ! class_exists( 'Flamingo_Inbound_Message' ) ) {
-        return array( 'success' => false, 'error' => 'Flamingo plugin is required for entry storage. Please install and activate Flamingo.' );
+        return array( 'success' => false, 'error' => __( 'Flamingo plugin is required for entry storage. Please install and activate Flamingo.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $entry_id = isset( $input['id'] ) ? intval( $input['id'] ) : 0;
     if ( ! $entry_id ) {
-        return array( 'success' => false, 'error' => 'Entry ID is required.' );
+        return array( 'success' => false, 'error' => __( 'Entry ID is required.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $action = isset( $input['action'] ) ? sanitize_text_field( wp_unslash( $input['action'] ) ) : '';
     $allowed_actions = array( 'spam', 'unspam', 'trash', 'untrash' );
 
     if ( ! in_array( $action, $allowed_actions, true ) ) {
-        return array( 'success' => false, 'error' => 'Invalid action. Allowed: spam, unspam, trash, untrash.' );
+        return array( 'success' => false, 'error' => __( 'Invalid action. Allowed: spam, unspam, trash, untrash.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $entry = new Flamingo_Inbound_Message( $entry_id );
     if ( ! $entry || ! $entry->id() ) {
-        return array( 'success' => false, 'error' => 'Entry not found.' );
+        return array( 'success' => false, 'error' => __( 'Entry not found.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     switch ( $action ) {

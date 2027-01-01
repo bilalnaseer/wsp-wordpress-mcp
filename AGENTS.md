@@ -35,7 +35,7 @@ These three files give you complete project understanding without touching the c
 
 **Plugin Name:** WSP MCP - Free MCP Plugin for WordPress: Connect Claude, ChatGPT & AI Agents  
 (must match the `=== … ===` title line in `readme.txt` — Plugin Check flags a mismatch)  
-**Version:** 3.0.5
+**Version:** 3.0.6
 **Slug/prefix:** `wsp`  
 **WP option key:** `wsp_mcp_abilities`  
 **Constant prefix:** `WSP_MCP_`
@@ -200,7 +200,7 @@ must **reconnect** (fully restart Claude Desktop, not just open a new chat) befo
 ```
 wsp-wordpress-mcp/                        ← repo root (NOT the plugin — docs live here)
 ├── bin/generate-tools-list.php               ← regenerates docs/tools-list.md (stubs WP, forces every integration active)
-├── docs/tools-list.md                        ← generated: every MCP tool + read/write + description (308 at v3.0.4)
+├── docs/tools-list.md                        ← generated: every MCP tool + read/write + description (311 at v3.0.6)
 ├── .claude/settings.json + hooks/            ← PostToolUse hook that runs the generator on tool-file edits
 └── wsp-mcp-ai-agents-connector/          ← plugin root (the installable folder)
     ├── wsp-mcp-ai-agents-connector.php   ← main file: constants, requires, hooks, activation/migration
@@ -244,7 +244,7 @@ wsp-wordpress-mcp/                        ← repo root (NOT the plugin — docs
 
 | Constant | Value |
 |---|---|
-| `WSP_MCP_VERSION` | `'3.0.5'` |
+| `WSP_MCP_VERSION` | `'3.0.6'` |
 | `WSP_MCP_OPTION` | `'wsp_mcp_abilities'` (per-ability on/off toggles) |
 | `WSP_MCP_DIR` | `plugin_dir_path(__FILE__)` |
 
@@ -269,7 +269,7 @@ All of the above are removed in `uninstall.php`.
 |---|---|---|
 | `admin_menu` | `wsp_mcp_add_menu` | Top-level "MCP" menu + Settings/Config submenus (Connection submenu added in `connection-page.php`) |
 | `admin_init` | `wsp_mcp_register_settings` | Registers `wsp_mcp_abilities` option with Settings API |
-| `plugins_loaded` | `WSP_MCP_Server::init` | **v2.0** — builds tool registry + registers the native REST endpoint |
+| `plugins_loaded` | `WSP_MCP_Server::init` | **v2.0** — registers the native REST endpoint; the tool registry is built on `init` (priority 20) so descriptions can be translated |
 | `plugins_loaded` | `wsp_mcp_maybe_upgrade_db` | **v2.0** — heals table on upgrade (db_version gate) |
 | `wsp_mcp_session_cleanup` | `WSP_MCP_Session_Store::cleanup_expired` | **v2.0** — daily expired-session purge |
 | `admin_init` | `wsp_mcp_redirect_legacy_config_page` | **v2.2** — redirects the removed `page=wsp-mcp-config` URL to MCP > Connection |
@@ -690,6 +690,7 @@ Only registered if `wsp_rankmath_is_active()`. All OFF by default, group **Rank 
 | `wsp/rankmath-get-term-seo` | Get Rank Math Term SEO Meta | read | `term_id`*, `taxonomy`* |
 | `wsp/rankmath-update-term-seo` | Update Rank Math Term SEO Meta | write | `term_id`*, `taxonomy`*, `seo_title`, `meta_description`, `focus_keyword` |
 
+- `update-seo` also takes `canonical_url` (http/https) and `robots` (list); both need `rank_math_onpage_advanced` or `manage_options`. `seo_score` is computed only by Rank Math's editor script.
 - Single and bulk reads check `edit_post` per object. The audit is catalog-wide, so it requires the type's `edit_others_posts` + `edit_published_posts` (+ `edit_private_posts` for private) — Editors can audit posts but not WooCommerce products.
 - "Missing" in the audit = no per-item meta value (Rank Math may still output its global template). It filters with `NOT EXISTS` subqueries via a temporary `posts_where` filter; don't replace with an OR'd `meta_query`, which is too slow on large catalogs.
 
@@ -758,6 +759,8 @@ Only registered if `class_exists('WooCommerce')`. All 15 tools are OFF by defaul
 | `wsp/woo-moderate-review` | Moderate Reviews | write | OFF | `manage_woocommerce` | `id`*, `action`* (validated), `reply_text` |
 
 - Product `status` is validated (publish|draft|pending|private; variations publish|private) and `slug` sanitized (refused on variation update), both before anything is saved. Responses report the stored values (#89).
+- **Extended product fields (#91):** `create-product`, `update-product` and `create-variation` share `wsp_woo_prepare_product_fields()` (validate, no writes) + `wsp_woo_set_product_fields()` in `woocommerce-catalog.php`, with the schema in `wsp_mcp_woo_product_field_schema()`. Add a new field in those places and in `wsp_woo_product_details()` (the `get-product` response). `purchase_note` / `low_stock_amount` are returned only to users with `edit_post` on the product.
+- **Brands:** `wsp_woo_create|update|delete_product_brand` (`admin-tool-defs.php`, `manage_woocommerce`, delete needs `force=true`).
 - Financial/PII/order tools require `manage_woocommerce`: `refund-order`, `create-coupon`, `list-coupons`, `list-customers`, and (since v3.0.0, CVD VC-CVD-02069) `update-product`, `list-orders`, `update-order-status`, `create-order-note`, `report-sales`, `moderate-review`. These six were `edit_posts`, which Contributors hold — **do not lower them back**. Remaining `edit_posts` Woo tools: `get-products`, `get-product`, `get-low-stock`.
 - `get-products` `search` is WP_Query `s` (name, description, short description — **not** SKU or brand). `missing_image` adds a temporary `posts_where` filter (`wsp_woo_where_missing_image`), scoped to product queries. Rows include `has_image` / `featured_image_id`; `get-product` also returns `featured_image_url`, `gallery_image_ids`, `short_description`.
 - `get-products` / `get-product` need only `edit_posts`, so Contributors can list draft products (pre-existing).
@@ -910,9 +913,11 @@ Only registered if `wsp_wpforms_is_active()` (`function_exists('wpforms') || cla
 - **Field IDs:** Auto-assigned as incremental integers starting from 0. `wsp_wpforms_get_next_field_id()` finds the highest existing ID + 1.
 - **Schema description:** `describe-schema` returns 16 supported field types with metadata on which accept choices and which attributes are editable.
 - All callbacks gate on `function_exists('wpforms')` and return `WP_Error` if WPForms is inactive.
+- `wpforms_*` capabilities are virtual: `WSP_MCP_Auth::require_cap()` checks them with `wpforms_current_user_can()`, not `current_user_can()`.
 #### Ultimate Addons for Elementor (`uae.php`)
 
 Only registered if `wsp_uae_is_active()`. Adds 45 tools to manipulate UAE widgets, templates (Header/Footer/Blocks), settings, and display rules. 
+- **Object guards:** `uae_builder_build` and `uae_builder_undo` write `_elementor_data` directly, so both must run `wsp_mcp_guard_edit_post()` (other builder tools get it through the Elementor callbacks).
 - **Key Prefix:** `wsp/uae-*`
 - **MCP Tool Prefix:** `wsp_uae_*`
 - **Capabilities:** Mostly `edit_posts` (reads/basic updates), `publish_posts` (creates), and `manage_options` (global widgets/settings).
@@ -1148,6 +1153,18 @@ Shared by **both** admin pages; loaded before them in the main plugin file so th
 > **Removed in v2.2:** the old **MCP > Config Files** page (`config-page.php`) that generated
 > mcp-adapter / `@automattic/mcp-wordpress-remote` snippets is gone. `wsp_mcp_redirect_legacy_config_page()`
 > (on `admin_init`, in `settings-page.php`) redirects the dead `page=wsp-mcp-config` URL to MCP > Connection.
+
+---
+
+## Translations (i18n)
+
+Text domain `wsp-mcp-ai-agents-connector`; French catalog in `languages/`.
+
+- **Literal strings only** inside `__()` / `_n()`, single-quoted, with a `/* translators: */` comment and numbered placeholders when there is more than one. Plugin Check fails otherwise, and `"%1$s"` in double quotes is broken (PHP reads `$s`).
+- **Translate where the text is written** (tool descriptions, schema descriptions, error and result messages). **Never run `__()` over a tool result or a variable** — results contain site content that an agent may save back.
+- **Group names and audit-log categories stay English**; display them with `wsp_mcp_group_label()` (`registry.php`). A new group needs an entry there.
+- Tools are registered on `init` (priority 20), not `plugins_loaded`, so descriptions can be translated. Don't call `__()` before `init`.
+- After adding strings: regenerate with `wp i18n make-pot`, `msgmerge` into the `.po`, translate, `msgfmt` the `.mo`.
 
 ---
 

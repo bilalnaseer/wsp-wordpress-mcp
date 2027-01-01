@@ -36,7 +36,7 @@ const WSP_WIDGETS_INACTIVE = 'wp_inactive_widgets';
 function wsp_widgets_require_areas() {
 	global $wp_registered_sidebars;
 	if ( empty( $wp_registered_sidebars ) ) {
-		return new WP_Error( 'no_widget_areas', 'The active theme registers no widget areas (it is probably a block theme). Edit headers and footers with wsp_get_templates / wsp_update_template instead.' );
+		return new WP_Error( 'no_widget_areas', __( 'The active theme registers no widget areas (it is probably a block theme). Edit headers and footers with wsp_get_templates / wsp_update_template instead.', 'wsp-mcp-ai-agents-connector' ) );
 	}
 	return true;
 }
@@ -173,7 +173,7 @@ function wsp_execute_get_sidebars( $input ) {
 		return array(
 			'sidebars' => array(),
 			'total'    => 0,
-			'hint'     => 'The active theme registers no widget areas (probably a block theme). Headers and footers are template parts — use wsp_get_templates with type=template_part.',
+			'hint'     => __( 'The active theme registers no widget areas (probably a block theme). Headers and footers are template parts — use wsp_get_templates with type=template_part.', 'wsp-mcp-ai-agents-connector' ),
 		);
 	}
 	$sidebars = wsp_widgets_get_sidebars();
@@ -205,18 +205,18 @@ function wsp_execute_get_sidebars( $input ) {
 function wsp_execute_update_sidebar( $input ) {
 	$ok = wsp_widgets_require_areas();
 	if ( is_wp_error( $ok ) ) return $ok;
-	if ( empty( $input['sidebar'] ) ) return new WP_Error( 'missing_input', 'sidebar is required.' );
+	if ( empty( $input['sidebar'] ) ) return new WP_Error( 'missing_input', __( 'sidebar is required.', 'wsp-mcp-ai-agents-connector' ) );
 	if ( ! isset( $input['widgets'] ) || ! is_array( $input['widgets'] ) ) {
-		return new WP_Error( 'missing_input', 'widgets is required: the ordered list of widget ids the area should contain ([] empties it).' );
+		return new WP_Error( 'missing_input', __( 'widgets is required: the ordered list of widget ids the area should contain ([] empties it).', 'wsp-mcp-ai-agents-connector' ) );
 	}
 
 	$sidebar_id = sanitize_text_field( $input['sidebar'] );
-	if ( ! wsp_widgets_is_valid_sidebar( $sidebar_id ) ) return new WP_Error( 'not_found', sprintf( __( "Sidebar '%s' not found. Use wsp_get_sidebars.", 'wsp-mcp-ai-agents-connector' ), $sidebar_id ) );
+	if ( ! wsp_widgets_is_valid_sidebar( $sidebar_id ) ) return new WP_Error( 'not_found', sprintf( /* translators: 1: value. */ __( "Sidebar '%s' not found. Use wsp_get_sidebars.", 'wsp-mcp-ai-agents-connector' ), $sidebar_id ) );
 
 	$wanted = array();
 	foreach ( $input['widgets'] as $wid ) {
 		$wid = sanitize_text_field( (string) $wid );
-		if ( ! wsp_widgets_exists( $wid ) ) return new WP_Error( 'not_found', sprintf( __( "Widget '%s' not found.", 'wsp-mcp-ai-agents-connector' ), $wid ) );
+		if ( ! wsp_widgets_exists( $wid ) ) return new WP_Error( 'not_found', sprintf( /* translators: 1: value. */ __( "Widget '%s' not found.", 'wsp-mcp-ai-agents-connector' ), $wid ) );
 		if ( ! in_array( $wid, $wanted, true ) ) $wanted[] = $wid;
 	}
 
@@ -270,7 +270,7 @@ function wsp_execute_get_widgets( $input ) {
 	if ( is_wp_error( $ok ) ) return $ok;
 
 	$only = ! empty( $input['sidebar'] ) ? sanitize_text_field( $input['sidebar'] ) : '';
-	if ( $only && ! wsp_widgets_is_valid_sidebar( $only ) ) return new WP_Error( 'not_found', sprintf( __( "Sidebar '%s' not found. Use wsp_get_sidebars.", 'wsp-mcp-ai-agents-connector' ), $only ) );
+	if ( $only && ! wsp_widgets_is_valid_sidebar( $only ) ) return new WP_Error( 'not_found', sprintf( /* translators: 1: value. */ __( "Sidebar '%s' not found. Use wsp_get_sidebars.", 'wsp-mcp-ai-agents-connector' ), $only ) );
 
 	$widgets = array();
 	foreach ( wsp_widgets_get_sidebars() as $sidebar_id => $ids ) {
@@ -285,28 +285,28 @@ function wsp_execute_get_widgets( $input ) {
 function wsp_execute_get_widget( $input ) {
 	$ok = wsp_widgets_require_areas();
 	if ( is_wp_error( $ok ) ) return $ok;
-	if ( empty( $input['widget_id'] ) ) return new WP_Error( 'missing_input', 'widget_id is required.' );
+	if ( empty( $input['widget_id'] ) ) return new WP_Error( 'missing_input', __( 'widget_id is required.', 'wsp-mcp-ai-agents-connector' ) );
 	$widget_id = sanitize_text_field( $input['widget_id'] );
-	if ( ! wsp_widgets_exists( $widget_id ) ) return new WP_Error( 'not_found', sprintf( __( "Widget '%s' not found.", 'wsp-mcp-ai-agents-connector' ), $widget_id ) );
+	if ( ! wsp_widgets_exists( $widget_id ) ) return new WP_Error( 'not_found', sprintf( /* translators: 1: value. */ __( "Widget '%s' not found.", 'wsp-mcp-ai-agents-connector' ), $widget_id ) );
 	return wsp_widgets_to_array( $widget_id, wsp_widgets_find_sidebar( $widget_id ), null, true );
 }
 
 function wsp_execute_create_widget( $input ) {
 	$ok = wsp_widgets_require_areas();
 	if ( is_wp_error( $ok ) ) return $ok;
-	if ( empty( $input['sidebar'] ) || empty( $input['id_base'] ) ) return new WP_Error( 'missing_input', 'sidebar and id_base are required.' );
+	if ( empty( $input['sidebar'] ) || empty( $input['id_base'] ) ) return new WP_Error( 'missing_input', __( 'sidebar and id_base are required.', 'wsp-mcp-ai-agents-connector' ) );
 
 	$sidebar_id = sanitize_text_field( $input['sidebar'] );
-	if ( ! wsp_widgets_is_valid_sidebar( $sidebar_id ) ) return new WP_Error( 'not_found', sprintf( __( "Sidebar '%s' not found. Use wsp_get_sidebars.", 'wsp-mcp-ai-agents-connector' ), $sidebar_id ) );
+	if ( ! wsp_widgets_is_valid_sidebar( $sidebar_id ) ) return new WP_Error( 'not_found', sprintf( /* translators: 1: value. */ __( "Sidebar '%s' not found. Use wsp_get_sidebars.", 'wsp-mcp-ai-agents-connector' ), $sidebar_id ) );
 
 	$id_base = sanitize_text_field( $input['id_base'] );
 	$obj     = wsp_widgets_object( $id_base );
-	if ( ! $obj ) return new WP_Error( 'not_found', sprintf( __( "Widget type '%s' not found. Use wsp_get_widget_types.", 'wsp-mcp-ai-agents-connector' ), $id_base ) );
-	if ( ! wsp_widgets_is_editable( $obj ) ) return new WP_Error( 'read_only', "Widget type '{$id_base}' does not expose its settings (no show_instance_in_rest), so it cannot be created over MCP." );
+	if ( ! $obj ) return new WP_Error( 'not_found', sprintf( /* translators: 1: value. */ __( "Widget type '%s' not found. Use wsp_get_widget_types.", 'wsp-mcp-ai-agents-connector' ), $id_base ) );
+	if ( ! wsp_widgets_is_editable( $obj ) ) return new WP_Error( 'read_only', sprintf( /* translators: 1: id base. */ __( 'Widget type \'%s\' does not expose its settings (no show_instance_in_rest), so it cannot be created over MCP.', 'wsp-mcp-ai-agents-connector' ), $id_base ) );
 
 	$instance = isset( $input['instance'] ) && is_array( $input['instance'] ) ? wsp_widgets_sanitize_instance( $input['instance'] ) : array();
 	$instance = $obj->update( $instance, array() );
-	if ( false === $instance ) return new WP_Error( 'rejected', "The '{$id_base}' widget rejected these settings." );
+	if ( false === $instance ) return new WP_Error( 'rejected', sprintf( /* translators: 1: id base. */ __( 'The \'%s\' widget rejected these settings.', 'wsp-mcp-ai-agents-connector' ), $id_base ) );
 
 	$settings = $obj->get_settings();
 	$numbers  = array_filter( array_keys( $settings ), 'is_int' );
@@ -329,35 +329,35 @@ function wsp_execute_create_widget( $input ) {
 function wsp_execute_update_widget( $input ) {
 	$ok = wsp_widgets_require_areas();
 	if ( is_wp_error( $ok ) ) return $ok;
-	if ( empty( $input['widget_id'] ) ) return new WP_Error( 'missing_input', 'widget_id is required.' );
+	if ( empty( $input['widget_id'] ) ) return new WP_Error( 'missing_input', __( 'widget_id is required.', 'wsp-mcp-ai-agents-connector' ) );
 
 	$has_instance = isset( $input['instance'] ) && is_array( $input['instance'] );
 	$has_sidebar  = ! empty( $input['sidebar'] );
 	$has_position = isset( $input['position'] );
 	if ( ! $has_instance && ! $has_sidebar && ! $has_position ) {
-		return new WP_Error( 'missing_input', 'Provide at least one of: instance, sidebar, position.' );
+		return new WP_Error( 'missing_input', __( 'Provide at least one of: instance, sidebar, position.', 'wsp-mcp-ai-agents-connector' ) );
 	}
 
 	$widget_id = sanitize_text_field( $input['widget_id'] );
-	if ( ! wsp_widgets_exists( $widget_id ) ) return new WP_Error( 'not_found', sprintf( __( "Widget '%s' not found.", 'wsp-mcp-ai-agents-connector' ), $widget_id ) );
+	if ( ! wsp_widgets_exists( $widget_id ) ) return new WP_Error( 'not_found', sprintf( /* translators: 1: value. */ __( "Widget '%s' not found.", 'wsp-mcp-ai-agents-connector' ), $widget_id ) );
 	$parsed  = wp_parse_widget_id( $widget_id );
 	$obj     = wsp_widgets_object( $parsed['id_base'] );
 	$number  = isset( $parsed['number'] ) ? (int) $parsed['number'] : 0;
 	$current = wsp_widgets_find_sidebar( $widget_id );
 
 	$target = $has_sidebar ? sanitize_text_field( $input['sidebar'] ) : $current;
-	if ( $has_sidebar && ! wsp_widgets_is_valid_sidebar( $target ) ) return new WP_Error( 'not_found', sprintf( __( "Sidebar '%s' not found. Use wsp_get_sidebars.", 'wsp-mcp-ai-agents-connector' ), $target ) );
-	if ( ! $target && $has_position ) return new WP_Error( 'missing_input', 'This widget is not in any sidebar; pass sidebar along with position.' );
+	if ( $has_sidebar && ! wsp_widgets_is_valid_sidebar( $target ) ) return new WP_Error( 'not_found', sprintf( /* translators: 1: value. */ __( "Sidebar '%s' not found. Use wsp_get_sidebars.", 'wsp-mcp-ai-agents-connector' ), $target ) );
+	if ( ! $target && $has_position ) return new WP_Error( 'missing_input', __( 'This widget is not in any sidebar; pass sidebar along with position.', 'wsp-mcp-ai-agents-connector' ) );
 
 	if ( $has_instance ) {
 		if ( ! wsp_widgets_is_editable( $obj ) || ! $number ) {
-			return new WP_Error( 'read_only', "Widget '{$widget_id}' does not expose its settings, so its instance cannot be changed over MCP (it can still be moved or deleted)." );
+			return new WP_Error( 'read_only', sprintf( /* translators: 1: widget id. */ __( 'Widget \'%s\' does not expose its settings, so its instance cannot be changed over MCP (it can still be moved or deleted).', 'wsp-mcp-ai-agents-connector' ), $widget_id ) );
 		}
 		$old = wsp_widgets_get_instance( $obj, $number );
 		$old = $old ? $old : array();
 		// Merge so omitted keys keep their values, then let the widget sanitize as Appearance > Widgets would.
 		$new = $obj->update( array_merge( $old, wsp_widgets_sanitize_instance( $input['instance'] ) ), $old );
-		if ( false === $new ) return new WP_Error( 'rejected', "The '{$parsed['id_base']}' widget rejected these settings." );
+		if ( false === $new ) return new WP_Error( 'rejected', sprintf( /* translators: 1: parsed id base. */ __( 'The \'%s\' widget rejected these settings.', 'wsp-mcp-ai-agents-connector' ), $parsed['id_base'] ) );
 		$settings            = $obj->get_settings();
 		$settings[ $number ] = $new;
 		$obj->save_settings( $settings );
@@ -375,10 +375,10 @@ function wsp_execute_update_widget( $input ) {
 function wsp_execute_delete_widget( $input ) {
 	$ok = wsp_widgets_require_areas();
 	if ( is_wp_error( $ok ) ) return $ok;
-	if ( empty( $input['widget_id'] ) ) return new WP_Error( 'missing_input', 'widget_id is required.' );
+	if ( empty( $input['widget_id'] ) ) return new WP_Error( 'missing_input', __( 'widget_id is required.', 'wsp-mcp-ai-agents-connector' ) );
 
 	$widget_id = sanitize_text_field( $input['widget_id'] );
-	if ( ! wsp_widgets_exists( $widget_id ) ) return new WP_Error( 'not_found', sprintf( __( "Widget '%s' not found.", 'wsp-mcp-ai-agents-connector' ), $widget_id ) );
+	if ( ! wsp_widgets_exists( $widget_id ) ) return new WP_Error( 'not_found', sprintf( /* translators: 1: value. */ __( "Widget '%s' not found.", 'wsp-mcp-ai-agents-connector' ), $widget_id ) );
 	$previous = wsp_widgets_find_sidebar( $widget_id );
 
 	if ( empty( $input['force'] ) ) {

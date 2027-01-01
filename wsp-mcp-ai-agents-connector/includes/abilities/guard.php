@@ -28,13 +28,13 @@ function wsp_mcp_guard_edit_post( $id, $allowed_types = null ) {
 	$id   = intval( $id );
 	$post = $id ? get_post( $id ) : null;
 	if ( ! $post ) {
-		return new WP_Error( 'not_found', sprintf( __( 'Object %s was not found.', 'wsp-mcp-ai-agents-connector' ), esc_html( $id ) ) );
+		return new WP_Error( 'not_found', sprintf( /* translators: 1: value. */ __( 'Object %s was not found.', 'wsp-mcp-ai-agents-connector' ), esc_html( $id ) ) );
 	}
 	if ( null !== $allowed_types && ! in_array( $post->post_type, (array) $allowed_types, true ) ) {
-		return new WP_Error( 'invalid_post_type', sprintf( __( "Object %1$s is a '%2$s', which this tool cannot modify.", 'wsp-mcp-ai-agents-connector' ), esc_html( $id ), esc_html( $post->post_type ) ) );
+		return new WP_Error( 'invalid_post_type', sprintf( /* translators: 1: value, 2: value. */ __( 'Object %1$s is a \'%2$s\', which this tool cannot modify.', 'wsp-mcp-ai-agents-connector' ), esc_html( $id ), esc_html( $post->post_type ) ) );
 	}
 	if ( ! current_user_can( 'edit_post', $id ) ) {
-		return new WP_Error( 'forbidden', sprintf( __( 'You do not have permission to edit object %s.', 'wsp-mcp-ai-agents-connector' ), esc_html( $id ) ) );
+		return new WP_Error( 'forbidden', sprintf( /* translators: 1: value. */ __( 'You do not have permission to edit object %s.', 'wsp-mcp-ai-agents-connector' ), esc_html( $id ) ) );
 	}
 	return $post;
 }
@@ -50,13 +50,13 @@ function wsp_mcp_guard_delete_post( $id, $allowed_types = null ) {
 	$id   = intval( $id );
 	$post = $id ? get_post( $id ) : null;
 	if ( ! $post ) {
-		return new WP_Error( 'not_found', sprintf( __( 'Object %s was not found.', 'wsp-mcp-ai-agents-connector' ), esc_html( $id ) ) );
+		return new WP_Error( 'not_found', sprintf( /* translators: 1: value. */ __( 'Object %s was not found.', 'wsp-mcp-ai-agents-connector' ), esc_html( $id ) ) );
 	}
 	if ( null !== $allowed_types && ! in_array( $post->post_type, (array) $allowed_types, true ) ) {
-		return new WP_Error( 'invalid_post_type', sprintf( __( "Object %1$s is a '%2$s', which this tool cannot delete.", 'wsp-mcp-ai-agents-connector' ), esc_html( $id ), esc_html( $post->post_type ) ) );
+		return new WP_Error( 'invalid_post_type', sprintf( /* translators: 1: value, 2: value. */ __( 'Object %1$s is a \'%2$s\', which this tool cannot delete.', 'wsp-mcp-ai-agents-connector' ), esc_html( $id ), esc_html( $post->post_type ) ) );
 	}
 	if ( ! current_user_can( 'delete_post', $id ) ) {
-		return new WP_Error( 'forbidden', sprintf( __( 'You do not have permission to delete object %s.', 'wsp-mcp-ai-agents-connector' ), esc_html( $id ) ) );
+		return new WP_Error( 'forbidden', sprintf( /* translators: 1: value. */ __( 'You do not have permission to delete object %s.', 'wsp-mcp-ai-agents-connector' ), esc_html( $id ) ) );
 	}
 	return $post;
 }
@@ -77,7 +77,7 @@ function wsp_mcp_guard_post_status( $post, $status ) {
 	}
 	$type = get_post_type_object( $post->post_type );
 	if ( ! $type || ! current_user_can( $type->cap->publish_posts ) ) {
-		return new WP_Error( 'forbidden', sprintf( __( "You do not have permission to set status '%1$s' on object %2$s.", 'wsp-mcp-ai-agents-connector' ), esc_html( $status ), esc_html( $post->ID ) ) );
+		return new WP_Error( 'forbidden', sprintf( /* translators: 1: value, 2: value. */ __( 'You do not have permission to set status \'%1$s\' on object %2$s.', 'wsp-mcp-ai-agents-connector' ), esc_html( $status ), esc_html( $post->ID ) ) );
 	}
 	return true;
 }
@@ -104,14 +104,14 @@ function wsp_mcp_apply_post_date( &$args, $input, $post = null ) {
 	}
 
 	if ( isset( $input['date'] ) && ! is_scalar( $input['date'] ) ) {
-		return new WP_Error( 'invalid_date', "'date' must be an ISO 8601 string, e.g. 2026-12-01T09:00:00." );
+		return new WP_Error( 'invalid_date', __( '\'date\' must be an ISO 8601 string, e.g. 2026-12-01T09:00:00.', 'wsp-mcp-ai-agents-connector' ) );
 	}
 
 	if ( isset( $input['date'] ) && '' !== trim( (string) $input['date'] ) ) {
 		$raw = sanitize_text_field( (string) $input['date'] );
 		$dt  = date_create_immutable( $raw, wp_timezone() );
 		if ( false === $dt ) {
-			return new WP_Error( 'invalid_date', sprintf( __( "Could not parse date '%s'. Use ISO 8601, e.g. 2026-12-01T09:00:00 (site timezone) or 2026-12-01T09:00:00Z (UTC).", 'wsp-mcp-ai-agents-connector' ), esc_html( $raw ) ) );
+			return new WP_Error( 'invalid_date', sprintf( /* translators: 1: value. */ __( "Could not parse date '%s'. Use ISO 8601, e.g. 2026-12-01T09:00:00 (site timezone) or 2026-12-01T09:00:00Z (UTC).", 'wsp-mcp-ai-agents-connector' ), esc_html( $raw ) ) );
 		}
 		$args['post_date']     = $dt->setTimezone( wp_timezone() )->format( 'Y-m-d H:i:s' );
 		$args['post_date_gmt'] = $dt->setTimezone( new DateTimeZone( 'UTC' ) )->format( 'Y-m-d H:i:s' );
@@ -125,7 +125,7 @@ function wsp_mcp_apply_post_date( &$args, $input, $post = null ) {
 	}
 
 	if ( 'future' === $status && $timestamp <= time() ) {
-		return new WP_Error( 'invalid_date', sprintf( __( "Status 'future' needs a 'date' in the future (site timezone: %s); otherwise WordPress publishes immediately.", 'wsp-mcp-ai-agents-connector' ), wp_timezone_string() ) );
+		return new WP_Error( 'invalid_date', sprintf( /* translators: 1: value. */ __( "Status 'future' needs a 'date' in the future (site timezone: %s); otherwise WordPress publishes immediately.", 'wsp-mcp-ai-agents-connector' ), wp_timezone_string() ) );
 	}
 	return true;
 }

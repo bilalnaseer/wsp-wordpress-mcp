@@ -62,6 +62,6 @@ function wsp_execute_delete_page( $input ) {
     if ( is_wp_error( $post ) ) return $post;
     $id = $post->ID;
     return wp_trash_post( $id )
-        ? array( 'success' => true,  'message' => "Page {$id} moved to trash." )
-        : array( 'success' => false, 'error'   => 'Could not trash page.' );
+        ? array( 'success' => true,  'message' => sprintf( /* translators: 1: id. */ __( 'Page %s moved to trash.', 'wsp-mcp-ai-agents-connector' ), $id ) )
+        : array( 'success' => false, 'error'   => __( 'Could not trash page.', 'wsp-mcp-ai-agents-connector' ) );
 }

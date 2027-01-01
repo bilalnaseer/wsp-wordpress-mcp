@@ -73,7 +73,7 @@ function wsp_blocks_sync_status( $input ) {
 		return null;
 	}
 	$s = sanitize_key( $input['sync_status'] );
-	return in_array( $s, array( 'synced', 'unsynced' ), true ) ? $s : new WP_Error( 'invalid_param', "sync_status must be 'synced' or 'unsynced'." );
+	return in_array( $s, array( 'synced', 'unsynced' ), true ) ? $s : new WP_Error( 'invalid_param', __( 'sync_status must be \'synced\' or \'unsynced\'.', 'wsp-mcp-ai-agents-connector' ) );
 }
 
 /** Persist sync status the way the block editor does: meta only for "unsynced". */
@@ -110,28 +110,28 @@ function wsp_blocks_sanitize_attrs( $value ) {
  */
 function wsp_blocks_normalize( $blocks, $depth, &$nodes ) {
 	if ( ! is_array( $blocks ) ) {
-		return new WP_Error( 'invalid_blocks', 'blocks must be an array of block objects.' );
+		return new WP_Error( 'invalid_blocks', __( 'blocks must be an array of block objects.', 'wsp-mcp-ai-agents-connector' ) );
 	}
 	if ( $depth > WSP_BLOCKS_MAX_DEPTH ) {
-		return new WP_Error( 'too_deep', sprintf( __( 'Blocks are nested more than %d levels deep.', 'wsp-mcp-ai-agents-connector' ), WSP_BLOCKS_MAX_DEPTH ) );
+		return new WP_Error( 'too_deep', sprintf( /* translators: 1: value. */ __( 'Blocks are nested more than %d levels deep.', 'wsp-mcp-ai-agents-connector' ), WSP_BLOCKS_MAX_DEPTH ) );
 	}
 	$registry = WP_Block_Type_Registry::get_instance();
 	$out      = array();
 	foreach ( array_values( $blocks ) as $i => $b ) {
 		if ( ++$nodes > WSP_BLOCKS_MAX_NODES ) {
-			return new WP_Error( 'too_many_blocks', sprintf( __( 'More than %d blocks.', 'wsp-mcp-ai-agents-connector' ), WSP_BLOCKS_MAX_NODES ) );
+			return new WP_Error( 'too_many_blocks', sprintf( /* translators: 1: value. */ __( 'More than %d blocks.', 'wsp-mcp-ai-agents-connector' ), WSP_BLOCKS_MAX_NODES ) );
 		}
 		if ( ! is_array( $b ) ) {
-			return new WP_Error( 'invalid_blocks', sprintf( __( 'Block #%s is not an object.', 'wsp-mcp-ai-agents-connector' ), $i ) );
+			return new WP_Error( 'invalid_blocks', sprintf( /* translators: 1: value. */ __( 'Block #%s is not an object.', 'wsp-mcp-ai-agents-connector' ), $i ) );
 		}
 		$name = isset( $b['blockName'] ) ? $b['blockName'] : null;
 		// null name = classic/freeform HTML chunk.
 		if ( null !== $name ) {
 			if ( ! is_string( $name ) || ! preg_match( '/^[a-z0-9-]+\/[a-z0-9-]+$/', $name ) ) {
-				return new WP_Error( 'invalid_block_name', sprintf( __( 'Block #%s has an invalid blockName (expected e.g. "core/paragraph").', 'wsp-mcp-ai-agents-connector' ), $i ) );
+				return new WP_Error( 'invalid_block_name', sprintf( /* translators: 1: value. */ __( 'Block #%s has an invalid blockName (expected e.g. "core/paragraph").', 'wsp-mcp-ai-agents-connector' ), $i ) );
 			}
 			if ( ! $registry->is_registered( $name ) ) {
-				return new WP_Error( 'unknown_block', sprintf( __( "Block type '%s' is not registered. Use wsp_list_block_types to see available types.", 'wsp-mcp-ai-agents-connector' ), esc_html( $name ) ) );
+				return new WP_Error( 'unknown_block', sprintf( /* translators: 1: value. */ __( "Block type '%s' is not registered. Use wsp_list_block_types to see available types.", 'wsp-mcp-ai-agents-connector' ), esc_html( $name ) ) );
 			}
 		}
 		$attrs = isset( $b['attrs'] ) && is_array( $b['attrs'] ) ? wsp_blocks_sanitize_attrs( $b['attrs'] ) : array();
@@ -152,11 +152,11 @@ function wsp_blocks_normalize( $blocks, $depth, &$nodes ) {
 				if ( null === $piece ) {
 					$slots++;
 				} elseif ( ! is_string( $piece ) ) {
-					return new WP_Error( 'invalid_blocks', sprintf( __( 'innerContent of block #%s may only hold strings and nulls.', 'wsp-mcp-ai-agents-connector' ), $i ) );
+					return new WP_Error( 'invalid_blocks', sprintf( /* translators: 1: value. */ __( 'innerContent of block #%s may only hold strings and nulls.', 'wsp-mcp-ai-agents-connector' ), $i ) );
 				}
 			}
 			if ( count( $inner ) !== $slots ) {
-				return new WP_Error( 'invalid_blocks', sprintf( __( 'innerContent of block #%1$s needs exactly one null per inner block (%2$s).', 'wsp-mcp-ai-agents-connector' ), $i, count( $inner ) ) );
+				return new WP_Error( 'invalid_blocks', sprintf( /* translators: 1: value, 2: value. */ __( 'innerContent of block #%1$s needs exactly one null per inner block (%2$s).', 'wsp-mcp-ai-agents-connector' ), $i, count( $inner ) ) );
 			}
 		} else {
 			// No layout given: leaf = just the HTML; container = HTML, then the children.
@@ -214,12 +214,12 @@ function wsp_execute_list_blocks( $input ) {
 	$per_page = isset( $input['per_page'] ) ? max( 1, min( 100, intval( $input['per_page'] ) ) ) : 20;
 	$status   = isset( $input['status'] ) ? sanitize_key( $input['status'] ) : 'publish';
 	if ( ! in_array( $status, array( 'publish', 'draft', 'pending', 'private', 'trash', 'any' ), true ) ) {
-		return new WP_Error( 'invalid_param', 'status must be publish, draft, pending, private, trash or any.' );
+		return new WP_Error( 'invalid_param', __( 'status must be publish, draft, pending, private, trash or any.', 'wsp-mcp-ai-agents-connector' ) );
 	}
 	// Drafts/private/trash blocks belong to someone: require edit rights across the type.
 	$type = get_post_type_object( 'wp_block' );
 	if ( 'publish' !== $status && ( ! $type || ! current_user_can( $type->cap->edit_others_posts ) ) ) {
-		return new WP_Error( 'forbidden', 'Only published blocks can be listed with your permissions.' );
+		return new WP_Error( 'forbidden', __( 'Only published blocks can be listed with your permissions.', 'wsp-mcp-ai-agents-connector' ) );
 	}
 	$args = array(
 		'post_type'      => 'wp_block',
@@ -242,7 +242,7 @@ function wsp_execute_list_blocks( $input ) {
 
 function wsp_execute_get_block( $input ) {
 	if ( empty( $input['id'] ) ) {
-		return new WP_Error( 'missing_param', 'id is required.' );
+		return new WP_Error( 'missing_param', __( 'id is required.', 'wsp-mcp-ai-agents-connector' ) );
 	}
 	$post = wsp_blocks_guard( $input['id'] );
 	if ( is_wp_error( $post ) ) {
@@ -257,18 +257,18 @@ function wsp_execute_get_block( $input ) {
 
 function wsp_execute_create_block( $input ) {
 	if ( empty( $input['title'] ) || ! isset( $input['content'] ) || '' === $input['content'] ) {
-		return new WP_Error( 'missing_param', 'title and content (block markup) are required.' );
+		return new WP_Error( 'missing_param', __( 'title and content (block markup) are required.', 'wsp-mcp-ai-agents-connector' ) );
 	}
 	$type = get_post_type_object( 'wp_block' );
 	if ( ! $type || ! current_user_can( $type->cap->create_posts ) ) {
-		return new WP_Error( 'forbidden', 'You do not have permission to create blocks.' );
+		return new WP_Error( 'forbidden', __( 'You do not have permission to create blocks.', 'wsp-mcp-ai-agents-connector' ) );
 	}
 	$status = isset( $input['status'] ) ? sanitize_key( $input['status'] ) : 'publish';
 	if ( ! in_array( $status, array( 'publish', 'draft', 'pending', 'private' ), true ) ) {
-		return new WP_Error( 'invalid_param', 'status must be publish, draft, pending or private.' );
+		return new WP_Error( 'invalid_param', __( 'status must be publish, draft, pending or private.', 'wsp-mcp-ai-agents-connector' ) );
 	}
 	if ( in_array( $status, array( 'publish', 'private' ), true ) && ! current_user_can( $type->cap->publish_posts ) ) {
-		return new WP_Error( 'forbidden', sprintf( __( "You do not have permission to set status '%s'.", 'wsp-mcp-ai-agents-connector' ), esc_html( $status ) ) );
+		return new WP_Error( 'forbidden', sprintf( /* translators: 1: value. */ __( "You do not have permission to set status '%s'.", 'wsp-mcp-ai-agents-connector' ), esc_html( $status ) ) );
 	}
 	$sync = wsp_blocks_sync_status( $input );
 	if ( is_wp_error( $sync ) ) {
@@ -293,7 +293,7 @@ function wsp_execute_create_block( $input ) {
 
 function wsp_execute_update_block( $input ) {
 	if ( empty( $input['id'] ) ) {
-		return new WP_Error( 'missing_param', 'id is required.' );
+		return new WP_Error( 'missing_param', __( 'id is required.', 'wsp-mcp-ai-agents-connector' ) );
 	}
 	$post = wsp_blocks_guard( $input['id'] );
 	if ( is_wp_error( $post ) ) {
@@ -313,7 +313,7 @@ function wsp_execute_update_block( $input ) {
 	if ( isset( $input['status'] ) ) {
 		$status = sanitize_key( $input['status'] );
 		if ( ! in_array( $status, array( 'publish', 'draft', 'pending', 'private' ), true ) ) {
-			return new WP_Error( 'invalid_param', 'status must be publish, draft, pending or private.' );
+			return new WP_Error( 'invalid_param', __( 'status must be publish, draft, pending or private.', 'wsp-mcp-ai-agents-connector' ) );
 		}
 		$ok = wsp_mcp_guard_post_status( $post, $status );
 		if ( is_wp_error( $ok ) ) {
@@ -322,7 +322,7 @@ function wsp_execute_update_block( $input ) {
 		$args['post_status'] = $status;
 	}
 	if ( count( $args ) < 2 && null === $sync ) {
-		return new WP_Error( 'nothing_to_update', 'Provide at least one of title, content, status, sync_status.' );
+		return new WP_Error( 'nothing_to_update', __( 'Provide at least one of title, content, status, sync_status.', 'wsp-mcp-ai-agents-connector' ) );
 	}
 	if ( count( $args ) > 1 ) {
 		$result = wp_update_post( wp_slash( $args ), true );
@@ -336,7 +336,7 @@ function wsp_execute_update_block( $input ) {
 
 function wsp_execute_delete_block( $input ) {
 	if ( empty( $input['id'] ) ) {
-		return new WP_Error( 'missing_param', 'id is required.' );
+		return new WP_Error( 'missing_param', __( 'id is required.', 'wsp-mcp-ai-agents-connector' ) );
 	}
 	$post = wsp_blocks_guard( $input['id'], true );
 	if ( is_wp_error( $post ) ) {
@@ -346,14 +346,14 @@ function wsp_execute_delete_block( $input ) {
 	$force = ! empty( $input['force'] );
 	$res   = $force ? wp_delete_post( $post->ID, true ) : wp_trash_post( $post->ID );
 	if ( ! $res ) {
-		return new WP_Error( 'delete_failed', sprintf( __( 'Could not delete block %s.', 'wsp-mcp-ai-agents-connector' ), esc_html( $post->ID ) ) );
+		return new WP_Error( 'delete_failed', sprintf( /* translators: 1: value. */ __( 'Could not delete block %s.', 'wsp-mcp-ai-agents-connector' ), esc_html( $post->ID ) ) );
 	}
 	return array(
 		'success'   => true,
 		'id'        => (int) $post->ID,
 		'permanent' => $force,
 		'used_in'   => $used,
-		'warning'   => $used ? 'This block is still embedded in the posts listed in used_in; they will render nothing for it.' : null,
+		'warning'   => $used ? __( 'This block is still embedded in the posts listed in used_in; they will render nothing for it.', 'wsp-mcp-ai-agents-connector' ) : null,
 	);
 }
 
@@ -446,14 +446,14 @@ function wsp_execute_list_block_types( $input ) {
 
 function wsp_blocks_resolve_post( $input ) {
 	if ( empty( $input['post_id'] ) ) {
-		return new WP_Error( 'missing_param', 'post_id is required.' );
+		return new WP_Error( 'missing_param', __( 'post_id is required.', 'wsp-mcp-ai-agents-connector' ) );
 	}
 	$post = wsp_mcp_guard_edit_post( $input['post_id'] );
 	if ( is_wp_error( $post ) ) {
 		return $post;
 	}
 	if ( in_array( $post->post_type, array( 'revision', 'attachment', 'nav_menu_item' ), true ) ) {
-		return new WP_Error( 'invalid_post_type', sprintf( __( "Post type '%s' has no block content.", 'wsp-mcp-ai-agents-connector' ), esc_html( $post->post_type ) ) );
+		return new WP_Error( 'invalid_post_type', sprintf( /* translators: 1: value. */ __( "Post type '%s' has no block content.", 'wsp-mcp-ai-agents-connector' ), esc_html( $post->post_type ) ) );
 	}
 	return $post;
 }
@@ -482,7 +482,7 @@ function wsp_execute_update_post_blocks( $input ) {
 	$has_blocks  = array_key_exists( 'blocks', $input );
 	$has_content = isset( $input['content'] ) && is_string( $input['content'] );
 	if ( $has_blocks === $has_content ) {
-		return new WP_Error( 'invalid_param', 'Provide exactly one of "blocks" (array) or "content" (block markup string).' );
+		return new WP_Error( 'invalid_param', __( 'Provide exactly one of "blocks" (array) or "content" (block markup string).', 'wsp-mcp-ai-agents-connector' ) );
 	}
 
 	if ( $has_blocks ) {

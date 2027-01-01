@@ -53,11 +53,11 @@ function wsp_yoast_rebuild_indexable( $post_id ) {
 function wsp_yoast_validate_post( $post_id ) {
     $post = get_post( $post_id );
     if ( ! $post ) {
-        return new WP_Error( 'post_not_found', 'Post not found.' );
+        return new WP_Error( 'post_not_found', __( 'Post not found.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     if ( ! current_user_can( 'edit_post', $post_id ) ) {
-        return new WP_Error( 'forbidden', 'You do not have permission to edit this post.' );
+        return new WP_Error( 'forbidden', __( 'You do not have permission to edit this post.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     return $post;
@@ -65,18 +65,18 @@ function wsp_yoast_validate_post( $post_id ) {
 
 function wsp_yoast_validate_term( $term_id, $taxonomy ) {
     if ( ! taxonomy_exists( $taxonomy ) ) {
-        return new WP_Error( 'invalid_taxonomy', sprintf( __( 'Taxonomy "%s" does not exist.', 'wsp-mcp-ai-agents-connector' ), $taxonomy ) );
+        return new WP_Error( 'invalid_taxonomy', sprintf( /* translators: 1: value. */ __( 'Taxonomy "%s" does not exist.', 'wsp-mcp-ai-agents-connector' ), $taxonomy ) );
     }
 
     $term = get_term( $term_id, $taxonomy );
     if ( ! $term || is_wp_error( $term ) ) {
-        return new WP_Error( 'term_not_found', 'Term not found.' );
+        return new WP_Error( 'term_not_found', __( 'Term not found.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $tax_obj = get_taxonomy( $taxonomy );
     $cap     = $tax_obj ? $tax_obj->cap->edit_terms : 'manage_categories';
     if ( ! current_user_can( $cap ) ) {
-        return new WP_Error( 'forbidden', 'You do not have permission to edit terms in this taxonomy.' );
+        return new WP_Error( 'forbidden', __( 'You do not have permission to edit terms in this taxonomy.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     return $term;
@@ -168,7 +168,7 @@ function wsp_yoast_format_seo_data( $post ) {
 function wsp_yoast_input_post_id( $input ) {
     $post_id = intval( isset( $input['id'] ) ? $input['id'] : ( isset( $input['post_id'] ) ? $input['post_id'] : 0 ) );
     if ( $post_id < 1 ) {
-        return new WP_Error( 'missing_id', 'Provide "id": the post or product ID.' );
+        return new WP_Error( 'missing_id', __( 'Provide "id": the post or product ID.', 'wsp-mcp-ai-agents-connector' ) );
     }
     return $post_id;
 }
@@ -217,7 +217,7 @@ function wsp_execute_yoast_update_seo( $input ) {
     }
 
     if ( empty( $updated ) ) {
-        return new WP_Error( 'no_fields', 'Provide at least one of: seo_title, meta_description, focus_keyphrase.' );
+        return new WP_Error( 'no_fields', __( 'Provide at least one of: seo_title, meta_description, focus_keyphrase.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     wsp_yoast_rebuild_indexable( $post_id );
@@ -235,7 +235,7 @@ function wsp_execute_yoast_get_term_seo( $input ) {
     $taxonomy = isset( $input['taxonomy'] ) ? sanitize_key( $input['taxonomy'] ) : '';
 
     if ( ! $taxonomy ) {
-        return new WP_Error( 'missing_taxonomy', 'Provide a taxonomy (e.g. product_cat, product_tag, product_brand).' );
+        return new WP_Error( 'missing_taxonomy', __( 'Provide a taxonomy (e.g. product_cat, product_tag, product_brand).', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $term = wsp_yoast_validate_term( $term_id, $taxonomy );
@@ -251,7 +251,7 @@ function wsp_execute_yoast_update_term_seo( $input ) {
     $taxonomy = isset( $input['taxonomy'] ) ? sanitize_key( $input['taxonomy'] ) : '';
 
     if ( ! $taxonomy ) {
-        return new WP_Error( 'missing_taxonomy', 'Provide a taxonomy (e.g. product_cat, product_tag, product_brand).' );
+        return new WP_Error( 'missing_taxonomy', __( 'Provide a taxonomy (e.g. product_cat, product_tag, product_brand).', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     $term = wsp_yoast_validate_term( $term_id, $taxonomy );
@@ -280,7 +280,7 @@ function wsp_execute_yoast_update_term_seo( $input ) {
     }
 
     if ( empty( $updated ) ) {
-        return new WP_Error( 'no_fields', 'Provide at least one of: seo_title, meta_description, focus_keyphrase.' );
+        return new WP_Error( 'no_fields', __( 'Provide at least one of: seo_title, meta_description, focus_keyphrase.', 'wsp-mcp-ai-agents-connector' ) );
     }
 
     return array(

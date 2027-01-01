@@ -31,7 +31,7 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 /** On multisite, only a super admin may touch network-shared cron/log state. */
 function wsp_health_require_network_admin() {
 	if ( is_multisite() && ! is_super_admin() ) {
-		return new WP_Error( 'forbidden', 'On multisite only a network (super) administrator can use this tool — cron events and the PHP error log are shared by every site.' );
+		return new WP_Error( 'forbidden', __( 'On multisite only a network (super) administrator can use this tool — cron events and the PHP error log are shared by every site.', 'wsp-mcp-ai-agents-connector' ) );
 	}
 	return true;
 }
@@ -127,7 +127,7 @@ function wsp_health_info_value( $value ) {
 
 function wsp_execute_get_site_health( $input ) {
 	wsp_health_load_admin_includes();
-	if ( ! class_exists( 'WP_Site_Health' ) ) return new WP_Error( 'unsupported', 'Site Health is not available on this WordPress install.' );
+	if ( ! class_exists( 'WP_Site_Health' ) ) return new WP_Error( 'unsupported', __( 'Site Health is not available on this WordPress install.', 'wsp-mcp-ai-agents-connector' ) );
 
 	$include_async = ! empty( $input['include_async'] );
 	$include_info  = ! isset( $input['include_info'] ) || (bool) $input['include_info'];
@@ -150,7 +150,7 @@ function wsp_execute_get_site_health( $input ) {
 				continue;
 			}
 			if ( ! is_array( $result ) ) {
-				$skipped[] = array( 'test' => $key, 'label' => $label, 'reason' => 'This test only runs in the browser (via the REST API) and has no server-side callback.' );
+				$skipped[] = array( 'test' => $key, 'label' => $label, 'reason' => __( 'This test only runs in the browser (via the REST API) and has no server-side callback.', 'wsp-mcp-ai-agents-connector' ) );
 				continue;
 			}
 			$row     = wsp_health_format_test( $key, $result );
@@ -160,7 +160,7 @@ function wsp_execute_get_site_health( $input ) {
 	}
 	if ( ! $include_async && ! empty( $all['async'] ) ) {
 		foreach ( $all['async'] as $key => $test ) {
-			$skipped[] = array( 'test' => $key, 'label' => isset( $test['label'] ) ? wsp_health_plain( $test['label'] ) : $key, 'reason' => 'Slow test; pass include_async=true to run it.' );
+			$skipped[] = array( 'test' => $key, 'label' => isset( $test['label'] ) ? wsp_health_plain( $test['label'] ) : $key, 'reason' => __( 'Slow test; pass include_async=true to run it.', 'wsp-mcp-ai-agents-connector' ) );
 		}
 	}
 
@@ -286,7 +286,7 @@ function wsp_health_hook_callbacks( $hook ) {
  * have exactly one instance; otherwise the caller must pick one by key.
  */
 function wsp_health_find_cron_event( $input ) {
-	if ( empty( $input['hook'] ) ) return new WP_Error( 'missing_input', 'hook is required.' );
+	if ( empty( $input['hook'] ) ) return new WP_Error( 'missing_input', __( 'hook is required.', 'wsp-mcp-ai-agents-connector' ) );
 	$hook    = sanitize_text_field( $input['hook'] );
 	$key     = ! empty( $input['key'] ) ? sanitize_text_field( $input['key'] ) : '';
 	$matches = array();
@@ -295,12 +295,12 @@ function wsp_health_find_cron_event( $input ) {
 	}
 	if ( ! $matches ) {
 		$message = $key
-			? sprintf( __( "No scheduled event for hook '%1$s' with key '%2$s'.", 'wsp-mcp-ai-agents-connector' ), $hook, $key )
-			: sprintf( __( "No scheduled event for hook '%s'.", 'wsp-mcp-ai-agents-connector' ), $hook );
+			? sprintf( /* translators: 1: value, 2: value. */ __( 'No scheduled event for hook \'%1$s\' with key \'%2$s\'.', 'wsp-mcp-ai-agents-connector' ), $hook, $key )
+			: sprintf( /* translators: 1: value. */ __( "No scheduled event for hook '%s'.", 'wsp-mcp-ai-agents-connector' ), $hook );
 		return new WP_Error( 'not_found', $message );
 	}
 	if ( count( $matches ) > 1 ) {
-		return new WP_Error( 'ambiguous', sprintf( __( "Hook '%1$s' has %2$s scheduled instances; pass key (from wsp_get_cron_event) to pick one. Keys: %3$s", 'wsp-mcp-ai-agents-connector' ), $hook, count( $matches ), implode( ', ', wp_list_pluck( $matches, 'key' ) ) ) );
+		return new WP_Error( 'ambiguous', sprintf( /* translators: 1: value, 2: value, 3: value. */ __( 'Hook \'%1$s\' has %2$s scheduled instances; pass key (from wsp_get_cron_event) to pick one. Keys: %3$s', 'wsp-mcp-ai-agents-connector' ), $hook, count( $matches ), implode( ', ', wp_list_pluck( $matches, 'key' ) ) ) );
 	}
 	return $matches[0];
 }
@@ -341,7 +341,7 @@ function wsp_execute_get_cron_events( $input ) {
 function wsp_execute_get_cron_event( $input ) {
 	$ok = wsp_health_require_network_admin();
 	if ( is_wp_error( $ok ) ) return $ok;
-	if ( empty( $input['hook'] ) ) return new WP_Error( 'missing_input', 'hook is required.' );
+	if ( empty( $input['hook'] ) ) return new WP_Error( 'missing_input', __( 'hook is required.', 'wsp-mcp-ai-agents-connector' ) );
 
 	$hook = sanitize_text_field( $input['hook'] );
 	$key  = ! empty( $input['key'] ) ? sanitize_text_field( $input['key'] ) : '';
@@ -352,8 +352,8 @@ function wsp_execute_get_cron_event( $input ) {
 	}
 	if ( ! $instances ) {
 		$message = $key
-			? sprintf( __( "No scheduled event for hook '%1$s' with key '%2$s'.", 'wsp-mcp-ai-agents-connector' ), $hook, $key )
-			: sprintf( __( "No scheduled event for hook '%s'.", 'wsp-mcp-ai-agents-connector' ), $hook );
+			? sprintf( /* translators: 1: value, 2: value. */ __( 'No scheduled event for hook \'%1$s\' with key \'%2$s\'.', 'wsp-mcp-ai-agents-connector' ), $hook, $key )
+			: sprintf( /* translators: 1: value. */ __( "No scheduled event for hook '%s'.", 'wsp-mcp-ai-agents-connector' ), $hook );
 		return new WP_Error( 'not_found', $message );
 	}
 
@@ -376,7 +376,7 @@ function wsp_execute_run_cron_event( $input ) {
 	$e = wsp_health_find_cron_event( $input );
 	if ( is_wp_error( $e ) ) return $e;
 	if ( ! has_action( $e['hook'] ) ) {
-		return new WP_Error( 'no_callback', "Nothing is attached to hook '{$e['hook']}' (its plugin is probably inactive), so running it would do nothing." );
+		return new WP_Error( 'no_callback', sprintf( /* translators: 1: e hook. */ __( 'Nothing is attached to hook \'%s\' (its plugin is probably inactive), so running it would do nothing.', 'wsp-mcp-ai-agents-connector' ), $e['hook'] ) );
 	}
 
 	if ( ! $e['schedule'] ) wp_unschedule_event( $e['timestamp'], $e['hook'], $e['args'] );
@@ -411,17 +411,17 @@ function wsp_execute_run_cron_event( $input ) {
 function wsp_execute_delete_cron_event( $input ) {
 	$ok = wsp_health_require_network_admin();
 	if ( is_wp_error( $ok ) ) return $ok;
-	if ( empty( $input['hook'] ) ) return new WP_Error( 'missing_input', 'hook is required.' );
+	if ( empty( $input['hook'] ) ) return new WP_Error( 'missing_input', __( 'hook is required.', 'wsp-mcp-ai-agents-connector' ) );
 
 	$hook = sanitize_text_field( $input['hook'] );
 	if ( 0 === strpos( $hook, 'wsp_mcp_' ) ) {
-		return new WP_Error( 'protected', "'{$hook}' is WSP MCP's own maintenance task (session / audit-log / OAuth cleanup) and cannot be unscheduled from here." );
+		return new WP_Error( 'protected', sprintf( /* translators: 1: hook. */ __( '\'%s\' is WSP MCP\'s own maintenance task (session / audit-log / OAuth cleanup) and cannot be unscheduled from here.', 'wsp-mcp-ai-agents-connector' ), $hook ) );
 	}
 
 	if ( ! empty( $input['all'] ) ) {
 		$count = wp_unschedule_hook( $hook, true );
 		if ( is_wp_error( $count ) ) return $count;
-		if ( ! $count ) return new WP_Error( 'not_found', sprintf( __( "No scheduled event for hook '%s'.", 'wsp-mcp-ai-agents-connector' ), $hook ) );
+		if ( ! $count ) return new WP_Error( 'not_found', sprintf( /* translators: 1: value. */ __( "No scheduled event for hook '%s'.", 'wsp-mcp-ai-agents-connector' ), $hook ) );
 		return array( 'success' => true, 'hook' => $hook, 'unscheduled' => (int) $count );
 	}
 
@@ -473,7 +473,7 @@ function wsp_execute_get_error_log( $input ) {
 
 	// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- read-only tail of a fixed log path; WP_Filesystem cannot seek.
 	$fh = fopen( $path, 'rb' );
-	if ( ! $fh ) return array( 'path_source' => null, 'reason' => 'The error log exists but could not be opened.' );
+	if ( ! $fh ) return array( 'path_source' => null, 'reason' => __( 'The error log exists but could not be opened.', 'wsp-mcp-ai-agents-connector' ) );
 	fseek( $fh, -$read, SEEK_END );
 	// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fread
 	$chunk = $read > 0 ? fread( $fh, $read ) : '';

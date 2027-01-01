@@ -16,13 +16,13 @@ function wsp_execute_create_category( $input ) {
     if ( ! empty( $input['parent'] ) )      $args['parent']      = intval( $input['parent'] );
     $taxonomy = isset( $input['taxonomy'] ) ? sanitize_key( $input['taxonomy'] ) : 'category';
     if ( ! in_array( $taxonomy, array( 'category', 'product_cat' ), true ) || ! taxonomy_exists( $taxonomy ) ) {
-        return array( 'success' => false, 'error' => 'taxonomy must be "category" or "product_cat" (WooCommerce).' );
+        return array( 'success' => false, 'error' => __( 'taxonomy must be "category" or "product_cat" (WooCommerce).', 'wsp-mcp-ai-agents-connector' ) );
     }
     if ( ! current_user_can( get_taxonomy( $taxonomy )->cap->manage_terms ) ) {
-        return array( 'success' => false, 'error' => sprintf( __( 'You do not have permission to create terms in %s.', 'wsp-mcp-ai-agents-connector' ), $taxonomy ) );
+        return array( 'success' => false, 'error' => sprintf( /* translators: 1: value. */ __( 'You do not have permission to create terms in %s.', 'wsp-mcp-ai-agents-connector' ), $taxonomy ) );
     }
     if ( ! empty( $args['parent'] ) && ! term_exists( $args['parent'], $taxonomy ) ) {
-        return array( 'success' => false, 'error' => sprintf( __( 'Parent term not found in %s.', 'wsp-mcp-ai-agents-connector' ), $taxonomy ) );
+        return array( 'success' => false, 'error' => sprintf( /* translators: 1: value. */ __( 'Parent term not found in %s.', 'wsp-mcp-ai-agents-connector' ), $taxonomy ) );
     }
     $result = wp_insert_term( sanitize_text_field( wp_unslash( $input['name'] ) ), $taxonomy, $args );
     if ( is_wp_error( $result ) ) return array( 'success' => false, 'error' => $result->get_error_message() );

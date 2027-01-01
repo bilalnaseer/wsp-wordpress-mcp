@@ -21,7 +21,7 @@ define( 'WSP_THEME_READ_MAX_BYTES', 512 * KB_IN_BYTES );
 function wsp_theme_files_dir( $theme ) {
 	$slug = sanitize_title( (string) $theme );
 	if ( '' === $slug || ! wp_get_theme( $slug )->exists() ) {
-		return new WP_Error( 'not_found', sprintf( __( 'Theme not found: %s. Use wsp_get_themes to list installed themes.', 'wsp-mcp-ai-agents-connector' ), $slug ) );
+		return new WP_Error( 'not_found', sprintf( /* translators: 1: value. */ __( 'Theme not found: %s. Use wsp_get_themes to list installed themes.', 'wsp-mcp-ai-agents-connector' ), $slug ) );
 	}
 	return array( $slug, trailingslashit( get_theme_root( $slug ) ) . $slug );
 }
@@ -47,12 +47,12 @@ function wsp_execute_get_theme_file( $input ) {
 	if ( is_wp_error( $norm ) ) return $norm;
 	$full = $dir . '/' . $norm;
 	if ( ! is_file( $full ) || is_link( $full ) ) {
-		return new WP_Error( 'not_found', sprintf( __( 'File not found in theme: %s', 'wsp-mcp-ai-agents-connector' ), $norm ) );
+		return new WP_Error( 'not_found', sprintf( /* translators: 1: value. */ __( 'File not found in theme: %s', 'wsp-mcp-ai-agents-connector' ), $norm ) );
 	}
 	$size    = filesize( $full );
 	$content = file_get_contents( $full, false, null, 0, WSP_THEME_READ_MAX_BYTES ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
 	if ( false === $content ) {
-		return new WP_Error( 'read_failed', sprintf( __( 'Could not read %s', 'wsp-mcp-ai-agents-connector' ), $norm ) );
+		return new WP_Error( 'read_failed', sprintf( /* translators: 1: value. */ __( 'Could not read %s', 'wsp-mcp-ai-agents-connector' ), $norm ) );
 	}
 	return array(
 		'theme'     => $slug,
@@ -66,19 +66,19 @@ function wsp_execute_get_theme_file( $input ) {
 
 function wsp_execute_update_theme_file( $input ) {
 	if ( ! wp_is_file_mod_allowed( 'wsp_mcp_update_theme_file' ) ) {
-		return new WP_Error( 'file_mods_disabled', 'Modifying theme files is disabled on this site (DISALLOW_FILE_MODS).' );
+		return new WP_Error( 'file_mods_disabled', __( 'Modifying theme files is disabled on this site (DISALLOW_FILE_MODS).', 'wsp-mcp-ai-agents-connector' ) );
 	}
 	$r = wsp_theme_files_dir( isset( $input['theme'] ) ? $input['theme'] : '' );
 	if ( is_wp_error( $r ) ) return $r;
 	list( $slug, $dir ) = $r;
 
 	if ( ! isset( $input['path'], $input['content'] ) || ! is_string( $input['content'] ) ) {
-		return new WP_Error( 'invalid_input', '"path" and string "content" are required.' );
+		return new WP_Error( 'invalid_input', __( '"path" and string "content" are required.', 'wsp-mcp-ai-agents-connector' ) );
 	}
 	$norm = wsp_theme_normalize_path( $input['path'], wsp_theme_text_extensions() );
 	if ( is_wp_error( $norm ) ) return $norm;
 	if ( strlen( $input['content'] ) > WSP_THEME_MAX_BYTES ) {
-		return new WP_Error( 'too_large', sprintf( __( 'File is larger than %s.', 'wsp-mcp-ai-agents-connector' ), size_format( WSP_THEME_MAX_BYTES ) ) );
+		return new WP_Error( 'too_large', sprintf( /* translators: 1: value. */ __( 'File is larger than %s.', 'wsp-mcp-ai-agents-connector' ), size_format( WSP_THEME_MAX_BYTES ) ) );
 	}
 
 	// Same pre-flight as a full upload: parse check + literal includes must resolve.
@@ -90,7 +90,7 @@ function wsp_execute_update_theme_file( $input ) {
 
 	require_once ABSPATH . 'wp-admin/includes/file.php';
 	if ( ! WP_Filesystem() ) {
-		return new WP_Error( 'filesystem_unavailable', 'WordPress cannot write to the themes directory without FTP/SSH credentials.' );
+		return new WP_Error( 'filesystem_unavailable', __( 'WordPress cannot write to the themes directory without FTP/SSH credentials.', 'wsp-mcp-ai-agents-connector' ) );
 	}
 	global $wp_filesystem;
 	$full   = $dir . '/' . $norm;
@@ -107,7 +107,7 @@ function wsp_execute_update_theme_file( $input ) {
 		}
 	}
 	if ( ! wp_mkdir_p( dirname( $full ) ) || ! $wp_filesystem->put_contents( $full, $input['content'], FS_CHMOD_FILE ) ) {
-		return new WP_Error( 'write_failed', sprintf( __( 'Could not write %s.', 'wsp-mcp-ai-agents-connector' ), $norm ) );
+		return new WP_Error( 'write_failed', sprintf( /* translators: 1: value. */ __( 'Could not write %s.', 'wsp-mcp-ai-agents-connector' ), $norm ) );
 	}
 	if ( function_exists( 'opcache_invalidate' ) ) {
 		opcache_invalidate( $full, true );
@@ -131,11 +131,11 @@ function wsp_theme_chunk_file( $upload_id ) {
 function wsp_execute_upload_theme_chunk( $input ) {
 	$upload_id = isset( $input['upload_id'] ) ? sanitize_key( (string) $input['upload_id'] ) : '';
 	if ( '' === $upload_id || strlen( $upload_id ) > 64 ) {
-		return new WP_Error( 'invalid_input', '"upload_id" is required (any short unique string, same for every chunk of one theme).' );
+		return new WP_Error( 'invalid_input', __( '"upload_id" is required (any short unique string, same for every chunk of one theme).', 'wsp-mcp-ai-agents-connector' ) );
 	}
 	$part = isset( $input['part'] ) ? (int) $input['part'] : -1;
 	if ( $part < 0 ) {
-		return new WP_Error( 'invalid_input', '"part" must be the 0-based chunk number.' );
+		return new WP_Error( 'invalid_input', __( '"part" must be the 0-based chunk number.', 'wsp-mcp-ai-agents-connector' ) );
 	}
 	$file = wsp_theme_chunk_file( $upload_id );
 	$meta = $file . '.next';
@@ -150,21 +150,21 @@ function wsp_execute_upload_theme_chunk( $input ) {
 	}
 	$expected = is_file( $meta ) ? (int) file_get_contents( $meta ) : 0; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
 	if ( $part !== $expected ) {
-		return new WP_Error( 'out_of_order', sprintf( __( 'Expected part %d but got %d. Send parts in order starting at 0 (part 0 restarts the upload).', 'wsp-mcp-ai-agents-connector' ), $expected, $part ) );
+		return new WP_Error( 'out_of_order', sprintf( /* translators: 1: value, 2: value. */ __( 'Expected part %1$d but got %2$d. Send parts in order starting at 0 (part 0 restarts the upload).', 'wsp-mcp-ai-agents-connector' ), $expected, $part ) );
 	}
 
 	$chunk = isset( $input['data'] ) ? preg_replace( '#[^A-Za-z0-9+/=_-]#', '', preg_replace( '#^data:[\w.+/-]*;base64,#i', '', trim( (string) $input['data'] ) ) ) : '';
 	if ( '' === $chunk ) {
-		return new WP_Error( 'invalid_input', '"data" (a base64 piece of the .zip) is required.' );
+		return new WP_Error( 'invalid_input', __( '"data" (a base64 piece of the .zip) is required.', 'wsp-mcp-ai-agents-connector' ) );
 	}
 	$current = is_file( $file ) ? filesize( $file ) : 0;
 	if ( $current + strlen( $chunk ) > (int) ( WSP_THEME_MAX_BYTES * 1.4 ) ) {
 		wp_delete_file( $file );
 		wp_delete_file( $meta );
-		return new WP_Error( 'too_large', sprintf( __( 'The theme archive exceeds %s. Upload aborted.', 'wsp-mcp-ai-agents-connector' ), size_format( WSP_THEME_MAX_BYTES ) ) );
+		return new WP_Error( 'too_large', sprintf( /* translators: 1: value. */ __( 'The theme archive exceeds %s. Upload aborted.', 'wsp-mcp-ai-agents-connector' ), size_format( WSP_THEME_MAX_BYTES ) ) );
 	}
 	if ( false === file_put_contents( $file, $chunk, FILE_APPEND ) || false === file_put_contents( $meta, (string) ( $part + 1 ) ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
-		return new WP_Error( 'tmp_failed', 'Could not store the chunk on the server.' );
+		return new WP_Error( 'tmp_failed', __( 'Could not store the chunk on the server.', 'wsp-mcp-ai-agents-connector' ) );
 	}
 
 	if ( empty( $input['complete'] ) ) {

@@ -24,12 +24,12 @@ function wsp_execute_get_comments( $input ) {
 
 function wsp_execute_approve_comment( $input ) {
     return wp_set_comment_status( intval( $input['id'] ), 'approve' )
-        ? array( 'success' => true,  'message' => 'Comment approved.' )
-        : array( 'success' => false, 'error'   => 'Failed to approve.' );
+        ? array( 'success' => true,  'message' => __( 'Comment approved.', 'wsp-mcp-ai-agents-connector' ) )
+        : array( 'success' => false, 'error'   => __( 'Failed to approve.', 'wsp-mcp-ai-agents-connector' ) );
 }
 
 function wsp_execute_delete_comment( $input ) {
     return wp_trash_comment( intval( $input['id'] ) )
-        ? array( 'success' => true,  'message' => 'Comment trashed.' )
-        : array( 'success' => false, 'error'   => 'Failed to trash comment.' );
+        ? array( 'success' => true,  'message' => __( 'Comment trashed.', 'wsp-mcp-ai-agents-connector' ) )
+        : array( 'success' => false, 'error'   => __( 'Failed to trash comment.', 'wsp-mcp-ai-agents-connector' ) );
 }

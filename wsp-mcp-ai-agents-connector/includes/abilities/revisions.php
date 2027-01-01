@@ -25,7 +25,7 @@ function wsp_revisions_resolve_parent( $post_id ) {
 		return $post;
 	}
 	if ( ! post_type_supports( $post->post_type, 'revisions' ) ) {
-		return new WP_Error( 'revisions_unsupported', sprintf( __( "Post type '%s' does not support revisions.", 'wsp-mcp-ai-agents-connector' ), esc_html( $post->post_type ) ) );
+		return new WP_Error( 'revisions_unsupported', sprintf( /* translators: 1: value. */ __( "Post type '%s' does not support revisions.", 'wsp-mcp-ai-agents-connector' ), esc_html( $post->post_type ) ) );
 	}
 	return $post;
 }
@@ -40,7 +40,7 @@ function wsp_revisions_resolve_revision( $revision_id ) {
 	$revision_id = intval( $revision_id );
 	$revision    = $revision_id ? wp_get_post_revision( $revision_id ) : null;
 	if ( ! $revision ) {
-		return new WP_Error( 'not_found', sprintf( __( 'Revision %s was not found.', 'wsp-mcp-ai-agents-connector' ), esc_html( $revision_id ) ) );
+		return new WP_Error( 'not_found', sprintf( /* translators: 1: value. */ __( 'Revision %s was not found.', 'wsp-mcp-ai-agents-connector' ), esc_html( $revision_id ) ) );
 	}
 	$parent = wsp_revisions_resolve_parent( $revision->post_parent );
 	if ( is_wp_error( $parent ) ) {
@@ -81,7 +81,7 @@ function wsp_revisions_item_data( $revision, $parent_post, $full = false ) {
 
 function wsp_execute_get_revisions( $input ) {
 	if ( empty( $input['post_id'] ) ) {
-		return new WP_Error( 'missing_param', 'post_id is required.' );
+		return new WP_Error( 'missing_param', __( 'post_id is required.', 'wsp-mcp-ai-agents-connector' ) );
 	}
 	$post = wsp_revisions_resolve_parent( $input['post_id'] );
 	if ( is_wp_error( $post ) ) {
@@ -109,7 +109,7 @@ function wsp_execute_get_revisions( $input ) {
 
 function wsp_execute_get_revision( $input ) {
 	if ( empty( $input['id'] ) ) {
-		return new WP_Error( 'missing_param', 'id is required.' );
+		return new WP_Error( 'missing_param', __( 'id is required.', 'wsp-mcp-ai-agents-connector' ) );
 	}
 	$resolved = wsp_revisions_resolve_revision( $input['id'] );
 	if ( is_wp_error( $resolved ) ) {
@@ -129,7 +129,7 @@ function wsp_execute_get_revision( $input ) {
 
 function wsp_execute_restore_revision( $input ) {
 	if ( empty( $input['id'] ) ) {
-		return new WP_Error( 'missing_param', 'id is required.' );
+		return new WP_Error( 'missing_param', __( 'id is required.', 'wsp-mcp-ai-agents-connector' ) );
 	}
 	$resolved = wsp_revisions_resolve_revision( $input['id'] );
 	if ( is_wp_error( $resolved ) ) {
@@ -140,14 +140,14 @@ function wsp_execute_restore_revision( $input ) {
 	// Restoring rewrites the live post, so the parent must be editable (checked
 	// above) and the revision must really belong to it.
 	if ( (int) $revision->post_parent !== (int) $parent->ID ) {
-		return new WP_Error( 'invalid_revision', 'Revision does not belong to this post.' );
+		return new WP_Error( 'invalid_revision', __( 'Revision does not belong to this post.', 'wsp-mcp-ai-agents-connector' ) );
 	}
 
 	// wp_update_post() snapshots the CURRENT content as a new revision first, so
 	// a restore can itself be undone by restoring that newer revision.
 	$result = wp_restore_post_revision( $revision->ID );
 	if ( ! $result ) {
-		return new WP_Error( 'restore_failed', sprintf( __( 'WordPress could not restore revision %s.', 'wsp-mcp-ai-agents-connector' ), esc_html( $revision->ID ) ) );
+		return new WP_Error( 'restore_failed', sprintf( /* translators: 1: value. */ __( 'WordPress could not restore revision %s.', 'wsp-mcp-ai-agents-connector' ), esc_html( $revision->ID ) ) );
 	}
 	if ( is_wp_error( $result ) ) {
 		return $result;
@@ -161,6 +161,6 @@ function wsp_execute_restore_revision( $input ) {
 		'title'       => $updated->post_title,
 		'status'      => $updated->post_status,
 		'link'        => get_permalink( $parent->ID ),
-		'note'        => 'Title, content and excerpt were restored. The previous live version was saved as a new revision.',
+		'note'        => __( 'Title, content and excerpt were restored. The previous live version was saved as a new revision.', 'wsp-mcp-ai-agents-connector' ),
 	);
 }

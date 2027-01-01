@@ -13,12 +13,12 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 function wsp_cpt_resolve_type( $slug ) {
     $slug = sanitize_key( $slug );
     if ( in_array( $slug, array( 'post', 'page', 'attachment', 'revision', 'nav_menu_item', 'wp_block', 'wp_template', 'wp_template_part', 'wp_navigation', 'wp_font_family', 'wp_font_face', 'wp_global_styles' ), true ) ) {
-        return new WP_Error( 'reserved_type', sprintf( __( "'%s' has its own dedicated tools; use those instead.", 'wsp-mcp-ai-agents-connector' ), $slug ) );
+        return new WP_Error( 'reserved_type', sprintf( /* translators: 1: value. */ __( "'%s' has its own dedicated tools; use those instead.", 'wsp-mcp-ai-agents-connector' ), $slug ) );
     }
     $obj = get_post_type_object( $slug );
-    if ( ! $obj || ! $obj->public || $obj->_builtin ) return new WP_Error( 'not_found', sprintf( __( 'Post type not found: %s', 'wsp-mcp-ai-agents-connector' ), $slug ) );
+    if ( ! $obj || ! $obj->public || $obj->_builtin ) return new WP_Error( 'not_found', sprintf( /* translators: 1: value. */ __( 'Post type not found: %s', 'wsp-mcp-ai-agents-connector' ), $slug ) );
     if ( ! current_user_can( $obj->cap->edit_posts ) ) {
-        return new WP_Error( 'forbidden', sprintf( __( "You do not have permission to manage '%s' items.", 'wsp-mcp-ai-agents-connector' ), $slug ) );
+        return new WP_Error( 'forbidden', sprintf( /* translators: 1: value. */ __( "You do not have permission to manage '%s' items.", 'wsp-mcp-ai-agents-connector' ), $slug ) );
     }
     return $obj;
 }
@@ -71,14 +71,14 @@ function wsp_execute_get_cpt_items( $input ) {
 function wsp_execute_create_cpt_item( $input ) {
     $type = wsp_cpt_resolve_type( isset( $input['post_type'] ) ? $input['post_type'] : '' );
     if ( is_wp_error( $type ) ) return $type;
-    if ( empty( $input['title'] ) ) return array( 'success' => false, 'error' => 'title is required.' );
+    if ( empty( $input['title'] ) ) return array( 'success' => false, 'error' => __( 'title is required.', 'wsp-mcp-ai-agents-connector' ) );
     if ( ! current_user_can( $type->cap->create_posts ) ) {
-        return new WP_Error( 'forbidden', "You do not have permission to create '{$type->name}' items." );
+        return new WP_Error( 'forbidden', sprintf( /* translators: 1: type name. */ __( 'You do not have permission to create \'%s\' items.', 'wsp-mcp-ai-agents-connector' ), $type->name ) );
     }
 
     $status = isset( $input['status'] ) ? sanitize_key( $input['status'] ) : 'draft';
     if ( in_array( $status, array( 'publish', 'future', 'private' ), true ) && ! current_user_can( $type->cap->publish_posts ) ) {
-        return new WP_Error( 'forbidden', sprintf( __( "You do not have permission to set status '%1$s' on '%2$s' items.", 'wsp-mcp-ai-agents-connector' ), $status, $type->name ) );
+        return new WP_Error( 'forbidden', sprintf( /* translators: 1: value, 2: value. */ __( 'You do not have permission to set status \'%1$s\' on \'%2$s\' items.', 'wsp-mcp-ai-agents-connector' ), $status, $type->name ) );
     }
 
     $args = array(
@@ -99,7 +99,7 @@ function wsp_execute_create_cpt_item( $input ) {
 function wsp_execute_update_cpt_item( $input ) {
     $type = wsp_cpt_resolve_type( isset( $input['post_type'] ) ? $input['post_type'] : '' );
     if ( is_wp_error( $type ) ) return $type;
-    if ( empty( $input['id'] ) ) return array( 'success' => false, 'error' => 'id is required.' );
+    if ( empty( $input['id'] ) ) return array( 'success' => false, 'error' => __( 'id is required.', 'wsp-mcp-ai-agents-connector' ) );
 
     $post = wsp_mcp_guard_edit_post( $input['id'], $type->name );
     if ( is_wp_error( $post ) ) return $post;
@@ -124,13 +124,13 @@ function wsp_execute_update_cpt_item( $input ) {
 function wsp_execute_delete_cpt_item( $input ) {
     $type = wsp_cpt_resolve_type( isset( $input['post_type'] ) ? $input['post_type'] : '' );
     if ( is_wp_error( $type ) ) return $type;
-    if ( empty( $input['id'] ) ) return array( 'success' => false, 'error' => 'id is required.' );
+    if ( empty( $input['id'] ) ) return array( 'success' => false, 'error' => __( 'id is required.', 'wsp-mcp-ai-agents-connector' ) );
 
     $post = wsp_mcp_guard_delete_post( $input['id'], $type->name );
     if ( is_wp_error( $post ) ) return $post;
     $id = $post->ID;
 
     return wp_trash_post( $id )
-        ? array( 'success' => true, 'message' => "Item {$id} moved to trash." )
-        : array( 'success' => false, 'error' => 'Could not trash item.' );
+        ? array( 'success' => true, 'message' => sprintf( /* translators: 1: id. */ __( 'Item %s moved to trash.', 'wsp-mcp-ai-agents-connector' ), $id ) )
+        : array( 'success' => false, 'error' => __( 'Could not trash item.', 'wsp-mcp-ai-agents-connector' ) );
 }

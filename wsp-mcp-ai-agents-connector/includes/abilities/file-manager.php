@@ -128,11 +128,11 @@ function wsp_fm_within( $rel, $dir ) {
  */
 function wsp_fm_normalize( $path, $allow_root = false ) {
 	if ( ! is_string( $path ) ) {
-		return new WP_Error( 'invalid_path', 'Path must be a string.' );
+		return new WP_Error( 'invalid_path', __( 'Path must be a string.', 'wsp-mcp-ai-agents-connector' ) );
 	}
 	$path = str_replace( '\\', '/', trim( $path ) );
 	if ( false !== strpos( $path, "\0" ) || preg_match( '#^[a-z]:#i', $path ) || preg_match( '#^[a-z][a-z0-9+.-]*://#i', $path ) ) {
-		return new WP_Error( 'invalid_path', sprintf( __( 'Invalid path "%s": use a path relative to the WordPress root, e.g. "wp-content/themes/twentytwentyfive/style.css".', 'wsp-mcp-ai-agents-connector' ), $path ) );
+		return new WP_Error( 'invalid_path', sprintf( /* translators: 1: value. */ __( 'Invalid path "%s": use a path relative to the WordPress root, e.g. "wp-content/themes/twentytwentyfive/style.css".', 'wsp-mcp-ai-agents-connector' ), $path ) );
 	}
 	$root = wsp_fm_root();
 	if ( 0 === strpos( $path . '/', $root . '/' ) ) {
@@ -141,17 +141,17 @@ function wsp_fm_normalize( $path, $allow_root = false ) {
 	$path = trim( preg_replace( '#^(\./)+#', '', ltrim( $path, '/' ) ), '/' );
 
 	if ( '' === $path ) {
-		return $allow_root ? '' : new WP_Error( 'invalid_path', 'A file or folder path is required.' );
+		return $allow_root ? '' : new WP_Error( 'invalid_path', __( 'A file or folder path is required.', 'wsp-mcp-ai-agents-connector' ) );
 	}
 	if ( strlen( $path ) > 1024 ) {
-		return new WP_Error( 'invalid_path', 'Path is too long (max 1024 characters).' );
+		return new WP_Error( 'invalid_path', __( 'Path is too long (max 1024 characters).', 'wsp-mcp-ai-agents-connector' ) );
 	}
 	foreach ( explode( '/', $path ) as $segment ) {
 		if ( '' === $segment || '.' === $segment[0] ) {
-			return new WP_Error( 'invalid_path', sprintf( __( 'Invalid path "%s": no empty segments, no "..", and no hidden (dot) files or folders.', 'wsp-mcp-ai-agents-connector' ), $path ) );
+			return new WP_Error( 'invalid_path', sprintf( /* translators: 1: value. */ __( 'Invalid path "%s": no empty segments, no "..", and no hidden (dot) files or folders.', 'wsp-mcp-ai-agents-connector' ), $path ) );
 		}
 		if ( strlen( $segment ) > 255 || ! preg_match( '/^[\p{L}\p{N} ._()@+,~&=\[\]-]+$/u', $segment ) || ' ' === substr( $segment, -1 ) ) {
-			return new WP_Error( 'invalid_path', sprintf( __( 'Invalid name "%s": use letters, digits, spaces and . _ - ( ) @ + , ~ & = [ ].', 'wsp-mcp-ai-agents-connector' ), $segment ) );
+			return new WP_Error( 'invalid_path', sprintf( /* translators: 1: value. */ __( 'Invalid name "%s": use letters, digits, spaces and . _ - ( ) @ + , ~ & = [ ].', 'wsp-mcp-ai-agents-connector' ), $segment ) );
 		}
 	}
 	return $path;
@@ -167,28 +167,28 @@ function wsp_fm_check_rules( $rel, $for_write ) {
 	$base  = basename( $lower );
 
 	if ( in_array( $first, array( 'wp-admin', 'wp-includes' ), true ) ) {
-		return new WP_Error( 'blocked_path', 'WordPress core folders (wp-admin, wp-includes) are not accessible through the File Manager tools.' );
+		return new WP_Error( 'blocked_path', __( 'WordPress core folders (wp-admin, wp-includes) are not accessible through the File Manager tools.', 'wsp-mcp-ai-agents-connector' ) );
 	}
 	if ( in_array( $base, array( 'wp-config.php', 'wp-config-sample.php', 'php.ini', 'web.config' ), true ) ) {
-		return new WP_Error( 'blocked_path', sprintf( __( '%s is never accessible through the File Manager tools (it holds credentials or server configuration).', 'wsp-mcp-ai-agents-connector' ), $base ) );
+		return new WP_Error( 'blocked_path', sprintf( /* translators: 1: value. */ __( '%s is never accessible through the File Manager tools (it holds credentials or server configuration).', 'wsp-mcp-ai-agents-connector' ), $base ) );
 	}
 	if ( ! $for_write ) {
 		return true;
 	}
 
 	if ( false === strpos( $lower, '/' ) && ( preg_match( '/^wp-.*\.php$/', $lower ) || in_array( $lower, array( 'index.php', 'xmlrpc.php' ), true ) ) ) {
-		return new WP_Error( 'blocked_path', sprintf( __( '%s is a WordPress core file and cannot be changed through the File Manager tools.', 'wsp-mcp-ai-agents-connector' ), $rel ) );
+		return new WP_Error( 'blocked_path', sprintf( /* translators: 1: value. */ __( '%s is a WordPress core file and cannot be changed through the File Manager tools.', 'wsp-mcp-ai-agents-connector' ), $rel ) );
 	}
 	if ( wsp_fm_within( $rel, wsp_fm_rel_of( WSP_MCP_DIR ) ) ) {
-		return new WP_Error( 'blocked_path', 'The WSP MCP plugin\'s own folder cannot be changed through its own tools.' );
+		return new WP_Error( 'blocked_path', __( 'The WSP MCP plugin\'s own folder cannot be changed through its own tools.', 'wsp-mcp-ai-agents-connector' ) );
 	}
 	foreach ( wsp_fm_internal_bases() as $internal ) {
 		if ( wsp_fm_within( $rel, wsp_fm_rel_of( $internal ) ) ) {
-			return new WP_Error( 'blocked_path', 'The File Manager trash and backup folders are managed by the plugin. Use wsp_fm_restore to restore a deleted item.' );
+			return new WP_Error( 'blocked_path', __( 'The File Manager trash and backup folders are managed by the plugin. Use wsp_fm_restore to restore a deleted item.', 'wsp-mcp-ai-agents-connector' ) );
 		}
 	}
 	if ( wsp_fm_within( $rel, wsp_fm_rel_of( wsp_fm_uploads_dir() ) ) && wsp_fm_is_exec_name( $rel ) ) {
-		return new WP_Error( 'blocked_path', sprintf( __( 'Executable files (%s) cannot be written anywhere under the uploads folder.', 'wsp-mcp-ai-agents-connector' ), implode( ', ', wsp_fm_exec_extensions() ) ) );
+		return new WP_Error( 'blocked_path', sprintf( /* translators: 1: value. */ __( 'Executable files (%s) cannot be written anywhere under the uploads folder.', 'wsp-mcp-ai-agents-connector' ), implode( ', ', wsp_fm_exec_extensions() ) ) );
 	}
 	return true;
 }
@@ -223,7 +223,7 @@ function wsp_fm_resolve( $path, $for_write = false, $allow_root = false ) {
 	$abs     = $root . '/' . $rel;
 	$is_link = is_link( $abs );
 	if ( $for_write && $is_link ) {
-		return new WP_Error( 'symlink', sprintf( __( '%s is a symbolic link; the File Manager tools do not modify links.', 'wsp-mcp-ai-agents-connector' ), $rel ) );
+		return new WP_Error( 'symlink', sprintf( /* translators: 1: value. */ __( '%s is a symbolic link; the File Manager tools do not modify links.', 'wsp-mcp-ai-agents-connector' ), $rel ) );
 	}
 
 	$probe = $abs;
@@ -234,11 +234,11 @@ function wsp_fm_resolve( $path, $for_write = false, $allow_root = false ) {
 	}
 	$real = realpath( $probe );
 	if ( false === $real ) {
-		return new WP_Error( 'invalid_path', sprintf( __( 'Could not resolve %s (broken link?).', 'wsp-mcp-ai-agents-connector' ), $rel ) );
+		return new WP_Error( 'invalid_path', sprintf( /* translators: 1: value. */ __( 'Could not resolve %s (broken link?).', 'wsp-mcp-ai-agents-connector' ), $rel ) );
 	}
 	$real = untrailingslashit( wp_normalize_path( $real ) );
 	if ( $real !== $root && 0 !== strpos( $real . '/', $root . '/' ) ) {
-		return new WP_Error( 'outside_root', sprintf( __( '%s points outside the WordPress install.', 'wsp-mcp-ai-agents-connector' ), $rel ) );
+		return new WP_Error( 'outside_root', sprintf( /* translators: 1: value. */ __( '%s points outside the WordPress install.', 'wsp-mcp-ai-agents-connector' ), $rel ) );
 	}
 	$real_abs = $real . $tail;
 	$real_rel = ltrim( substr( $real_abs, strlen( $root ) ), '/' );
@@ -287,7 +287,7 @@ function wsp_fm_bool( $input, $key ) {
 /** On multisite the install is shared by every site: super admin only. */
 function wsp_fm_network_guard() {
 	if ( is_multisite() && ! is_super_admin() ) {
-		return new WP_Error( 'forbidden', 'On multisite only a network (super) administrator can use the File Manager tools — the files are shared by every site.' );
+		return new WP_Error( 'forbidden', __( 'On multisite only a network (super) administrator can use the File Manager tools — the files are shared by every site.', 'wsp-mcp-ai-agents-connector' ) );
 	}
 	return true;
 }
@@ -299,11 +299,11 @@ function wsp_fm_write_guard() {
 		return $ok;
 	}
 	if ( ! wp_is_file_mod_allowed( 'wsp_mcp_file_manager' ) ) {
-		return new WP_Error( 'file_mods_disabled', 'File changes are disabled on this site (DISALLOW_FILE_MODS).' );
+		return new WP_Error( 'file_mods_disabled', __( 'File changes are disabled on this site (DISALLOW_FILE_MODS).', 'wsp-mcp-ai-agents-connector' ) );
 	}
 	require_once ABSPATH . 'wp-admin/includes/file.php';
 	if ( ! WP_Filesystem() ) {
-		return new WP_Error( 'filesystem_unavailable', 'WordPress cannot write files on this server without FTP/SSH credentials.' );
+		return new WP_Error( 'filesystem_unavailable', __( 'WordPress cannot write files on this server without FTP/SSH credentials.', 'wsp-mcp-ai-agents-connector' ) );
 	}
 	global $wp_filesystem;
 	return $wp_filesystem;
@@ -355,7 +355,7 @@ function wsp_fm_php_lint( $code, $label ) {
 	try {
 		token_get_all( $code, TOKEN_PARSE );
 	} catch ( \ParseError $e ) {
-		return new WP_Error( 'php_syntax_error', sprintf( 'PHP syntax error in %s on line %d: %s. Nothing was written.', $label, $e->getLine(), $e->getMessage() ) );
+		return new WP_Error( 'php_syntax_error', sprintf( /* translators: 1: label, 2: e getLine, 3: e getMessage. */ __( 'PHP syntax error in %1$s on line %2$d: %3$s. Nothing was written.', 'wsp-mcp-ai-agents-connector' ), $label, $e->getLine(), $e->getMessage() ) );
 	}
 	return true;
 }
@@ -364,7 +364,7 @@ function wsp_fm_php_lint( $code, $label ) {
 function wsp_fm_put( $abs, $bytes ) {
 	global $wp_filesystem;
 	if ( ! wp_mkdir_p( dirname( $abs ) ) || ! $wp_filesystem->put_contents( $abs, $bytes, FS_CHMOD_FILE ) ) {
-		return new WP_Error( 'write_failed', sprintf( __( 'Could not write %s.', 'wsp-mcp-ai-agents-connector' ), wsp_fm_rel_of( dirname( $abs ) ) . '/' . basename( $abs ) ) );
+		return new WP_Error( 'write_failed', sprintf( /* translators: 1: value. */ __( 'Could not write %s.', 'wsp-mcp-ai-agents-connector' ), wsp_fm_rel_of( dirname( $abs ) ) . '/' . basename( $abs ) ) );
 	}
 	if ( function_exists( 'opcache_invalidate' ) && wsp_fm_is_php_name( $abs ) ) {
 		opcache_invalidate( $abs, true );
@@ -417,19 +417,19 @@ function wsp_fm_scan_tree( $abs, $dest_rel ) {
 	}
 	wsp_fm_walk( $abs, function ( $f, $inside ) use ( &$s, $dest_rel ) {
 		if ( $f->isLink() ) {
-			$s['error'] = new WP_Error( 'symlink', sprintf( __( 'The folder contains a symbolic link (%s); copy or move it on the server instead.', 'wsp-mcp-ai-agents-connector' ), $inside ) );
+			$s['error'] = new WP_Error( 'symlink', sprintf( /* translators: 1: value. */ __( 'The folder contains a symbolic link (%s); copy or move it on the server instead.', 'wsp-mcp-ai-agents-connector' ), $inside ) );
 			return false;
 		}
 		$ok = wsp_fm_check_rules( $dest_rel . '/' . $inside, true );
 		if ( is_wp_error( $ok ) ) {
-			$s['error'] = new WP_Error( 'blocked_path', sprintf( __( '%1$s: %2$s', 'wsp-mcp-ai-agents-connector' ), $inside, __( $ok->get_error_message(), 'wsp-mcp-ai-agents-connector' ) ) );
+			$s['error'] = new WP_Error( 'blocked_path', sprintf( /* translators: 1: value, 2: value. */ __( '%1$s: %2$s', 'wsp-mcp-ai-agents-connector' ), $inside, $ok->get_error_message() ) );
 			return false;
 		}
 		if ( $f->isFile() ) {
 			++$s['files'];
 			$s['bytes'] += $f->getSize();
 			if ( $s['files'] > WSP_FM_MAX_ARCHIVE_FILES || $s['bytes'] > WSP_FM_MAX_ARCHIVE_BYTES ) {
-				$s['error'] = new WP_Error( 'too_large', sprintf( __( 'Folder is too large (limit %1$s files / %2$s).', 'wsp-mcp-ai-agents-connector' ), WSP_FM_MAX_ARCHIVE_FILES, size_format( WSP_FM_MAX_ARCHIVE_BYTES ) ) );
+				$s['error'] = new WP_Error( 'too_large', sprintf( /* translators: 1: value, 2: value. */ __( 'Folder is too large (limit %1$s files / %2$s).', 'wsp-mcp-ai-agents-connector' ), WSP_FM_MAX_ARCHIVE_FILES, size_format( WSP_FM_MAX_ARCHIVE_BYTES ) ) );
 				return false;
 			}
 		}
@@ -484,7 +484,7 @@ function wsp_execute_fm_list( $input ) {
 		return $r;
 	}
 	if ( ! $r['exists'] || ! $r['is_dir'] ) {
-		return new WP_Error( 'not_found', sprintf( __( 'Folder not found: %s', 'wsp-mcp-ai-agents-connector' ), '' === $r['rel'] ? '/' : $r['rel'] ) );
+		return new WP_Error( 'not_found', sprintf( /* translators: 1: value. */ __( 'Folder not found: %s', 'wsp-mcp-ai-agents-connector' ), '' === $r['rel'] ? '/' : $r['rel'] ) );
 	}
 	$limit     = wsp_fm_int( $input, 'limit', 500, 1, 2000 );
 	$recursive = wsp_fm_bool( $input, 'recursive' );
@@ -529,7 +529,7 @@ function wsp_execute_fm_list( $input ) {
 		'entries'   => $entries,
 		'total'     => count( $entries ),
 		'truncated' => $truncated,
-		'note'      => 'Hidden (dot) files and blocked locations (wp-admin, wp-includes, wp-config.php) are not shown.',
+		'note'      => __( 'Hidden (dot) files and blocked locations (wp-admin, wp-includes, wp-config.php) are not shown.', 'wsp-mcp-ai-agents-connector' ),
 	);
 }
 
@@ -544,8 +544,8 @@ function wsp_execute_fm_read_file( $input ) {
 	}
 	if ( ! $r['exists'] || $r['is_dir'] ) {
 		$message = $r['is_dir']
-			? sprintf( __( 'File not found: %s is a folder — use wsp_fm_list.', 'wsp-mcp-ai-agents-connector' ), $r['rel'] )
-			: sprintf( __( 'File not found: %s', 'wsp-mcp-ai-agents-connector' ), $r['rel'] );
+			? sprintf( /* translators: 1: value. */ __( 'File not found: %s is a folder — use wsp_fm_list.', 'wsp-mcp-ai-agents-connector' ), $r['rel'] )
+			: sprintf( /* translators: 1: value. */ __( 'File not found: %s', 'wsp-mcp-ai-agents-connector' ), $r['rel'] );
 		return new WP_Error( 'not_found', $message );
 	}
 	$size     = (int) filesize( $r['abs'] );
@@ -555,7 +555,7 @@ function wsp_execute_fm_read_file( $input ) {
 
 	$bytes = file_get_contents( $r['abs'], false, null, min( $offset, $size ), $length ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
 	if ( false === $bytes ) {
-		return new WP_Error( 'read_failed', sprintf( __( 'Could not read %s.', 'wsp-mcp-ai-agents-connector' ), $r['rel'] ) );
+		return new WP_Error( 'read_failed', sprintf( /* translators: 1: value. */ __( 'Could not read %s.', 'wsp-mcp-ai-agents-connector' ), $r['rel'] ) );
 	}
 
 	$is_text = false === strpos( substr( $bytes, 0, 8192 ), "\0" );
@@ -595,7 +595,7 @@ function wsp_execute_fm_get_info( $input ) {
 		return $r;
 	}
 	if ( ! $r['exists'] ) {
-		return new WP_Error( 'not_found', sprintf( __( 'Not found: %s', 'wsp-mcp-ai-agents-connector' ), $r['rel'] ) );
+		return new WP_Error( 'not_found', sprintf( /* translators: 1: value. */ __( 'Not found: %s', 'wsp-mcp-ai-agents-connector' ), $r['rel'] ) );
 	}
 	$abs  = $r['abs'];
 	$info = wsp_fm_entry( $abs, $r['rel'] );
@@ -644,12 +644,12 @@ function wsp_execute_fm_search( $input ) {
 		return $r;
 	}
 	if ( ! $r['exists'] || ! $r['is_dir'] ) {
-		return new WP_Error( 'not_found', sprintf( __( 'Folder not found: %s', 'wsp-mcp-ai-agents-connector' ), $r['rel'] ) );
+		return new WP_Error( 'not_found', sprintf( /* translators: 1: value. */ __( 'Folder not found: %s', 'wsp-mcp-ai-agents-connector' ), $r['rel'] ) );
 	}
 	$name     = isset( $input['name'] ) ? strtolower( trim( (string) $input['name'] ) ) : '';
 	$contains = isset( $input['contains'] ) ? (string) $input['contains'] : '';
 	if ( '' === $name && '' === $contains ) {
-		return new WP_Error( 'invalid_input', 'Give "name" (a glob such as *.php or header*) and/or "contains" (text to find inside files).' );
+		return new WP_Error( 'invalid_input', __( 'Give "name" (a glob such as *.php or header*) and/or "contains" (text to find inside files).', 'wsp-mcp-ai-agents-connector' ) );
 	}
 	$limit   = wsp_fm_int( $input, 'limit', 50, 1, 200 );
 	$prefix  = '' === $r['rel'] ? '' : $r['rel'] . '/';
@@ -723,10 +723,10 @@ function wsp_execute_fm_create_folder( $input ) {
 		return $r;
 	}
 	if ( $r['exists'] ) {
-		return new WP_Error( 'exists', sprintf( __( '%s already exists.', 'wsp-mcp-ai-agents-connector' ), $r['rel'] ) );
+		return new WP_Error( 'exists', sprintf( /* translators: 1: value. */ __( '%s already exists.', 'wsp-mcp-ai-agents-connector' ), $r['rel'] ) );
 	}
 	if ( ! wp_mkdir_p( $r['abs'] ) ) {
-		return new WP_Error( 'write_failed', sprintf( __( 'Could not create %s.', 'wsp-mcp-ai-agents-connector' ), $r['rel'] ) );
+		return new WP_Error( 'write_failed', sprintf( /* translators: 1: value. */ __( 'Could not create %s.', 'wsp-mcp-ai-agents-connector' ), $r['rel'] ) );
 	}
 	return array( 'success' => true, 'path' => $r['rel'], 'created' => true );
 }
@@ -741,41 +741,41 @@ function wsp_execute_fm_write_file( $input ) {
 		return $r;
 	}
 	if ( $r['is_dir'] ) {
-		return new WP_Error( 'is_folder', sprintf( __( '%s is a folder.', 'wsp-mcp-ai-agents-connector' ), $r['rel'] ) );
+		return new WP_Error( 'is_folder', sprintf( /* translators: 1: value. */ __( '%s is a folder.', 'wsp-mcp-ai-agents-connector' ), $r['rel'] ) );
 	}
 	$has_content = isset( $input['content'] ) && is_string( $input['content'] );
 	$has_data    = isset( $input['data'] ) && is_string( $input['data'] ) && '' !== $input['data'];
 	if ( $has_content === $has_data ) {
-		return new WP_Error( 'invalid_input', 'Give exactly one of "content" (text) or "data" (base64 for binary files).' );
+		return new WP_Error( 'invalid_input', __( 'Give exactly one of "content" (text) or "data" (base64 for binary files).', 'wsp-mcp-ai-agents-connector' ) );
 	}
 	if ( $has_data ) {
 		$bytes = wsp_theme_b64_decode( $input['data'] );
 		if ( false === $bytes ) {
-			return new WP_Error( 'invalid_base64', '"data" is not valid base64.' );
+			return new WP_Error( 'invalid_base64', __( '"data" is not valid base64.', 'wsp-mcp-ai-agents-connector' ) );
 		}
 	} else {
 		$bytes = $input['content'];
 	}
 	if ( strlen( $bytes ) > WSP_FM_MAX_WRITE ) {
-		return new WP_Error( 'too_large', sprintf( __( 'Content is larger than %s — use wsp_fm_upload_from_url or mode=append in pieces.', 'wsp-mcp-ai-agents-connector' ), size_format( WSP_FM_MAX_WRITE ) ) );
+		return new WP_Error( 'too_large', sprintf( /* translators: 1: value. */ __( 'Content is larger than %s — use wsp_fm_upload_from_url or mode=append in pieces.', 'wsp-mcp-ai-agents-connector' ), size_format( WSP_FM_MAX_WRITE ) ) );
 	}
 	$mode = isset( $input['mode'] ) ? (string) $input['mode'] : 'replace';
 	if ( ! in_array( $mode, array( 'replace', 'append' ), true ) ) {
-		return new WP_Error( 'invalid_input', 'mode must be "replace" or "append".' );
+		return new WP_Error( 'invalid_input', __( 'mode must be "replace" or "append".', 'wsp-mcp-ai-agents-connector' ) );
 	}
 	if ( 'replace' === $mode && $r['exists'] && ! wsp_fm_bool( $input, 'overwrite' ) ) {
-		return new WP_Error( 'exists', sprintf( __( '%s already exists. Pass overwrite=true to replace it (a backup is kept).', 'wsp-mcp-ai-agents-connector' ), $r['rel'] ) );
+		return new WP_Error( 'exists', sprintf( /* translators: 1: value. */ __( '%s already exists. Pass overwrite=true to replace it (a backup is kept).', 'wsp-mcp-ai-agents-connector' ), $r['rel'] ) );
 	}
 
 	$final = $bytes;
 	if ( 'append' === $mode && $r['exists'] ) {
 		$current = file_get_contents( $r['abs'] ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
 		if ( false === $current ) {
-			return new WP_Error( 'read_failed', sprintf( __( 'Could not read %s to append to it.', 'wsp-mcp-ai-agents-connector' ), $r['rel'] ) );
+			return new WP_Error( 'read_failed', sprintf( /* translators: 1: value. */ __( 'Could not read %s to append to it.', 'wsp-mcp-ai-agents-connector' ), $r['rel'] ) );
 		}
 		$final = $current . $bytes;
 		if ( strlen( $final ) > WSP_FM_MAX_UPLOAD ) {
-			return new WP_Error( 'too_large', sprintf( __( 'File would exceed %s.', 'wsp-mcp-ai-agents-connector' ), size_format( WSP_FM_MAX_UPLOAD ) ) );
+			return new WP_Error( 'too_large', sprintf( /* translators: 1: value. */ __( 'File would exceed %s.', 'wsp-mcp-ai-agents-connector' ), size_format( WSP_FM_MAX_UPLOAD ) ) );
 		}
 	}
 
@@ -810,7 +810,7 @@ function wsp_execute_fm_upload_from_url( $input ) {
 	}
 	$url = isset( $input['url'] ) ? esc_url_raw( trim( (string) $input['url'] ), array( 'http', 'https' ) ) : '';
 	if ( '' === $url || ! wp_http_validate_url( $url ) ) {
-		return new WP_Error( 'invalid_url', '"url" must be a public http(s) URL.' );
+		return new WP_Error( 'invalid_url', __( '"url" must be a public http(s) URL.', 'wsp-mcp-ai-agents-connector' ) );
 	}
 	$r = wsp_fm_resolve( isset( $input['path'] ) ? $input['path'] : '', true );
 	if ( is_wp_error( $r ) ) {
@@ -820,18 +820,18 @@ function wsp_execute_fm_upload_from_url( $input ) {
 		return new WP_Error( 'is_folder', __( '"path" must be the destination file path, not a folder (e.g. wp-content/uploads/report.pdf).', 'wsp-mcp-ai-agents-connector' ) );
 	}
 	if ( $r['exists'] && ! wsp_fm_bool( $input, 'overwrite' ) ) {
-		return new WP_Error( 'exists', sprintf( __( '%s already exists. Pass overwrite=true to replace it (a backup is kept).', 'wsp-mcp-ai-agents-connector' ), $r['rel'] ) );
+		return new WP_Error( 'exists', sprintf( /* translators: 1: value. */ __( '%s already exists. Pass overwrite=true to replace it (a backup is kept).', 'wsp-mcp-ai-agents-connector' ), $r['rel'] ) );
 	}
 
 	// download_url() fetches through wp_safe_remote_get(): private / loopback hosts are refused.
 	$tmp = download_url( $url, 300 );
 	if ( is_wp_error( $tmp ) ) {
-		return new WP_Error( 'download_failed', sprintf( __( 'Download failed: %s', 'wsp-mcp-ai-agents-connector' ), $tmp->get_error_message() ) );
+		return new WP_Error( 'download_failed', sprintf( /* translators: 1: value. */ __( 'Download failed: %s', 'wsp-mcp-ai-agents-connector' ), $tmp->get_error_message() ) );
 	}
 	$size = (int) filesize( $tmp );
 	if ( $size > WSP_FM_MAX_UPLOAD ) {
 		wp_delete_file( $tmp );
-		return new WP_Error( 'too_large', sprintf( __( 'Downloaded file is larger than %s.', 'wsp-mcp-ai-agents-connector' ), size_format( WSP_FM_MAX_UPLOAD ) ) );
+		return new WP_Error( 'too_large', sprintf( /* translators: 1: value. */ __( 'Downloaded file is larger than %s.', 'wsp-mcp-ai-agents-connector' ), size_format( WSP_FM_MAX_UPLOAD ) ) );
 	}
 	if ( wsp_fm_is_php_name( $r['rel'] ) ) {
 		$lint = wsp_fm_php_lint( (string) file_get_contents( $tmp ), $r['rel'] ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
@@ -845,7 +845,7 @@ function wsp_execute_fm_upload_from_url( $input ) {
 	$sha    = $ok ? hash_file( 'sha256', $r['abs'] ) : null;
 	wp_delete_file( $tmp );
 	if ( ! $ok ) {
-		return new WP_Error( 'write_failed', sprintf( __( 'Could not write %s.', 'wsp-mcp-ai-agents-connector' ), $r['rel'] ) );
+		return new WP_Error( 'write_failed', sprintf( /* translators: 1: value. */ __( 'Could not write %s.', 'wsp-mcp-ai-agents-connector' ), $r['rel'] ) );
 	}
 	if ( function_exists( 'opcache_invalidate' ) && wsp_fm_is_php_name( $r['abs'] ) ) {
 		opcache_invalidate( $r['abs'], true );
@@ -866,30 +866,30 @@ function wsp_fm_copy_or_move( $input, $move ) {
 		return $src;
 	}
 	if ( ! $src['exists'] ) {
-		return new WP_Error( 'not_found', sprintf( __( 'Not found: %s', 'wsp-mcp-ai-agents-connector' ), $src['rel'] ) );
+		return new WP_Error( 'not_found', sprintf( /* translators: 1: value. */ __( 'Not found: %s', 'wsp-mcp-ai-agents-connector' ), $src['rel'] ) );
 	}
 	if ( $src['is_link'] ) {
-		return new WP_Error( 'symlink', sprintf( __( '%s is a symbolic link; the File Manager tools do not copy or move links.', 'wsp-mcp-ai-agents-connector' ), $src['rel'] ) );
+		return new WP_Error( 'symlink', sprintf( /* translators: 1: value. */ __( '%s is a symbolic link; the File Manager tools do not copy or move links.', 'wsp-mcp-ai-agents-connector' ), $src['rel'] ) );
 	}
 	if ( $move && $src['is_dir'] && wsp_fm_is_protected_dir( $src['rel'] ) ) {
-		return new WP_Error( 'protected', sprintf( __( '%s is a WordPress structural folder (or the active theme) and cannot be moved or renamed.', 'wsp-mcp-ai-agents-connector' ), $src['rel'] ) );
+		return new WP_Error( 'protected', sprintf( /* translators: 1: value. */ __( '%s is a WordPress structural folder (or the active theme) and cannot be moved or renamed.', 'wsp-mcp-ai-agents-connector' ), $src['rel'] ) );
 	}
 	$dst = wsp_fm_resolve( isset( $input['destination'] ) ? $input['destination'] : '', true );
 	if ( is_wp_error( $dst ) ) {
 		return $dst;
 	}
 	if ( wsp_fm_within( $dst['rel'], $src['rel'] ) ) {
-		return new WP_Error( 'invalid_destination', 'Destination is the source itself or inside it.' );
+		return new WP_Error( 'invalid_destination', __( 'Destination is the source itself or inside it.', 'wsp-mcp-ai-agents-connector' ) );
 	}
 	$overwrite = wsp_fm_bool( $input, 'overwrite' );
 	if ( $dst['exists'] ) {
 		if ( $dst['is_dir'] ) {
-			return new WP_Error( 'exists', sprintf( __( '%1$s is an existing folder. Give the full destination path including the new name, e.g. %2$s.', 'wsp-mcp-ai-agents-connector' ), $dst['rel'], $dst['rel'] . '/' . basename( $src['rel'] ) ) );
+			return new WP_Error( 'exists', sprintf( /* translators: 1: value, 2: value. */ __( '%1$s is an existing folder. Give the full destination path including the new name, e.g. %2$s.', 'wsp-mcp-ai-agents-connector' ), $dst['rel'], $dst['rel'] . '/' . basename( $src['rel'] ) ) );
 		}
 		if ( $src['is_dir'] || ! $overwrite ) {
 			$message = $src['is_dir']
-				? sprintf( __( '%s already exists.', 'wsp-mcp-ai-agents-connector' ), $dst['rel'] )
-				: sprintf( __( '%s already exists. Pass overwrite=true to replace it (a backup is kept).', 'wsp-mcp-ai-agents-connector' ), $dst['rel'] );
+				? sprintf( /* translators: 1: value. */ __( '%s already exists.', 'wsp-mcp-ai-agents-connector' ), $dst['rel'] )
+				: sprintf( /* translators: 1: value. */ __( '%s already exists. Pass overwrite=true to replace it (a backup is kept).', 'wsp-mcp-ai-agents-connector' ), $dst['rel'] );
 			return new WP_Error( 'exists', $message );
 		}
 	}
@@ -912,8 +912,8 @@ function wsp_fm_copy_or_move( $input, $move ) {
 	}
 	if ( ! $ok ) {
 		$message = $move
-			? sprintf( __( 'Move of %1$s to %2$s failed.', 'wsp-mcp-ai-agents-connector' ), $src['rel'], $dst['rel'] )
-			: sprintf( __( 'Copy of %1$s to %2$s failed.', 'wsp-mcp-ai-agents-connector' ), $src['rel'], $dst['rel'] );
+			? sprintf( /* translators: 1: value, 2: value. */ __( 'Move of %1$s to %2$s failed.', 'wsp-mcp-ai-agents-connector' ), $src['rel'], $dst['rel'] )
+			: sprintf( /* translators: 1: value, 2: value. */ __( 'Copy of %1$s to %2$s failed.', 'wsp-mcp-ai-agents-connector' ), $src['rel'], $dst['rel'] );
 		return new WP_Error( 'write_failed', $message );
 	}
 	return array(
@@ -939,7 +939,7 @@ function wsp_execute_fm_move( $input ) {
 function wsp_execute_fm_rename( $input ) {
 	$new = isset( $input['new_name'] ) ? trim( (string) $input['new_name'] ) : '';
 	if ( '' === $new || false !== strpbrk( $new, '/\\' ) ) {
-		return new WP_Error( 'invalid_input', '"new_name" must be a plain file or folder name (no slashes). Use wsp_fm_move to move between folders.' );
+		return new WP_Error( 'invalid_input', __( '"new_name" must be a plain file or folder name (no slashes). Use wsp_fm_move to move between folders.', 'wsp-mcp-ai-agents-connector' ) );
 	}
 	$path = wsp_fm_normalize( isset( $input['path'] ) ? $input['path'] : '' );
 	if ( is_wp_error( $path ) ) {
@@ -966,10 +966,10 @@ function wsp_execute_fm_delete( $input ) {
 		return $r;
 	}
 	if ( ! $r['exists'] ) {
-		return new WP_Error( 'not_found', sprintf( __( 'Not found: %s', 'wsp-mcp-ai-agents-connector' ), $r['rel'] ) );
+		return new WP_Error( 'not_found', sprintf( /* translators: 1: value. */ __( 'Not found: %s', 'wsp-mcp-ai-agents-connector' ), $r['rel'] ) );
 	}
 	if ( $r['is_dir'] && wsp_fm_is_protected_dir( $r['rel'] ) ) {
-		return new WP_Error( 'protected', sprintf( __( '%s is a WordPress structural folder (or the active theme) and cannot be deleted.', 'wsp-mcp-ai-agents-connector' ), $r['rel'] ) );
+		return new WP_Error( 'protected', sprintf( /* translators: 1: value. */ __( '%s is a WordPress structural folder (or the active theme) and cannot be deleted.', 'wsp-mcp-ai-agents-connector' ), $r['rel'] ) );
 	}
 	$scan = wsp_fm_scan_tree( $r['abs'], $r['rel'] );
 	if ( $scan['error'] && 'too_large' !== $scan['error']->get_error_code() ) {
@@ -978,7 +978,7 @@ function wsp_execute_fm_delete( $input ) {
 
 	if ( wsp_fm_bool( $input, 'permanent' ) ) {
 		if ( ! $fs->delete( $r['abs'], true ) ) {
-			return new WP_Error( 'delete_failed', sprintf( __( 'Could not delete %s.', 'wsp-mcp-ai-agents-connector' ), $r['rel'] ) );
+			return new WP_Error( 'delete_failed', sprintf( /* translators: 1: value. */ __( 'Could not delete %s.', 'wsp-mcp-ai-agents-connector' ), $r['rel'] ) );
 		}
 		return array( 'success' => true, 'path' => $r['rel'], 'deleted' => 'permanent' );
 	}
@@ -986,12 +986,12 @@ function wsp_execute_fm_delete( $input ) {
 	$id   = gmdate( 'Ymd-His' ) . '-' . strtolower( wp_generate_password( 6, false ) );
 	$base = wsp_fm_trash_dir();
 	if ( ! wsp_fm_protect_dir( $base ) || ! wp_mkdir_p( $base . '/' . $id ) ) {
-		return new WP_Error( 'write_failed', 'Could not create the trash folder.' );
+		return new WP_Error( 'write_failed', __( 'Could not create the trash folder.', 'wsp-mcp-ai-agents-connector' ) );
 	}
 	$item = $base . '/' . $id . '/' . ( $r['is_dir'] ? 'item' : 'item.trash' );
 	if ( ! wsp_fm_move_path( $r['abs'], $item ) ) {
 		$fs->delete( $base . '/' . $id, true );
-		return new WP_Error( 'delete_failed', sprintf( __( 'Could not move %s to the trash.', 'wsp-mcp-ai-agents-connector' ), $r['rel'] ) );
+		return new WP_Error( 'delete_failed', sprintf( /* translators: 1: value. */ __( 'Could not move %s to the trash.', 'wsp-mcp-ai-agents-connector' ), $r['rel'] ) );
 	}
 	// Neutralize every file inside a trashed folder so nothing in the trash can execute.
 	if ( $r['is_dir'] ) {
@@ -1010,7 +1010,7 @@ function wsp_execute_fm_delete( $input ) {
 		wp_json_encode( array( 'original' => $r['rel'], 'type' => $r['is_dir'] ? 'dir' : 'file', 'deleted_at' => gmdate( 'c' ), 'user' => get_current_user_id() ) ),
 		FS_CHMOD_FILE
 	);
-	return array( 'success' => true, 'path' => $r['rel'], 'deleted' => 'trash', 'trash_id' => $id, 'hint' => sprintf( __( 'Restore with wsp_fm_restore trash_id=%s.', 'wsp-mcp-ai-agents-connector' ), $id ) );
+	return array( 'success' => true, 'path' => $r['rel'], 'deleted' => 'trash', 'trash_id' => $id, 'hint' => sprintf( /* translators: 1: value. */ __( 'Restore with wsp_fm_restore trash_id=%s.', 'wsp-mcp-ai-agents-connector' ), $id ) );
 }
 
 function wsp_execute_fm_restore( $input ) {
@@ -1032,27 +1032,27 @@ function wsp_execute_fm_restore( $input ) {
 		usort( $items, function ( $a, $b ) {
 			return strcmp( $b['trash_id'], $a['trash_id'] );
 		} );
-		return array( 'trash' => array_slice( $items, 0, 200 ), 'total' => count( $items ), 'hint' => 'Pass trash_id to restore an item to its original location.' );
+		return array( 'trash' => array_slice( $items, 0, 200 ), 'total' => count( $items ), 'hint' => __( 'Pass trash_id to restore an item to its original location.', 'wsp-mcp-ai-agents-connector' ) );
 	}
 
 	if ( ! preg_match( '/^\d{8}-\d{6}-[a-z0-9]{6}$/', $id ) || ! is_file( $base . '/' . $id . '/manifest.json' ) ) {
-		return new WP_Error( 'not_found', sprintf( __( 'No trash item %s. Call wsp_fm_restore without trash_id to list the trash.', 'wsp-mcp-ai-agents-connector' ), $id ) );
+		return new WP_Error( 'not_found', sprintf( /* translators: 1: value. */ __( 'No trash item %s. Call wsp_fm_restore without trash_id to list the trash.', 'wsp-mcp-ai-agents-connector' ), $id ) );
 	}
 	$m = json_decode( (string) file_get_contents( $base . '/' . $id . '/manifest.json' ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
 	if ( ! is_array( $m ) || empty( $m['original'] ) ) {
-		return new WP_Error( 'corrupt', sprintf( __( 'Trash item %s has an unreadable manifest.', 'wsp-mcp-ai-agents-connector' ), $id ) );
+		return new WP_Error( 'corrupt', sprintf( /* translators: 1: value. */ __( 'Trash item %s has an unreadable manifest.', 'wsp-mcp-ai-agents-connector' ), $id ) );
 	}
 	$r = wsp_fm_resolve( $m['original'], true );
 	if ( is_wp_error( $r ) ) {
 		return $r;
 	}
 	if ( $r['exists'] ) {
-		return new WP_Error( 'exists', sprintf( __( '%s exists again; move or delete it first, then restore.', 'wsp-mcp-ai-agents-connector' ), $r['rel'] ) );
+		return new WP_Error( 'exists', sprintf( /* translators: 1: value. */ __( '%s exists again; move or delete it first, then restore.', 'wsp-mcp-ai-agents-connector' ), $r['rel'] ) );
 	}
 	$is_dir = 'dir' === $m['type'];
 	$item   = $base . '/' . $id . '/' . ( $is_dir ? 'item' : 'item.trash' );
 	if ( ! file_exists( $item ) ) {
-		return new WP_Error( 'corrupt', sprintf( __( 'Trash item %s is missing its content.', 'wsp-mcp-ai-agents-connector' ), $id ) );
+		return new WP_Error( 'corrupt', sprintf( /* translators: 1: value. */ __( 'Trash item %s is missing its content.', 'wsp-mcp-ai-agents-connector' ), $id ) );
 	}
 	if ( $is_dir ) {
 		$files = array();
@@ -1066,7 +1066,7 @@ function wsp_execute_fm_restore( $input ) {
 		}
 	}
 	if ( ! wsp_fm_move_path( $item, $r['abs'] ) ) {
-		return new WP_Error( 'write_failed', sprintf( __( 'Could not restore %s.', 'wsp-mcp-ai-agents-connector' ), $r['rel'] ) );
+		return new WP_Error( 'write_failed', sprintf( /* translators: 1: value. */ __( 'Could not restore %s.', 'wsp-mcp-ai-agents-connector' ), $r['rel'] ) );
 	}
 	$fs->delete( $base . '/' . $id, true );
 	return array( 'success' => true, 'restored' => $r['rel'], 'type' => $m['type'] );
@@ -1083,19 +1083,19 @@ function wsp_execute_fm_zip( $input ) {
 	}
 	$paths = isset( $input['paths'] ) && is_array( $input['paths'] ) ? array_values( array_filter( $input['paths'], 'is_string' ) ) : array();
 	if ( ! $paths || count( $paths ) > 100 ) {
-		return new WP_Error( 'invalid_input', '"paths" must list 1–100 files or folders to put in the zip.' );
+		return new WP_Error( 'invalid_input', __( '"paths" must list 1–100 files or folders to put in the zip.', 'wsp-mcp-ai-agents-connector' ) );
 	}
 	$dst = wsp_fm_resolve( isset( $input['destination'] ) ? $input['destination'] : '', true );
 	if ( is_wp_error( $dst ) ) {
 		return $dst;
 	}
 	if ( 'zip' !== strtolower( pathinfo( $dst['rel'], PATHINFO_EXTENSION ) ) ) {
-		return new WP_Error( 'invalid_input', '"destination" must end in .zip.' );
+		return new WP_Error( 'invalid_input', __( '"destination" must end in .zip.', 'wsp-mcp-ai-agents-connector' ) );
 	}
 	if ( $dst['exists'] && ( $dst['is_dir'] || ! wsp_fm_bool( $input, 'overwrite' ) ) ) {
 		$message = $dst['is_dir']
-			? sprintf( __( '%s already exists.', 'wsp-mcp-ai-agents-connector' ), $dst['rel'] )
-			: sprintf( __( '%s already exists. Pass overwrite=true to replace it.', 'wsp-mcp-ai-agents-connector' ), $dst['rel'] );
+			? sprintf( /* translators: 1: value. */ __( '%s already exists.', 'wsp-mcp-ai-agents-connector' ), $dst['rel'] )
+			: sprintf( /* translators: 1: value. */ __( '%s already exists. Pass overwrite=true to replace it.', 'wsp-mcp-ai-agents-connector' ), $dst['rel'] );
 		return new WP_Error( 'exists', $message );
 	}
 
@@ -1109,7 +1109,7 @@ function wsp_execute_fm_zip( $input ) {
 			return $r;
 		}
 		if ( ! $r['exists'] ) {
-			return new WP_Error( 'not_found', sprintf( __( 'Not found: %s', 'wsp-mcp-ai-agents-connector' ), $r['rel'] ) );
+			return new WP_Error( 'not_found', sprintf( /* translators: 1: value. */ __( 'Not found: %s', 'wsp-mcp-ai-agents-connector' ), $r['rel'] ) );
 		}
 		$top = basename( $r['rel'] );
 		if ( ! $r['is_dir'] ) {
@@ -1132,10 +1132,10 @@ function wsp_execute_fm_zip( $input ) {
 	}
 	unset( $entries[ basename( $dst['rel'] ) ] );
 	if ( ! $entries ) {
-		return new WP_Error( 'empty', 'Nothing to zip.' );
+		return new WP_Error( 'empty', __( 'Nothing to zip.', 'wsp-mcp-ai-agents-connector' ) );
 	}
 	if ( count( $entries ) > WSP_FM_MAX_ARCHIVE_FILES || $bytes > WSP_FM_MAX_ARCHIVE_BYTES ) {
-		return new WP_Error( 'too_large', sprintf( __( 'Too much to zip (limit %1$s files / %2$s).', 'wsp-mcp-ai-agents-connector' ), WSP_FM_MAX_ARCHIVE_FILES, size_format( WSP_FM_MAX_ARCHIVE_BYTES ) ) );
+		return new WP_Error( 'too_large', sprintf( /* translators: 1: value, 2: value. */ __( 'Too much to zip (limit %1$s files / %2$s).', 'wsp-mcp-ai-agents-connector' ), WSP_FM_MAX_ARCHIVE_FILES, size_format( WSP_FM_MAX_ARCHIVE_BYTES ) ) );
 	}
 
 	$tmp = wp_tempnam( 'wsp-fm-zip' );
@@ -1143,7 +1143,7 @@ function wsp_execute_fm_zip( $input ) {
 		$zip = new ZipArchive();
 		if ( true !== $zip->open( $tmp, ZipArchive::CREATE | ZipArchive::OVERWRITE ) ) {
 			wp_delete_file( $tmp );
-			return new WP_Error( 'zip_failed', 'Could not create the archive.' );
+			return new WP_Error( 'zip_failed', __( 'Could not create the archive.', 'wsp-mcp-ai-agents-connector' ) );
 		}
 		foreach ( $entries as $name => $abs ) {
 			$zip->addFile( $abs, $name );
@@ -1164,12 +1164,12 @@ function wsp_execute_fm_zip( $input ) {
 	}
 	if ( ! $ok ) {
 		wp_delete_file( $tmp );
-		return new WP_Error( 'zip_failed', 'Could not create the archive.' );
+		return new WP_Error( 'zip_failed', __( 'Could not create the archive.', 'wsp-mcp-ai-agents-connector' ) );
 	}
 	$moved = wp_mkdir_p( dirname( $dst['abs'] ) ) && $fs->copy( $tmp, $dst['abs'], true, FS_CHMOD_FILE );
 	wp_delete_file( $tmp );
 	if ( ! $moved ) {
-		return new WP_Error( 'write_failed', sprintf( __( 'Could not write %s.', 'wsp-mcp-ai-agents-connector' ), $dst['rel'] ) );
+		return new WP_Error( 'write_failed', sprintf( /* translators: 1: value. */ __( 'Could not write %s.', 'wsp-mcp-ai-agents-connector' ), $dst['rel'] ) );
 	}
 	return array(
 		'success'       => true,
@@ -1187,7 +1187,7 @@ function wsp_fm_zip_entries( $abs ) {
 	if ( class_exists( 'ZipArchive' ) ) {
 		$zip = new ZipArchive();
 		if ( true !== $zip->open( $abs ) ) {
-			return new WP_Error( 'invalid_zip', 'Not a readable zip archive.' );
+			return new WP_Error( 'invalid_zip', __( 'Not a readable zip archive.', 'wsp-mcp-ai-agents-connector' ) );
 		}
 		for ( $i = 0; $i < $zip->numFiles; $i++ ) {
 			$st = $zip->statIndex( $i );
@@ -1207,7 +1207,7 @@ function wsp_fm_zip_entries( $abs ) {
 	$archive = new PclZip( $abs );
 	$list    = $archive->listContent();
 	if ( ! is_array( $list ) ) {
-		return new WP_Error( 'invalid_zip', 'Not a readable zip archive.' );
+		return new WP_Error( 'invalid_zip', __( 'Not a readable zip archive.', 'wsp-mcp-ai-agents-connector' ) );
 	}
 	foreach ( $list as $e ) {
 		$out[] = array( 'name' => $e['filename'], 'size' => (int) $e['size'], 'is_dir' => ! empty( $e['folder'] ), 'is_link' => false, 'index' => (int) $e['index'] );
@@ -1241,14 +1241,14 @@ function wsp_execute_fm_unzip( $input ) {
 		return $src;
 	}
 	if ( ! $src['exists'] || $src['is_dir'] ) {
-		return new WP_Error( 'not_found', sprintf( __( 'Zip file not found: %s', 'wsp-mcp-ai-agents-connector' ), $src['rel'] ) );
+		return new WP_Error( 'not_found', sprintf( /* translators: 1: value. */ __( 'Zip file not found: %s', 'wsp-mcp-ai-agents-connector' ), $src['rel'] ) );
 	}
 	$dst = wsp_fm_resolve( isset( $input['destination'] ) ? $input['destination'] : '', true );
 	if ( is_wp_error( $dst ) ) {
 		return $dst;
 	}
 	if ( $dst['exists'] && ! $dst['is_dir'] ) {
-		return new WP_Error( 'invalid_destination', sprintf( __( '%s is a file; "destination" must be a folder.', 'wsp-mcp-ai-agents-connector' ), $dst['rel'] ) );
+		return new WP_Error( 'invalid_destination', sprintf( /* translators: 1: value. */ __( '%s is a file; "destination" must be a folder.', 'wsp-mcp-ai-agents-connector' ), $dst['rel'] ) );
 	}
 	$entries = wsp_fm_zip_entries( $src['abs'] );
 	if ( is_wp_error( $entries ) ) {
@@ -1267,11 +1267,11 @@ function wsp_execute_fm_unzip( $input ) {
 			continue;
 		}
 		if ( $e['is_link'] ) {
-			return new WP_Error( 'unsafe_zip', sprintf( __( 'The archive contains a symbolic link (%s). Nothing was extracted.', 'wsp-mcp-ai-agents-connector' ), $name ) );
+			return new WP_Error( 'unsafe_zip', sprintf( /* translators: 1: value. */ __( 'The archive contains a symbolic link (%s). Nothing was extracted.', 'wsp-mcp-ai-agents-connector' ), $name ) );
 		}
 		$segments = explode( '/', trim( $name, '/' ) );
 		if ( '/' === $name[0] || preg_match( '#^[a-z]:#i', $name ) || in_array( '..', $segments, true ) ) {
-			return new WP_Error( 'unsafe_zip', sprintf( __( 'The archive contains an unsafe path (%s). Nothing was extracted.', 'wsp-mcp-ai-agents-connector' ), $name ) );
+			return new WP_Error( 'unsafe_zip', sprintf( /* translators: 1: value. */ __( 'The archive contains an unsafe path (%s). Nothing was extracted.', 'wsp-mcp-ai-agents-connector' ), $name ) );
 		}
 		if ( 0 === strpos( $name, '__MACOSX/' ) || preg_grep( '/^\./', $segments ) ) {
 			$skipped[] = $name;
@@ -1279,7 +1279,7 @@ function wsp_execute_fm_unzip( $input ) {
 		}
 		$target = wsp_fm_resolve( $dst['rel'] . '/' . trim( $name, '/' ), true );
 		if ( is_wp_error( $target ) ) {
-			return new WP_Error( $target->get_error_code(), $name . ': ' . $target->get_error_message() . ' Nothing was extracted.' );
+			return new WP_Error( $target->get_error_code(), sprintf( /* translators: 1: name, 2: target get error message. */ __( '%1$s: %2$s Nothing was extracted.', 'wsp-mcp-ai-agents-connector' ), $name, $target->get_error_message() ) );
 		}
 		if ( $e['is_dir'] ) {
 			$plan[] = array( 'dir' => true, 'target' => $target );
@@ -1295,10 +1295,10 @@ function wsp_execute_fm_unzip( $input ) {
 		return ! $p['dir'];
 	} ) );
 	if ( $file_count > WSP_FM_MAX_ARCHIVE_FILES || $bytes > WSP_FM_MAX_ARCHIVE_BYTES ) {
-		return new WP_Error( 'too_large', sprintf( __( 'Archive is too large to extract (limit %1$s files / %2$s uncompressed). Nothing was extracted.', 'wsp-mcp-ai-agents-connector' ), WSP_FM_MAX_ARCHIVE_FILES, size_format( WSP_FM_MAX_ARCHIVE_BYTES ) ) );
+		return new WP_Error( 'too_large', sprintf( /* translators: 1: value, 2: value. */ __( 'Archive is too large to extract (limit %1$s files / %2$s uncompressed). Nothing was extracted.', 'wsp-mcp-ai-agents-connector' ), WSP_FM_MAX_ARCHIVE_FILES, size_format( WSP_FM_MAX_ARCHIVE_BYTES ) ) );
 	}
 	if ( $conflicts ) {
-		return new WP_Error( 'exists', sprintf( __( 'These files already exist: %s%s. Pass overwrite=true to replace them (backups are kept). Nothing was extracted.', 'wsp-mcp-ai-agents-connector' ), implode( ', ', array_slice( $conflicts, 0, 20 ) ), count( $conflicts ) > 20 ? ' …' : '' ) );
+		return new WP_Error( 'exists', sprintf( /* translators: 1: file names, 2: suffix when more files are omitted. */ __( 'These files already exist: %1$s%2$s. Pass overwrite=true to replace them (backups are kept). Nothing was extracted.', 'wsp-mcp-ai-agents-connector' ), implode( ', ', array_slice( $conflicts, 0, 20 ) ), count( $conflicts ) > 20 ? ' …' : '' ) );
 	}
 
 	$written = 0;
@@ -1310,14 +1310,14 @@ function wsp_execute_fm_unzip( $input ) {
 		}
 		$bytes_e = wsp_fm_zip_read( $src['abs'], $p['index'] );
 		if ( false === $bytes_e ) {
-			return new WP_Error( 'unzip_failed', sprintf( __( 'Could not read %1$s from the archive after extracting %2$s files.', 'wsp-mcp-ai-agents-connector' ), $p['target']['rel'], $written ) );
+			return new WP_Error( 'unzip_failed', sprintf( /* translators: 1: value, 2: value. */ __( 'Could not read %1$s from the archive after extracting %2$s files.', 'wsp-mcp-ai-agents-connector' ), $p['target']['rel'], $written ) );
 		}
 		if ( $p['target']['exists'] && wsp_fm_backup( $p['target']['abs'] ) ) {
 			++$backups;
 		}
 		$put = wsp_fm_put( $p['target']['abs'], $bytes_e );
 		if ( is_wp_error( $put ) ) {
-			return new WP_Error( 'unzip_failed', $put->get_error_message() . ' (after extracting ' . $written . ' files).' );
+			return new WP_Error( 'unzip_failed', sprintf( /* translators: 1: put get error message, 2: written. */ __( '%1$s (after extracting %2$s files).', 'wsp-mcp-ai-agents-connector' ), $put->get_error_message(), $written ) );
 		}
 		++$written;
 	}
