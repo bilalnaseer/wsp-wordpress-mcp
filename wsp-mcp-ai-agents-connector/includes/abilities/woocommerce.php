@@ -208,7 +208,7 @@ function wsp_woo_validate_product_status( $value ) {
     $allowed = array( 'publish', 'draft', 'pending', 'private' );
     $status  = is_string( $value ) ? strtolower( trim( $value ) ) : '';
     if ( ! in_array( $status, $allowed, true ) ) {
-        return new WP_Error( 'invalid_status', 'Invalid status. Allowed values: ' . implode( ', ', $allowed ) . '.' );
+        return new WP_Error( 'invalid_status', sprintf( __( 'Invalid status. Allowed values: %s.', 'wsp-mcp-ai-agents-connector' ), implode( ', ', $allowed ) ) );
     }
     return $status;
 }
@@ -303,7 +303,7 @@ function wsp_execute_woo_create_product( $input ) {
         // WC_Product has no brand setter; brands are plain terms on the product post.
         $set = wp_set_object_terms( $product_id, $brand_ids, 'product_brand' );
         if ( is_wp_error( $set ) ) {
-            return array( 'success' => false, 'error' => 'Product ' . $product_id . ' was created but the brand could not be set: ' . $set->get_error_message(), 'id' => $product_id );
+            return array( 'success' => false, 'error' => sprintf( __( 'Product %1$s was created but the brand could not be set: %2$s', 'wsp-mcp-ai-agents-connector' ), $product_id, $set->get_error_message() ), 'id' => $product_id );
         }
     }
 
@@ -531,7 +531,7 @@ function wsp_execute_woo_update_product( $input ) {
     if ( null !== $brand_ids ) {
         $set = wp_set_object_terms( $id, $brand_ids, 'product_brand' );
         if ( is_wp_error( $set ) ) {
-            return array( 'success' => false, 'error' => 'Could not set brands: ' . $set->get_error_message(), 'updated' => $updated );
+            return array( 'success' => false, 'error' => sprintf( __( 'Could not set brands: %s', 'wsp-mcp-ai-agents-connector' ), $set->get_error_message() ), 'updated' => $updated );
         }
         $updated['brands'] = wsp_woo_product_brands( $id );
     }
@@ -762,7 +762,7 @@ function wsp_execute_woo_moderate_review( $input ) {
         return array( 'success' => false, 'error' => $result->get_error_message() );
     }
 
-    return array( 'success' => true, 'message' => 'Review status updated to: ' . $status );
+    return array( 'success' => true, 'message' => sprintf( __( 'Review status updated to: %s', 'wsp-mcp-ai-agents-connector' ), $status ) );
 }
 
 function wsp_execute_woo_list_orders( $input ) {
@@ -789,7 +789,7 @@ function wsp_execute_woo_update_order_status( $input ) {
     // Fixed: Added validation for order status
     $allowed = array( 'pending', 'processing', 'on-hold', 'completed', 'cancelled', 'refunded', 'failed' );
     if ( ! in_array( str_replace('wc-', '', $status), $allowed, true ) ) {
-        return array( 'success' => false, 'error' => 'Invalid status. Allowed values: ' . implode(', ', $allowed) );
+        return array( 'success' => false, 'error' => sprintf( __( 'Invalid status. Allowed values: %s', 'wsp-mcp-ai-agents-connector' ), implode( ', ', $allowed ) ) );
     }
 
     $o = wc_get_order( $id );

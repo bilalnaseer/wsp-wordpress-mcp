@@ -63,7 +63,7 @@ function wsp_execute_activate_plugin( $input ) {
     if ( ! function_exists( 'get_plugins' ) ) {
         require_once ABSPATH . 'wp-admin/includes/plugin.php';
     }
-    if ( ! isset( get_plugins()[ $file ] ) ) return array( 'success' => false, 'error' => 'Plugin not found: ' . $file );
+    if ( ! isset( get_plugins()[ $file ] ) ) return array( 'success' => false, 'error' => sprintf( __( 'Plugin not found: %s', 'wsp-mcp-ai-agents-connector' ), $file ) );
     $result = activate_plugin( $file );
     if ( is_wp_error( $result ) ) return array( 'success' => false, 'error' => $result->get_error_message() );
     return array( 'success' => true, 'file' => $file );

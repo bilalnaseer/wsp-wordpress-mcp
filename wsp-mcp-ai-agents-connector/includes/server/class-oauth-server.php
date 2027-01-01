@@ -656,6 +656,7 @@ class WSP_MCP_OAuth_Server {
 	}
 
 	private static function render_error_page( $message ) {
+		$message = __( $message, 'wsp-mcp-ai-agents-connector' );
 		nocache_headers();
 		self::send_frame_protection_headers();
 		status_header( 400 );
@@ -672,8 +673,9 @@ class WSP_MCP_OAuth_Server {
 	 * block a redirect back to the client's own (different-host) callback.
 	 */
 	private static function redirect_with_error( $redirect_uri, $state, $error, $description = '' ) {
+		$description = __( $description, 'wsp-mcp-ai-agents-connector' );
 		if ( '' === $redirect_uri ) {
-			self::render_error_page( $description ? $description : $error );
+			self::render_error_page( $description ? $description : __( 'The authorization request could not be completed.', 'wsp-mcp-ai-agents-connector' ) );
 		}
 		$args = array( 'error' => $error, 'state' => $state );
 		if ( $description ) {
@@ -838,6 +840,9 @@ class WSP_MCP_OAuth_Server {
 	/* ---------- Response helper ---------- */
 
 	private static function send_json( array $data, $status = 200 ) {
+		if ( isset( $data['error_description'] ) && is_string( $data['error_description'] ) ) {
+			$data['error_description'] = __( $data['error_description'], 'wsp-mcp-ai-agents-connector' );
+		}
 		// Discards any stray output another active plugin/theme printed
 		// earlier on this request (see includes/response-guard.php) so it
 		// can never precede the JSON body below, and so the header() calls

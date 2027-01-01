@@ -65,7 +65,7 @@ function wsp_yoast_validate_post( $post_id ) {
 
 function wsp_yoast_validate_term( $term_id, $taxonomy ) {
     if ( ! taxonomy_exists( $taxonomy ) ) {
-        return new WP_Error( 'invalid_taxonomy', 'Taxonomy "' . $taxonomy . '" does not exist.' );
+        return new WP_Error( 'invalid_taxonomy', sprintf( __( 'Taxonomy "%s" does not exist.', 'wsp-mcp-ai-agents-connector' ), $taxonomy ) );
     }
 
     $term = get_term( $term_id, $taxonomy );

@@ -171,7 +171,7 @@ function wsp_execute_assign_menu_location( $input ) {
 	if ( empty( $input['location'] ) ) return array( 'success' => false, 'error' => 'location is required.' );
 	$location   = sanitize_key( $input['location'] );
 	$registered = get_registered_nav_menus();
-	if ( ! isset( $registered[ $location ] ) ) return array( 'success' => false, 'error' => 'Unknown theme location: ' . $location );
+	if ( ! isset( $registered[ $location ] ) ) return array( 'success' => false, 'error' => sprintf( __( 'Unknown theme location: %s', 'wsp-mcp-ai-agents-connector' ), $location ) );
 
 	$menu_id = isset( $input['menu'] ) ? intval( $input['menu'] ) : 0;
 	if ( $menu_id && ! wp_get_nav_menu_object( $menu_id ) ) return array( 'success' => false, 'error' => 'Menu not found.' );

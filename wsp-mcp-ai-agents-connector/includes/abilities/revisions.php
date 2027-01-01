@@ -25,7 +25,7 @@ function wsp_revisions_resolve_parent( $post_id ) {
 		return $post;
 	}
 	if ( ! post_type_supports( $post->post_type, 'revisions' ) ) {
-		return new WP_Error( 'revisions_unsupported', "Post type '" . esc_html( $post->post_type ) . "' does not support revisions." );
+		return new WP_Error( 'revisions_unsupported', sprintf( __( "Post type '%s' does not support revisions.", 'wsp-mcp-ai-agents-connector' ), esc_html( $post->post_type ) ) );
 	}
 	return $post;
 }
@@ -40,7 +40,7 @@ function wsp_revisions_resolve_revision( $revision_id ) {
 	$revision_id = intval( $revision_id );
 	$revision    = $revision_id ? wp_get_post_revision( $revision_id ) : null;
 	if ( ! $revision ) {
-		return new WP_Error( 'not_found', 'Revision ' . esc_html( $revision_id ) . ' was not found.' );
+		return new WP_Error( 'not_found', sprintf( __( 'Revision %s was not found.', 'wsp-mcp-ai-agents-connector' ), esc_html( $revision_id ) ) );
 	}
 	$parent = wsp_revisions_resolve_parent( $revision->post_parent );
 	if ( is_wp_error( $parent ) ) {
@@ -147,7 +147,7 @@ function wsp_execute_restore_revision( $input ) {
 	// a restore can itself be undone by restoring that newer revision.
 	$result = wp_restore_post_revision( $revision->ID );
 	if ( ! $result ) {
-		return new WP_Error( 'restore_failed', 'WordPress could not restore revision ' . esc_html( $revision->ID ) . '.' );
+		return new WP_Error( 'restore_failed', sprintf( __( 'WordPress could not restore revision %s.', 'wsp-mcp-ai-agents-connector' ), esc_html( $revision->ID ) ) );
 	}
 	if ( is_wp_error( $result ) ) {
 		return $result;

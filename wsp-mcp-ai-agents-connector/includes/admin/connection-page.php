@@ -16,8 +16,8 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 function wsp_mcp_add_connection_menu() {
 	$page_hook = add_submenu_page(
 		'wsp-mcp-abilities',
-		'Connection',
-		'Connection',
+		__( 'Connection', 'wsp-mcp-ai-agents-connector' ),
+		__( 'Connection', 'wsp-mcp-ai-agents-connector' ),
 		'manage_options',
 		'wsp-mcp-connection',
 		'wsp_mcp_connection_page'
@@ -125,10 +125,10 @@ function wsp_mcp_enqueue_connection_assets() {
 					btn.addEventListener("click", function() {
 						copyText(code.innerText).then(function() {
 							var orig = btn.innerHTML;
-							btn.innerHTML = \'<span class="dashicons dashicons-yes-alt" style="font-size:16px;width:16px;height:16px;"></span> Copied!\';
+							btn.innerHTML = \'<span class="dashicons dashicons-yes-alt" style="font-size:16px;width:16px;height:16px;"></span> ' . esc_js( __( 'Copied!', 'wsp-mcp-ai-agents-connector' ) ) . '\';
 							btn.style.color = "#00a32a";
 							setTimeout(function(){ btn.innerHTML = orig; btn.style.color = ""; }, 2500);
-						}).catch(function(){ alert("Failed to copy. Please select and copy manually."); });
+						}).catch(function(){ alert(' . wp_json_encode( __( 'Failed to copy. Please select and copy manually.', 'wsp-mcp-ai-agents-connector' ) ) . '); });
 					});
 				}
 				makeCopyBtn("wsp-copy-ccurl",       "wsp-code-ccurl");
@@ -166,7 +166,7 @@ function wsp_mcp_enqueue_connection_assets() {
 					btn.addEventListener("click", function() {
 						downloadFile(filename, code.innerText);
 						var orig = btn.innerHTML;
-						btn.innerHTML = \'<span class="dashicons dashicons-yes-alt" style="font-size:16px;width:16px;height:16px;"></span> Downloaded!\';
+						btn.innerHTML = \'<span class="dashicons dashicons-yes-alt" style="font-size:16px;width:16px;height:16px;"></span> ' . esc_js( __( 'Downloaded!', 'wsp-mcp-ai-agents-connector' ) ) . '\';
 						btn.style.color = "#00a32a";
 						setTimeout(function(){ btn.innerHTML = orig; btn.style.color = ""; }, 2500);
 					});
@@ -405,7 +405,7 @@ function wsp_mcp_connection_page() {
 			<button type="button" class="wsp-tab-btn wsp-tab-active" data-tab="claudeweb"><?php esc_html_e( 'Claude Connectors', 'wsp-mcp-ai-agents-connector' ); ?> <span class="wsp-badge" style="background:#0073aa;color:#fff;"><?php esc_html_e( 'No config file', 'wsp-mcp-ai-agents-connector' ); ?></span></button>
 			<button type="button" class="wsp-tab-btn" data-tab="chatgpt">ChatGPT <span class="wsp-badge" style="background:#0073aa;color:#fff;"><?php esc_html_e( 'OAuth', 'wsp-mcp-ai-agents-connector' ); ?></span></button>
 			<button type="button" class="wsp-tab-btn" data-tab="muse">Muse <span class="wsp-badge"><?php esc_html_e( 'No config file', 'wsp-mcp-ai-agents-connector' ); ?></span></button>
-			<button type="button" class="wsp-tab-btn" data-tab="claude">Claude Desktop (config file)</button>
+			<button type="button" class="wsp-tab-btn" data-tab="claude"><?php esc_html_e( 'Claude Desktop (config file)', 'wsp-mcp-ai-agents-connector' ); ?></button>
 			<button type="button" class="wsp-tab-btn" data-tab="cursor">Cursor</button>
 			<button type="button" class="wsp-tab-btn" data-tab="codex">Codex</button>
 			<button type="button" class="wsp-tab-btn" data-tab="antigravity">Antigravity</button>

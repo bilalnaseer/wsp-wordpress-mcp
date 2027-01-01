@@ -75,7 +75,7 @@ function wsp_execute_get_post_meta( $input ) {
 
 	if ( '' !== $key ) {
 		if ( is_protected_meta( $key, 'post' ) ) {
-			return new WP_Error( 'protected_meta', "'" . esc_html( $key ) . "' is protected meta and cannot be read." );
+			return new WP_Error( 'protected_meta', sprintf( __( "'%s' is protected meta and cannot be read.", 'wsp-mcp-ai-agents-connector' ), esc_html( $key ) ) );
 		}
 		$exists = metadata_exists( 'post', $post->ID, $key );
 		$single = ! isset( $input['single'] ) || (bool) $input['single'];
@@ -120,7 +120,7 @@ function wsp_execute_update_post_meta( $input ) {
 		return new WP_Error( 'missing_param', 'value is required (use wsp_delete_post_meta to remove a key).' );
 	}
 	if ( ! current_user_can( 'edit_post_meta', $post->ID, $key ) ) {
-		return new WP_Error( 'forbidden', "You cannot edit meta key '" . esc_html( $key ) . "' on object " . esc_html( $post->ID ) . '. Protected keys (leading underscore) are not editable.' );
+		return new WP_Error( 'forbidden', sprintf( __( "You cannot edit meta key '%1$s' on object %2$s. Protected keys (leading underscore) are not editable.", 'wsp-mcp-ai-agents-connector' ), esc_html( $key ), esc_html( $post->ID ) ) );
 	}
 
 	$value = wsp_post_meta_sanitize_value( $input['value'] );
@@ -138,7 +138,7 @@ function wsp_execute_update_post_meta( $input ) {
 		if ( metadata_exists( 'post', $post->ID, $key ) && get_post_meta( $post->ID, $key, true ) === $value ) {
 			return array( 'success' => true, 'changed' => false, 'post_id' => (int) $post->ID, 'key' => $key, 'value' => $value );
 		}
-		return new WP_Error( 'update_failed', "Could not update meta key '" . esc_html( $key ) . "'." );
+		return new WP_Error( 'update_failed', sprintf( __( "Could not update meta key '%s'.", 'wsp-mcp-ai-agents-connector' ), esc_html( $key ) ) );
 	}
 	return array(
 		'success'        => true,
@@ -158,10 +158,10 @@ function wsp_execute_delete_post_meta( $input ) {
 	}
 	list( $post, $key ) = $resolved;
 	if ( ! current_user_can( 'delete_post_meta', $post->ID, $key ) ) {
-		return new WP_Error( 'forbidden', "You cannot delete meta key '" . esc_html( $key ) . "' on object " . esc_html( $post->ID ) . '. Protected keys (leading underscore) are not deletable.' );
+		return new WP_Error( 'forbidden', sprintf( __( "You cannot delete meta key '%1$s' on object %2$s. Protected keys (leading underscore) are not deletable.", 'wsp-mcp-ai-agents-connector' ), esc_html( $key ), esc_html( $post->ID ) ) );
 	}
 	if ( ! metadata_exists( 'post', $post->ID, $key ) ) {
-		return new WP_Error( 'not_found', "Meta key '" . esc_html( $key ) . "' does not exist on object " . esc_html( $post->ID ) . '.' );
+		return new WP_Error( 'not_found', sprintf( __( "Meta key '%1$s' does not exist on object %2$s.", 'wsp-mcp-ai-agents-connector' ), esc_html( $key ), esc_html( $post->ID ) ) );
 	}
 
 	$previous = get_post_meta( $post->ID, $key, true );
@@ -170,7 +170,7 @@ function wsp_execute_delete_post_meta( $input ) {
 		? delete_post_meta( $post->ID, $key, wp_slash( $input['value'] ) )
 		: delete_post_meta( $post->ID, $key );
 	if ( ! $ok ) {
-		return new WP_Error( 'delete_failed', "Nothing was deleted for meta key '" . esc_html( $key ) . "' (no row matched the given value)." );
+		return new WP_Error( 'delete_failed', sprintf( __( "Nothing was deleted for meta key '%s' (no row matched the given value).", 'wsp-mcp-ai-agents-connector' ), esc_html( $key ) ) );
 	}
 	return array( 'success' => true, 'post_id' => (int) $post->ID, 'key' => $key, 'previous_value' => $previous );
 }

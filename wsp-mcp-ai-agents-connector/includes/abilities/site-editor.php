@@ -185,7 +185,7 @@ function wsp_site_editor_resolve_area( $input, $default_area ) {
 	if ( ! isset( $input['area'] ) || '' === $input['area'] ) return $default_area;
 	$area = sanitize_key( $input['area'] );
 	if ( ! in_array( $area, wsp_site_editor_template_part_areas(), true ) ) {
-		return new WP_Error( 'invalid_area', 'area must be one of: ' . implode( ', ', wsp_site_editor_template_part_areas() ) . '.' );
+		return new WP_Error( 'invalid_area', sprintf( __( 'area must be one of: %s.', 'wsp-mcp-ai-agents-connector' ), implode( ', ', wsp_site_editor_template_part_areas() ) ) );
 	}
 	return $area;
 }
@@ -277,7 +277,7 @@ function wsp_execute_update_global_styles( $input ) {
 		foreach ( wsp_site_editor_style_variations() as $v ) {
 			if ( $v['slug'] === $slug ) { $applied = $v; break; }
 		}
-		if ( ! $applied ) return new WP_Error( 'not_found', "Style variation '{$slug}' not found. Call wsp_get_global_styles with include_variations=true to list them." );
+		if ( ! $applied ) return new WP_Error( 'not_found', sprintf( __( "Style variation '%s' not found. Call wsp_get_global_styles with include_variations=true to list them.", 'wsp-mcp-ai-agents-connector' ), $slug ) );
 		if ( 'full' === $applied['scope'] ) {
 			$settings = $applied['settings'];
 			$styles   = $applied['styles'];
@@ -400,7 +400,7 @@ function wsp_execute_create_template( $input ) {
 	$id    = $theme . '//' . $slug;
 	if ( '' === $slug ) return new WP_Error( 'invalid_slug', 'slug is empty after sanitization.' );
 	if ( get_block_template( $id, $post_type ) ) {
-		return new WP_Error( 'exists', "'{$id}' already exists. Use wsp_update_template to modify it." );
+		return new WP_Error( 'exists', sprintf( __( "'%s' already exists. Use wsp_update_template to modify it.", 'wsp-mcp-ai-agents-connector' ), $id ) );
 	}
 
 	$area = 'wp_template_part' === $post_type ? wsp_site_editor_resolve_area( $input, 'uncategorized' ) : '';

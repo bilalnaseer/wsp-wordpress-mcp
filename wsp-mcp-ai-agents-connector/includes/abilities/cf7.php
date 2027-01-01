@@ -392,25 +392,25 @@ function wsp_execute_cf7_validate_form( $input ) {
     if ( empty( $mail ) || ! is_array( $mail ) ) {
         $errors[] = array(
             'code'    => 'no_mail_settings',
-            'message' => 'Mail settings are missing or empty.',
+            'message' => __( 'Mail settings are missing or empty.', 'wsp-mcp-ai-agents-connector' ),
         );
     } else {
         if ( empty( $mail['recipient'] ) ) {
             $errors[] = array(
                 'code'    => 'mail_empty_recipient',
-                'message' => 'Mail recipient email is empty.',
+                'message' => __( 'Mail recipient email is empty.', 'wsp-mcp-ai-agents-connector' ),
             );
         }
         if ( empty( $mail['subject'] ) ) {
             $errors[] = array(
                 'code'    => 'mail_empty_subject',
-                'message' => 'Mail subject is empty.',
+                'message' => __( 'Mail subject is empty.', 'wsp-mcp-ai-agents-connector' ),
             );
         }
         if ( empty( $mail['sender'] ) ) {
             $errors[] = array(
                 'code'    => 'mail_empty_sender',
-                'message' => 'Mail sender is empty.',
+                'message' => __( 'Mail sender is empty.', 'wsp-mcp-ai-agents-connector' ),
             );
         }
     }
@@ -419,7 +419,7 @@ function wsp_execute_cf7_validate_form( $input ) {
     if ( empty( trim( $form_markup ) ) ) {
         $errors[] = array(
             'code'    => 'empty_form_template',
-            'message' => 'Form template is empty — no form tags defined.',
+            'message' => __( 'Form template is empty — no form tags defined.', 'wsp-mcp-ai-agents-connector' ),
         );
     } else {
         $form_tags = $form->scan_form_tags();
@@ -432,7 +432,7 @@ function wsp_execute_cf7_validate_form( $input ) {
         if ( empty( $required_tags ) ) {
             $errors[] = array(
                 'code'    => 'no_required_fields',
-                'message' => 'No required fields found in the form. Consider marking at least one field as required.',
+                'message' => __( 'No required fields found in the form. Consider marking at least one field as required.', 'wsp-mcp-ai-agents-connector' ),
             );
         }
     }
@@ -442,7 +442,7 @@ function wsp_execute_cf7_validate_form( $input ) {
         if ( empty( $mail_2['recipient'] ) ) {
             $errors[] = array(
                 'code'    => 'mail2_empty_recipient',
-                'message' => 'Mail (2) auto-reply recipient is empty.',
+                'message' => __( 'Mail (2) auto-reply recipient is empty.', 'wsp-mcp-ai-agents-connector' ),
             );
         }
     }
@@ -453,20 +453,32 @@ function wsp_execute_cf7_validate_form( $input ) {
 
         $validator_errors = array();
         if ( isset( $validator->error ) && is_array( $validator->error ) && ! empty( $validator->error ) ) {
-            $validator_errors = $validator->error;
+            foreach ( $validator->error as $code => $message ) {
+                if ( is_string( $message ) && '' !== $message ) {
+                    $validator_errors[] = array(
+                        'code'    => sanitize_text_field( $code ),
+                        'message' => sanitize_text_field( $message ),
+                    );
+                }
+            }
         } elseif ( method_exists( $validator, 'collect_error_messages' ) ) {
             $collected = $validator->collect_error_messages();
             if ( is_array( $collected ) ) {
-                $validator_errors = $collected;
+                foreach ( $collected as $section => $messages ) {
+                    foreach ( (array) $messages as $entry ) {
+                        $message = is_array( $entry ) && isset( $entry['message'] ) ? $entry['message'] : $entry;
+                        if ( is_string( $message ) && '' !== $message ) {
+                            $validator_errors[] = array(
+                                'code'    => sanitize_text_field( $section ),
+                                'message' => sanitize_text_field( $message ),
+                            );
+                        }
+                    }
+                }
             }
         }
 
-        foreach ( $validator_errors as $code => $message ) {
-            $errors[] = array(
-                'code'    => sanitize_text_field( $code ),
-                'message' => sanitize_text_field( $message ),
-            );
-        }
+        $errors = array_merge( $errors, $validator_errors );
     }
 
     return array(
@@ -549,21 +561,25 @@ function wsp_execute_cf7_moderate_entry( $input ) {
     switch ( $action ) {
         case 'spam':
             $entry->spam();
+            $message = __( 'Entry marked as spam.', 'wsp-mcp-ai-agents-connector' );
             break;
         case 'unspam':
             $entry->unspam();
+            $message = __( 'Entry removed from spam.', 'wsp-mcp-ai-agents-connector' );
             break;
         case 'trash':
             wp_trash_post( $entry_id );
+            $message = __( 'Entry moved to the trash.', 'wsp-mcp-ai-agents-connector' );
             break;
         case 'untrash':
             wp_untrash_post( $entry_id );
+            $message = __( 'Entry restored from the trash.', 'wsp-mcp-ai-agents-connector' );
             break;
     }
 
     return array(
         'success' => true,
-        'message' => 'Entry ' . $action . ' successfully.',
+        'message' => $message,
         'id'      => $entry_id,
         'action'  => $action,
     );

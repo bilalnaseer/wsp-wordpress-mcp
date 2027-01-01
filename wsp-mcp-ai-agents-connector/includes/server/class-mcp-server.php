@@ -63,7 +63,7 @@ class WSP_MCP_Server {
 	 * }
 	 */
 	public static function register_tool( $name, array $spec ) {
-		self::$tools[ $name ] = wp_parse_args( $spec, array(
+		$spec = wp_parse_args( $spec, array(
 			'description' => '',
 			'inputSchema' => array( 'type' => 'object', 'properties' => new stdClass() ),
 			'callback'    => null,
@@ -71,6 +71,59 @@ class WSP_MCP_Server {
 			'enable_key'  => '',
 			'active_callback' => null,
 		) );
+		self::$tools[ $name ] = $spec;
+	}
+
+	/**
+	 * Localize human-readable JSON Schema descriptions without changing API keys or enum values.
+	 *
+	 * @param mixed $schema Schema value.
+	 * @return mixed
+	 */
+	private static function localize_schema_descriptions( $schema ) {
+		if ( ! is_array( $schema ) ) {
+			return $schema;
+		}
+
+		foreach ( $schema as $key => $value ) {
+			if ( 'description' === $key && is_string( $value ) ) {
+				$schema[ $key ] = __( $value, 'wsp-mcp-ai-agents-connector' );
+			} elseif ( is_array( $value ) ) {
+				$schema[ $key ] = self::localize_schema_descriptions( $value );
+			}
+		}
+
+		return $schema;
+	}
+
+	/**
+	 * Localize tool result messages while leaving returned site content untouched.
+	 *
+	 * @param array $result Tool result.
+	 * @return array
+	 */
+	private static function localize_tool_result_messages( $result ) {
+		$message_keys = array( 'message', 'error', 'warning', 'notice', 'hint', 'reason' );
+		foreach ( $result as $key => $value ) {
+			if ( is_array( $value ) ) {
+				$result[ $key ] = self::localize_tool_result_messages( $value );
+			} elseif ( in_array( $key, $message_keys, true ) && is_string( $value ) ) {
+				$result[ $key ] = self::localize_message( $value );
+			}
+		}
+		return $result;
+	}
+
+	/**
+	 * Localize a complete, fixed message from the tool's gettext catalog.
+	 *
+	 * Dynamic messages are translated at their call sites with format strings.
+	 *
+	 * @param string $message Tool message.
+	 * @return string
+	 */
+	private static function localize_message( $message ) {
+		return __( $message, 'wsp-mcp-ai-agents-connector' );
 	}
 
 	/** Register the MCP REST endpoint. Auth is enforced inside the handler. */
@@ -171,13 +224,13 @@ class WSP_MCP_Server {
 			case 'resources/read':
 				$content = wsp_mcp_context_read_resource( isset( $params['uri'] ) && is_string( $params['uri'] ) ? $params['uri'] : '' );
 				if ( null === $content ) {
-					return self::rpc_error( $id, -32002, 'Resource not found.', 200 );
+					return self::rpc_error( $id, -32002, __( 'Resource not found.', 'wsp-mcp-ai-agents-connector' ), 200 );
 				}
 				return self::rpc_result( $id, array( 'contents' => array( $content ) ) );
 			case 'prompts/list':
 				return self::rpc_result( $id, array( 'prompts' => array() ) );
 			default:
-				return self::rpc_error( $id, -32601, 'Method not found: ' . $rpc_method, 200 );
+				return self::rpc_error( $id, -32601, sprintf( __( 'Method not found: %s', 'wsp-mcp-ai-agents-connector' ), $rpc_method ), 200 );
 		}
 	}
 
@@ -218,10 +271,11 @@ class WSP_MCP_Server {
 	private static function do_tools_list( $id ) {
 		$tools = array();
 		foreach ( self::enabled_tools() as $name => $spec ) {
+			$description = isset( $spec['description'] ) ? __( (string) $spec['description'], 'wsp-mcp-ai-agents-connector' ) : '';
 			$tools[] = array(
 				'name'        => $name,
-				'description' => $spec['description'],
-				'inputSchema' => $spec['inputSchema'],
+				'description' => $description,
+				'inputSchema' => self::localize_schema_descriptions( $spec['inputSchema'] ),
 			);
 		}
 		return self::rpc_result( $id, array( 'tools' => $tools ) );
@@ -235,29 +289,32 @@ class WSP_MCP_Server {
 
 		$enabled = self::enabled_tools();
 		if ( ! isset( $enabled[ $name ] ) ) {
-			WSP_MCP_Audit_Log::log( $name, WSP_MCP_Audit_Log::STATUS_ERROR, 'Unknown or disabled tool.', self::elapsed_ms( $start ), '' );
-			return self::rpc_error( $id, -32602, 'Unknown or disabled tool: ' . $name, 200 );
+			WSP_MCP_Audit_Log::log( $name, WSP_MCP_Audit_Log::STATUS_ERROR, __( 'Unknown or disabled tool.', 'wsp-mcp-ai-agents-connector' ), self::elapsed_ms( $start ), '' );
+			return self::rpc_error( $id, -32602, sprintf( __( 'Unknown or disabled tool: %s', 'wsp-mcp-ai-agents-connector' ), $name ), 200 );
 		}
 		$spec     = $enabled[ $name ];
 		$category = self::tool_category( $spec );
 
 		$cap = WSP_MCP_Auth::require_cap( $spec['capability'] );
 		if ( is_wp_error( $cap ) ) {
-			WSP_MCP_Audit_Log::log( $name, WSP_MCP_Audit_Log::STATUS_DENIED, $cap->get_error_message(), self::elapsed_ms( $start ), $category );
-			return self::tool_text( $id, 'Error: ' . $cap->get_error_message(), true );
+			$cap_message = self::localize_message( $cap->get_error_message() );
+			WSP_MCP_Audit_Log::log( $name, WSP_MCP_Audit_Log::STATUS_DENIED, $cap_message, self::elapsed_ms( $start ), $category );
+			return self::tool_text( $id, __( 'Error:', 'wsp-mcp-ai-agents-connector' ) . ' ' . $cap_message, true );
 		}
 
 		if ( ! is_callable( $spec['callback'] ) ) {
-			WSP_MCP_Audit_Log::log( $name, WSP_MCP_Audit_Log::STATUS_ERROR, 'Tool has no handler.', self::elapsed_ms( $start ), $category );
-			return self::tool_text( $id, 'Error: tool has no handler.', true );
+			WSP_MCP_Audit_Log::log( $name, WSP_MCP_Audit_Log::STATUS_ERROR, __( 'Tool has no handler.', 'wsp-mcp-ai-agents-connector' ), self::elapsed_ms( $start ), $category );
+			return self::tool_text( $id, __( 'Error: tool has no handler.', 'wsp-mcp-ai-agents-connector' ), true );
 		}
 
 		self::arm_fatal_guard( $id, $name, $category, $start );
 		try {
 			$result = call_user_func( $spec['callback'], $args );
 		} catch ( \Throwable $e ) {
-			WSP_MCP_Audit_Log::log( $name, WSP_MCP_Audit_Log::STATUS_ERROR, $e->getMessage(), self::elapsed_ms( $start ), $category );
-			return self::tool_text( $id, 'Error: ' . $e->getMessage(), true );
+			$error_message = $e->getMessage();
+			error_log( sprintf( 'WSP MCP tool exception in %s: %s', $name, $e->getMessage() ) );
+			WSP_MCP_Audit_Log::log( $name, WSP_MCP_Audit_Log::STATUS_ERROR, $error_message, self::elapsed_ms( $start ), $category );
+			return self::tool_text( $id, __( 'Error:', 'wsp-mcp-ai-agents-connector' ) . ' ' . $error_message, true );
 		}
 
 		self::$fatal_armed = false;
@@ -268,8 +325,13 @@ class WSP_MCP_Server {
 			// on the specific object — log those as authorization denials, not
 			// generic errors, so they surface correctly for security auditing.
 			$status = ( 'forbidden' === $result->get_error_code() ) ? WSP_MCP_Audit_Log::STATUS_DENIED : WSP_MCP_Audit_Log::STATUS_ERROR;
-			WSP_MCP_Audit_Log::log( $name, $status, $result->get_error_message(), self::elapsed_ms( $start ), $category );
-			return self::tool_text( $id, 'Error: ' . $result->get_error_message(), true );
+			$error_message = self::localize_message( $result->get_error_message() );
+			WSP_MCP_Audit_Log::log( $name, $status, $error_message, self::elapsed_ms( $start ), $category );
+			return self::tool_text( $id, __( 'Error:', 'wsp-mcp-ai-agents-connector' ) . ' ' . $error_message, true );
+		}
+
+		if ( is_array( $result ) ) {
+			$result = self::localize_tool_result_messages( $result );
 		}
 
 		WSP_MCP_Audit_Log::log( $name, WSP_MCP_Audit_Log::STATUS_SUCCESS, '', self::elapsed_ms( $start ), $category );
@@ -296,8 +358,9 @@ class WSP_MCP_Server {
 			if ( ! $err || ! in_array( $err['type'], array( E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR, E_RECOVERABLE_ERROR ), true ) ) {
 				return;
 			}
-			$msg = 'PHP fatal during tool execution: ' . $err['message'];
-			WSP_MCP_Audit_Log::log( $name, WSP_MCP_Audit_Log::STATUS_ERROR, $msg, self::elapsed_ms( $start ), $category );
+			error_log( sprintf( 'WSP MCP fatal tool error in %s: %s', $name, $err['message'] ) );
+			$error_message = __( 'An internal error occurred while running this tool. Check the server error log for details.', 'wsp-mcp-ai-agents-connector' );
+			WSP_MCP_Audit_Log::log( $name, WSP_MCP_Audit_Log::STATUS_ERROR, $error_message, self::elapsed_ms( $start ), $category );
 			while ( ob_get_level() > 0 ) {
 				ob_end_clean();
 			}
@@ -309,7 +372,7 @@ class WSP_MCP_Server {
 				'jsonrpc' => '2.0',
 				'id'      => $id,
 				'result'  => array(
-					'content' => array( array( 'type' => 'text', 'text' => 'Error: ' . wp_strip_all_tags( $msg ) ) ),
+					'content' => array( array( 'type' => 'text', 'text' => __( 'Error:', 'wsp-mcp-ai-agents-connector' ) . ' ' . $error_message ) ),
 					'isError' => true,
 				),
 			) );
@@ -465,6 +528,7 @@ class WSP_MCP_Server {
 	}
 
 	private static function rpc_error( $id, $code, $message, $status = 200 ) {
+		$message = self::localize_message( $message );
 		return self::with_headers( new WP_REST_Response( array(
 			'jsonrpc' => '2.0',
 			'id'      => $id,

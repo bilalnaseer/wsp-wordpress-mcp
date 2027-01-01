@@ -199,12 +199,12 @@ class WSP_MCP_Redirects {
 			return new WP_Error( 'invalid_source', 'The home page cannot be a redirect source.' );
 		}
 		if ( strlen( $path ) > self::MAX_PATH_CHARS ) {
-			return new WP_Error( 'invalid_source', 'source is longer than ' . self::MAX_PATH_CHARS . ' characters.' );
+			return new WP_Error( 'invalid_source', sprintf( __( 'source is longer than %s characters.', 'wsp-mcp-ai-agents-connector' ), self::MAX_PATH_CHARS ) );
 		}
 		$lower = strtolower( $path );
 		foreach ( self::protected_prefixes() as $prefix ) {
 			if ( $lower === $prefix || 0 === strpos( $lower, $prefix . '/' ) ) {
-				return new WP_Error( 'protected_source', 'Redirects from ' . esc_html( $prefix ) . ' are not allowed (it would break admin login or the API).' );
+				return new WP_Error( 'protected_source', sprintf( __( 'Redirects from %s are not allowed (it would break admin login or the API).', 'wsp-mcp-ai-agents-connector' ), esc_html( $prefix ) ) );
 			}
 		}
 		return $path;
@@ -242,7 +242,7 @@ class WSP_MCP_Redirects {
 		$home_host = strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
 		$external  = ( strtolower( $p['host'] ) !== $home_host );
 		if ( $external && ! $allow_external ) {
-			return new WP_Error( 'external_not_allowed', 'destination points to another domain (' . esc_html( $p['host'] ) . '). Pass allow_external=true if that is intended.' );
+			return new WP_Error( 'external_not_allowed', sprintf( __( 'destination points to another domain (%s). Pass allow_external=true if that is intended.', 'wsp-mcp-ai-agents-connector' ), esc_html( $p['host'] ) ) );
 		}
 		return array( 'destination' => esc_url_raw( $raw ), 'external' => $external );
 	}

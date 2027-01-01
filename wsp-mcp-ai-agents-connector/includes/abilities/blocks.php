@@ -113,25 +113,25 @@ function wsp_blocks_normalize( $blocks, $depth, &$nodes ) {
 		return new WP_Error( 'invalid_blocks', 'blocks must be an array of block objects.' );
 	}
 	if ( $depth > WSP_BLOCKS_MAX_DEPTH ) {
-		return new WP_Error( 'too_deep', 'Blocks are nested more than ' . WSP_BLOCKS_MAX_DEPTH . ' levels deep.' );
+		return new WP_Error( 'too_deep', sprintf( __( 'Blocks are nested more than %d levels deep.', 'wsp-mcp-ai-agents-connector' ), WSP_BLOCKS_MAX_DEPTH ) );
 	}
 	$registry = WP_Block_Type_Registry::get_instance();
 	$out      = array();
 	foreach ( array_values( $blocks ) as $i => $b ) {
 		if ( ++$nodes > WSP_BLOCKS_MAX_NODES ) {
-			return new WP_Error( 'too_many_blocks', 'More than ' . WSP_BLOCKS_MAX_NODES . ' blocks.' );
+			return new WP_Error( 'too_many_blocks', sprintf( __( 'More than %d blocks.', 'wsp-mcp-ai-agents-connector' ), WSP_BLOCKS_MAX_NODES ) );
 		}
 		if ( ! is_array( $b ) ) {
-			return new WP_Error( 'invalid_blocks', 'Block #' . $i . ' is not an object.' );
+			return new WP_Error( 'invalid_blocks', sprintf( __( 'Block #%s is not an object.', 'wsp-mcp-ai-agents-connector' ), $i ) );
 		}
 		$name = isset( $b['blockName'] ) ? $b['blockName'] : null;
 		// null name = classic/freeform HTML chunk.
 		if ( null !== $name ) {
 			if ( ! is_string( $name ) || ! preg_match( '/^[a-z0-9-]+\/[a-z0-9-]+$/', $name ) ) {
-				return new WP_Error( 'invalid_block_name', 'Block #' . $i . ' has an invalid blockName (expected e.g. "core/paragraph").' );
+				return new WP_Error( 'invalid_block_name', sprintf( __( 'Block #%s has an invalid blockName (expected e.g. "core/paragraph").', 'wsp-mcp-ai-agents-connector' ), $i ) );
 			}
 			if ( ! $registry->is_registered( $name ) ) {
-				return new WP_Error( 'unknown_block', "Block type '" . esc_html( $name ) . "' is not registered. Use wsp_list_block_types to see available types." );
+				return new WP_Error( 'unknown_block', sprintf( __( "Block type '%s' is not registered. Use wsp_list_block_types to see available types.", 'wsp-mcp-ai-agents-connector' ), esc_html( $name ) ) );
 			}
 		}
 		$attrs = isset( $b['attrs'] ) && is_array( $b['attrs'] ) ? wsp_blocks_sanitize_attrs( $b['attrs'] ) : array();
@@ -152,11 +152,11 @@ function wsp_blocks_normalize( $blocks, $depth, &$nodes ) {
 				if ( null === $piece ) {
 					$slots++;
 				} elseif ( ! is_string( $piece ) ) {
-					return new WP_Error( 'invalid_blocks', 'innerContent of block #' . $i . ' may only hold strings and nulls.' );
+					return new WP_Error( 'invalid_blocks', sprintf( __( 'innerContent of block #%s may only hold strings and nulls.', 'wsp-mcp-ai-agents-connector' ), $i ) );
 				}
 			}
 			if ( count( $inner ) !== $slots ) {
-				return new WP_Error( 'invalid_blocks', 'innerContent of block #' . $i . ' needs exactly one null per inner block (' . count( $inner ) . ').' );
+				return new WP_Error( 'invalid_blocks', sprintf( __( 'innerContent of block #%1$s needs exactly one null per inner block (%2$s).', 'wsp-mcp-ai-agents-connector' ), $i, count( $inner ) ) );
 			}
 		} else {
 			// No layout given: leaf = just the HTML; container = HTML, then the children.
@@ -268,7 +268,7 @@ function wsp_execute_create_block( $input ) {
 		return new WP_Error( 'invalid_param', 'status must be publish, draft, pending or private.' );
 	}
 	if ( in_array( $status, array( 'publish', 'private' ), true ) && ! current_user_can( $type->cap->publish_posts ) ) {
-		return new WP_Error( 'forbidden', "You do not have permission to set status '" . esc_html( $status ) . "'." );
+		return new WP_Error( 'forbidden', sprintf( __( "You do not have permission to set status '%s'.", 'wsp-mcp-ai-agents-connector' ), esc_html( $status ) ) );
 	}
 	$sync = wsp_blocks_sync_status( $input );
 	if ( is_wp_error( $sync ) ) {
@@ -346,7 +346,7 @@ function wsp_execute_delete_block( $input ) {
 	$force = ! empty( $input['force'] );
 	$res   = $force ? wp_delete_post( $post->ID, true ) : wp_trash_post( $post->ID );
 	if ( ! $res ) {
-		return new WP_Error( 'delete_failed', 'Could not delete block ' . esc_html( $post->ID ) . '.' );
+		return new WP_Error( 'delete_failed', sprintf( __( 'Could not delete block %s.', 'wsp-mcp-ai-agents-connector' ), esc_html( $post->ID ) ) );
 	}
 	return array(
 		'success'   => true,
@@ -453,7 +453,7 @@ function wsp_blocks_resolve_post( $input ) {
 		return $post;
 	}
 	if ( in_array( $post->post_type, array( 'revision', 'attachment', 'nav_menu_item' ), true ) ) {
-		return new WP_Error( 'invalid_post_type', "Post type '" . esc_html( $post->post_type ) . "' has no block content." );
+		return new WP_Error( 'invalid_post_type', sprintf( __( "Post type '%s' has no block content.", 'wsp-mcp-ai-agents-connector' ), esc_html( $post->post_type ) ) );
 	}
 	return $post;
 }
